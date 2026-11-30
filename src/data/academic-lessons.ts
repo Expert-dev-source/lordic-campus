@@ -482,5 +482,347 @@ export const ACADEMIC_LESSONS: AcademicLesson[] = [
     ]
   }
 ];
+ACADEMIC_LESSONS.push(...[
+  {
+    "id": "algorithms-1",
+    "courseId": "algorithms",
+    "module": 1,
+    "title": "Algorithm design",
+    "outcome": "Develop precise, finite procedures with explicit contracts.",
+    "minutes": 35,
+    "lesson": "An algorithm describes how to transform valid input into an expected result. Define a precondition, a postcondition, and steps that terminate. Start with a straightforward correct procedure, then improve it if evidence shows a need. For an empty input, either define a meaningful result or reject it explicitly.",
+    "example": "Find a maximum: reject an empty list; set best to the first value; scan the remaining values and replace best if a larger one appears. The final best is the maximum even when all inputs are negative.",
+    "task": "Write an algorithm for the second largest distinct number; specify what happens for fewer than two distinct values.",
+    "questions": [
+      {
+        "prompt": "Why initialize a maximum from the first item rather than zero?",
+        "options": [
+          "All inputs might be negative",
+          "It makes sorting automatic",
+          "It removes the need for a contract"
+        ],
+        "answer": 0,
+        "why": "Zero may not belong to the input and would be incorrect for an all-negative list."
+      },
+      {
+        "prompt": "What is a postcondition?",
+        "options": [
+          "A password",
+          "The required property of the result",
+          "The programming language"
+        ],
+        "answer": 1,
+        "why": "A postcondition specifies what must hold after completion."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-2",
+    "courseId": "algorithms",
+    "module": 2,
+    "title": "Pseudocode and tracing",
+    "outcome": "Express an algorithm independently of syntax and trace its state.",
+    "minutes": 35,
+    "lesson": "Pseudocode uses clear operations, loops and decisions without requiring a particular language. Indentation clarifies nesting. Trace variables after each iteration and compare the final result with the contract. This helps detect incorrect initial values and off-by-one errors.",
+    "example": "SUM ← 0; FOR EACH x IN [3, 1, 4]: SUM ← SUM + x; RETURN SUM. Trace SUM: 0 → 3 → 4 → 8.",
+    "task": "Write and trace pseudocode for counting scores at least 50, using [49, 50, 100] and an empty list.",
+    "questions": [
+      {
+        "prompt": "What is the final SUM in the example?",
+        "options": [
+          "7",
+          "8",
+          "4"
+        ],
+        "answer": 1,
+        "why": "The accumulator adds 3, 1 and 4 in order."
+      },
+      {
+        "prompt": "What does a trace table show?",
+        "options": [
+          "Only the final output",
+          "The author's name",
+          "How variables change step by step"
+        ],
+        "answer": 2,
+        "why": "Intermediate states reveal mistakes that a final result alone may hide."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-3",
+    "courseId": "algorithms",
+    "module": 3,
+    "title": "Correctness and invariants",
+    "outcome": "Explain why an algorithm returns the intended result.",
+    "minutes": 35,
+    "lesson": "Testing samples helps find defects; reasoning about all valid inputs supports correctness. A loop invariant is a property true before and after each iteration. Show initialization, maintenance and how the invariant plus termination implies the postcondition. Also explain why the loop terminates.",
+    "example": "For maximum search, the invariant is: best equals the largest of the items inspected so far. It starts true after reading the first item. Comparing each next item preserves it. After all items are inspected, best is the maximum.",
+    "task": "State an invariant and termination argument for an algorithm counting negative numbers.",
+    "questions": [
+      {
+        "prompt": "What must a loop invariant do?",
+        "options": [
+          "Hold before and after each iteration",
+          "Be false at every iteration",
+          "Contain only constants"
+        ],
+        "answer": 0,
+        "why": "An invariant captures a property maintained throughout the loop."
+      },
+      {
+        "prompt": "Do passing sample tests prove correctness for all possible inputs?",
+        "options": [
+          "Yes",
+          "Not in general",
+          "Only for Python"
+        ],
+        "answer": 1,
+        "why": "Samples cover selected inputs, while proofs address a specified domain."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-4",
+    "courseId": "algorithms",
+    "module": 4,
+    "title": "Linear and binary searching",
+    "outcome": "Choose and implement an appropriate search method.",
+    "minutes": 35,
+    "lesson": "Linear search checks elements one by one, requiring O(n) worst-case comparisons. Binary search halves a sorted search interval, requiring O(log n) comparisons for random-access arrays. Binary search depends on a consistent sorted order. Define whether to return any matching index, the first match or a not-found marker.",
+    "example": "Search 7 in [1,3,5,7,9]: inspect middle 5, discard the lower half, inspect 7, return index 3. For an absent value, stop once low exceeds high.",
+    "task": "Implement linear search and binary search returning -1 when absent. Test empty arrays, duplicates, first and last positions.",
+    "questions": [
+      {
+        "prompt": "What is required for ordinary binary search?",
+        "options": [
+          "A sorted search space",
+          "A network connection",
+          "Exactly ten elements"
+        ],
+        "answer": 0,
+        "why": "Halving is valid only when the ordering supports eliminating half."
+      },
+      {
+        "prompt": "Which has O(log n) comparisons on sorted random-access data?",
+        "options": [
+          "Linear scan",
+          "Binary search",
+          "Nested loop"
+        ],
+        "answer": 1,
+        "why": "Each comparison approximately halves the remaining interval."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-5",
+    "courseId": "algorithms",
+    "module": 5,
+    "title": "Sorting and stability",
+    "outcome": "Compare elementary sorting methods and explain stability.",
+    "minutes": 35,
+    "lesson": "Insertion sort inserts each new item into the sorted prefix, with O(n²) worst-case and O(n) best-case time in its usual implementation. Merge sort divides, sorts and merges in O(n log n) time, typically using O(n) auxiliary space for arrays. A stable sort preserves the original relative order of records with equal keys.",
+    "example": "Sort [(B,70),(A,90),(C,70)] by ascending score. A stable result is [(B,70),(C,70),(A,90)]; the tied records keep their original order.",
+    "task": "Implement insertion sort and compare results with a library sort on sorted, reverse, duplicate and empty inputs.",
+    "questions": [
+      {
+        "prompt": "What does stable sorting preserve?",
+        "options": [
+          "Original order of equal-key items",
+          "All original indexes",
+          "The input size only"
+        ],
+        "answer": 0,
+        "why": "Stable sorting preserves the relative order of ties."
+      },
+      {
+        "prompt": "What is standard merge sort worst-case time?",
+        "options": [
+          "O(n²)",
+          "O(n log n)",
+          "O(1)"
+        ],
+        "answer": 1,
+        "why": "Each of O(log n) levels merges a total of O(n) elements."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-6",
+    "courseId": "algorithms",
+    "module": 6,
+    "title": "Recursion and base cases",
+    "outcome": "Explain recursive calls, base cases and stack use.",
+    "minutes": 35,
+    "lesson": "Recursion solves a problem by invoking the same procedure on a smaller instance. A base case returns without another call. Progress toward the base case is essential. Every active call may consume stack space; iterative solutions often avoid deep call stacks. Do not assume recursion is automatically faster.",
+    "example": "factorial(3) = 3 × factorial(2) = 3 × 2 × factorial(1) = 6, with factorial(0)=1 as a valid base case. Negative input is outside the contract.",
+    "task": "Implement recursive and iterative factorial for nonnegative integers. Explain why both terminate and compare memory use.",
+    "questions": [
+      {
+        "prompt": "Why is a base case needed?",
+        "options": [
+          "To avoid endless recursive calls",
+          "To make every function O(1)",
+          "To sort arguments"
+        ],
+        "answer": 0,
+        "why": "A reachable base case stops recursion."
+      },
+      {
+        "prompt": "For simple recursive factorial, what is typical stack growth?",
+        "options": [
+          "O(1)",
+          "O(n)",
+          "O(n²)"
+        ],
+        "answer": 1,
+        "why": "There is one active call per smaller problem until the base case."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-7",
+    "courseId": "algorithms",
+    "module": 7,
+    "title": "Time complexity",
+    "outcome": "Estimate how operations grow with input size.",
+    "minutes": 35,
+    "lesson": "Big-O expresses an asymptotic upper bound, not a precise clock time. Counting dominant operations is useful when input grows. A single loop over n elements is usually O(n); nested independent loops over n elements can be O(n²). Consecutive linear loops remain O(n). Discuss best, average and worst cases when relevant.",
+    "example": "A duplicate check comparing every pair performs n(n−1)/2 comparisons in the worst case. Doubling n roughly quadruples the count for large n.",
+    "task": "Compare a nested-loop duplicate check and a set-based approach. Measure on increasing inputs and state assumptions about hash operations.",
+    "questions": [
+      {
+        "prompt": "What is the complexity of two consecutive O(n) loops?",
+        "options": [
+          "O(n²)",
+          "O(n)",
+          "O(log n)"
+        ],
+        "answer": 1,
+        "why": "Their costs add rather than multiply."
+      },
+      {
+        "prompt": "What does Big-O describe?",
+        "options": [
+          "An asymptotic upper bound",
+          "The exact runtime in seconds",
+          "The CPU model"
+        ],
+        "answer": 0,
+        "why": "It describes growth up to constant factors for sufficiently large inputs."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-8",
+    "courseId": "algorithms",
+    "module": 8,
+    "title": "Space complexity",
+    "outcome": "Distinguish auxiliary storage from input and output.",
+    "minutes": 35,
+    "lesson": "Space complexity measures memory growth. Auxiliary space excludes storage already used for input and usually excludes the required output. A running sum uses O(1) auxiliary space; copying an array needs O(n). Recursive calls also consume memory. A time-saving data structure may increase space usage.",
+    "example": "For duplicate detection, a set storing every distinct value needs O(n) extra space in the worst case, but average-case membership tests can reduce repeated scans.",
+    "task": "Compare the extra space of in-place reversal, copying reversal and recursive reversal for an array.",
+    "questions": [
+      {
+        "prompt": "Which operation uses O(1) auxiliary space on an array?",
+        "options": [
+          "Swapping symmetric elements in place",
+          "Creating a full copy",
+          "Storing all items in a set"
+        ],
+        "answer": 0,
+        "why": "A fixed number of temporary variables is independent of input size."
+      },
+      {
+        "prompt": "Why might a set use more memory than nested comparisons?",
+        "options": [
+          "It stores previously seen values",
+          "It duplicates the operating system",
+          "It stores no values"
+        ],
+        "answer": 0,
+        "why": "The set trades additional storage for faster membership checks."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-9",
+    "courseId": "algorithms",
+    "module": 9,
+    "title": "Algorithm comparison",
+    "outcome": "Select algorithms using input characteristics and measurements.",
+    "minutes": 35,
+    "lesson": "Consider correctness, constraints, input size, data distribution, memory and implementation complexity. Worst-case bounds matter for strict latency requirements. Benchmark with representative and adversarial inputs, repeat measurements and separate setup from execution. Prefer clear implementations when performance differences are irrelevant.",
+    "example": "For ten unsorted items with one search, sorting first may be unnecessary. For many searches on the same stable data, sorting once and using binary search may pay off.",
+    "task": "Compare search choices for 20 unsorted records queried once and 100,000 sorted records queried repeatedly. Explain setup cost and memory.",
+    "questions": [
+      {
+        "prompt": "What matters besides asymptotic time?",
+        "options": [
+          "Memory, constraints and implementation cost",
+          "Only variable names",
+          "Only language popularity"
+        ],
+        "answer": 0,
+        "why": "Engineering choices depend on more than one metric."
+      },
+      {
+        "prompt": "When can sorting once be worthwhile?",
+        "options": [
+          "When the data will be searched repeatedly",
+          "When no search is required",
+          "When sorting breaks the data contract"
+        ],
+        "answer": 0,
+        "why": "A one-time cost can reduce repeated query work."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "algorithms-10",
+    "courseId": "algorithms",
+    "module": 10,
+    "title": "Problem-solving strategies",
+    "outcome": "Choose brute force, divide and conquer, greedy or dynamic programming appropriately.",
+    "minutes": 35,
+    "lesson": "Brute force explores candidates directly. Divide and conquer splits independent subproblems and combines results. Greedy algorithms make locally preferred choices and need justification for global correctness. Dynamic programming stores solutions to overlapping subproblems and depends on an appropriate recurrence. Not every problem fits every strategy.",
+    "example": "For coins [1,3,4] and target 6, greedy largest-first chooses 4+1+1 (three coins), while 3+3 uses two. This counterexample disproves the general greedy rule for arbitrary coin systems.",
+    "task": "Write a recurrence for the minimum number of coins for nonnegative targets and positive denominations including 1. Compute the answer for target 6 by hand.",
+    "questions": [
+      {
+        "prompt": "Does a locally best greedy choice always give the best global solution?",
+        "options": [
+          "Yes",
+          "No; it needs a correctness argument",
+          "Only for large inputs"
+        ],
+        "answer": 1,
+        "why": "The coin counterexample shows why local choices can fail."
+      },
+      {
+        "prompt": "When is dynamic programming especially useful?",
+        "options": [
+          "When subproblems overlap",
+          "When there are no subproblems",
+          "When input is always empty"
+        ],
+        "answer": 0,
+        "why": "Stored results avoid recomputing overlapping states."
+      }
+    ],
+    "terms": []
+  }
+]);
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
