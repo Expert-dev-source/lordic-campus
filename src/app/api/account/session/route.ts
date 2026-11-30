@@ -16,6 +16,18 @@ export async function POST(request:Request) {
   try {body=await readJson(request,8192);} catch {return reply({error:"Invalid request."},400);}
   if(!isObject(body))return reply({error:"Invalid request."},400);
   const {action,email,password}=body;
+  if(action==="refresh"){
+    if(typeof body.refreshToken!=="string"||!body.refreshToken||body.refreshToken.length>4096)return reply({error:"Sign in again."},401);
+    try {
+      const res=await cloudFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:body.refreshToken})});
+      if(!res.ok)return reply({error:res.status===429?"Too many attempts. Try again later.":"Session refresh failed."},res.status===429?429:res.status>=500?502:401);
+      const data=await res.json();
+      if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"Invalid session."},502);
+      const user=await authenticatedUser(data.access_token);
+      if(!user)return reply({error:"Sign in again."},401);
+      return reply({token:data.access_token,refreshToken:data.refresh_token,expiresIn:data.expires_in,user});
+    } catch {return reply({error:"Account service unavailable."},502);}
+  }
   if(action==="logout"){
     const token=tokenFrom(request);
     try{if(token)await cloudFetch("/auth/v1/logout?scope=local",{method:"POST"},token);}catch{/* browser discards token even if upstream fails */}
@@ -29,9 +41,9 @@ export async function POST(request:Request) {
     if(!res.ok)return reply({error:action==="login"?"Unable to sign in. Check your email confirmation and credentials.":"Unable to register. Try signing in or check your email."},400);
     const data=await res.json();
     if(action==="signup")return reply({message:"If registration is available, check your email for confirmation, then sign in."});
-    if(typeof data.access_token!=="string")return reply({error:"No valid session returned."},502);
+    if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"No valid session returned."},502);
     const user=await authenticatedUser(data.access_token);
     if(!user)return reply({error:"Confirm your email before signing in."},401);
-    return reply({token:data.access_token,user});
+    return reply({token:data.access_token,refreshToken:data.refresh_token,expiresIn:data.expires_in,user});
   }catch{return reply({error:"Account service unavailable. Try again later."},502);}
 }
