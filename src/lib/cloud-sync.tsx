@@ -6,7 +6,7 @@ import {canonicalWorkspace,syncDecision,type SyncBase} from "./sync-policy";
 import {validateWorkspace} from "./workspace-validation";
 export type Backup={workspace:unknown;revision:number;updated_at:string};
 type Mode="paused"|"ready"|"saving"|"saved"|"offline"|"conflict"|"error";
-type Sync={enabled:boolean;status:Mode;message:string;backup:Backup|null;loaded:boolean;busy:boolean;refresh:()=>Promise<void>;save:()=>Promise<void>;restore:()=>Promise<void>;remove:()=>Promise<void>;toggle:(value:boolean)=>void};
+type Sync={enabled:boolean;status:Mode;message:string;backup:Backup|null;loaded:boolean;busy:boolean;refresh:()=>Promise<void>;save:()=>Promise<void>;restore:()=>Promise<void>;remove:()=>Promise<void>;toggle:(value:boolean)=>void;forgetLocal:()=>void};
 const Context=createContext<Sync|null>(null);
 export function useCloudSync(){const v=useContext(Context);if(!v)throw new Error("Missing sync provider");return v;}
 function checkedBackup(v:unknown):Backup|null{
@@ -39,6 +39,7 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
   if(value&&(!base.current||!loaded||latest.current.storageWarning)){setMessage("Save or restore a cloud backup successfully before enabling auto-sync.");return;}
   auto.current=value;setEnabled(value);setStatus(value?"ready":"paused");setMessage(value?"Automatic sync is on.":"Automatic sync is paused.");saveMeta();
  };
+ const forgetLocal=()=>{auto.current=false;base.current=null;setEnabled(false);setStatus("paused");setMessage("Local sync history cleared. Cloud backup unchanged.");try{localStorage.removeItem(key);}catch{setMessage("Could not clear local sync history; clear browser site data if using a shared device.");}};
  const run=async(task:()=>Promise<void>)=>{
   if(!ownerId||running.current||!active.current)return;
   running.current=true;setBusy(true);setMessage("");
@@ -89,5 +90,5 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
   return()=>{active.current=false;window.clearTimeout(initial);window.clearInterval(interval);window.removeEventListener("online",online);};
  },[ownerId,key]);
  useEffect(()=>{if(storageWarning&&auto.current){auto.current=false;setEnabled(false);setStatus("conflict");setMessage(storageWarning);saveMeta();}},[storageWarning]);
- return <Context.Provider value={{enabled,status,message,backup,loaded,busy,refresh,save,restore,remove,toggle}}>{children}</Context.Provider>;
+ return <Context.Provider value={{enabled,status,message,backup,loaded,busy,refresh,save,restore,remove,toggle,forgetLocal}}>{children}</Context.Provider>;
 }
