@@ -18,6 +18,10 @@ Development: `npm run dev`. Tests: `npm test` (needs `python3` on PATH for the c
 
 No database, accounts or environment variables are needed. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
 
+## Engineering Journey
+
+Open `/engineering` from the dashboard or navigation for a supplementary 12-unit path from problem solving and Python through Git, algorithms, web, SQL, APIs, testing, security, architecture, deployment and portfolio work. Each unit includes a concise lesson, worked example, three formative questions with explanations, a hands-on brief and self-review criteria. Progress and practice evidence are included in the existing local workspace export. The path is not a replacement for full university courses; some practical tasks require external development tools, and practice is self-reviewed rather than independently graded.
+
 ## Offline use
 
 In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
