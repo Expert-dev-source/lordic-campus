@@ -1,5 +1,6 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { validateWorkspace } from "./workspace-validation";
 import { DEFAULT_STATE, merge, type State } from "./state";
 
 export * from "./state";
@@ -37,7 +38,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const importJson = useCallback((json: string) => {
     try {
       const parsed = JSON.parse(json);
-      if (!parsed || typeof parsed !== "object" || parsed.version !== 1) return "This file is not a Lordic Campus export.";
+      if (!validateWorkspace(parsed)) return "This file is not a Lordic Campus export.";
       setState(merge(parsed));
       return null;
     } catch {
