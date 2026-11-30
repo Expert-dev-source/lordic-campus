@@ -48,7 +48,7 @@ export async function signOut(){
 export async function freshSession(force=false):Promise<Session|null>{
  const s=getSession();if(!s)return null;
  if(!force&&s.expiresAt>Date.now()+60000)return s;
- if(pending)return pending;
+ if(pending){const result=await pending;return result?.user.id===s.user.id&&getSession()?.user.id===s.user.id?result:getSession()?.user.id===s.user.id?getSession():null;}
  const start=generation;
  pending=(async()=>{
   try{
@@ -56,7 +56,7 @@ export async function freshSession(force=false):Promise<Session|null>{
    if(start!==generation)return null;
    const next=decode(d);if(next.user.id!==s.user.id)throw new AccountError("Account changed.",401);
    publish(next);return next;
-  }catch(e){if(start===generation&&e instanceof AccountError&&e.status===401)publish(null);throw e;}
+  }catch(e){if(start===generation&&e instanceof AccountError&&e.status===401){generation++;publish(null);}throw e;}
  })();
  try{return await pending;}finally{pending=null;}
 }
