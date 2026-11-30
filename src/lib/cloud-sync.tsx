@@ -65,7 +65,7 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
  const tick=()=>run(async()=>{
   if(!auto.current||!base.current||latest.current.storageWarning)return;
   if(!navigator.onLine){setStatus("offline");return;}
-  const b=await fetchBackup();if(!active.current||!auto.current)return;
+  const b=await fetchBackup();if(!active.current||!auto.current||latest.current.storageWarning)return;
   setBackup(b);setLoaded(true);
   const snapshot=canonicalWorkspace(latest.current.state),remote=asBase(b);
   const decision=syncDecision(snapshot,remote,base.current);
@@ -82,11 +82,11 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
   active.current=true;
   if(!ownerId)return()=>{active.current=false;};
   try{const meta=JSON.parse(localStorage.getItem(key)??"null");if(meta?.base&&Number.isSafeInteger(meta.base.revision)&&typeof meta.base.snapshot==="string"){base.current=meta.base;auto.current=meta.enabled===true;setEnabled(auto.current);setStatus(auto.current?"ready":"paused");}}catch{}
-  if(auto.current)void tickRef.current();else void refreshRef.current();
+  const initial=window.setTimeout(()=>{if(auto.current)void tickRef.current();else void refreshRef.current();},0);
   const interval=window.setInterval(()=>{if(auto.current&&document.visibilityState==="visible")void tickRef.current();},30000);
   const online=()=>{if(auto.current)void tickRef.current();};
   window.addEventListener("online",online);
-  return()=>{active.current=false;window.clearInterval(interval);window.removeEventListener("online",online);};
+  return()=>{active.current=false;window.clearTimeout(initial);window.clearInterval(interval);window.removeEventListener("online",online);};
  },[ownerId,key]);
  useEffect(()=>{if(storageWarning&&auto.current){auto.current=false;setEnabled(false);setStatus("conflict");setMessage(storageWarning);saveMeta();}},[storageWarning]);
  return <Context.Provider value={{enabled,status,message,backup,loaded,busy,refresh,save,restore,remove,toggle}}>{children}</Context.Provider>;
