@@ -45,7 +45,7 @@ export const UNITS: Unit[] = [
  task:"Build a responsive student resource page with navigation, a labelled form and visible keyboard focus. Test at narrow and wide viewport sizes.",
  criteria:["Keyboard users can reach and operate all controls","Layout does not overflow at 320 CSS pixels","Form labels and error messages are clear"],
  questions:[q("Which language describes document structure?",["CSS","SQL","HTML"],2,"HTML defines semantic structure."),q("A label should be associated with what?",["Its input","The browser tab","Every button"],0,"Associated labels improve usability and accessibility."),q("Is browser validation a security boundary?",["Always","No","Only on mobile"],1,"The server must enforce validation independently.")],
- links:[{label:"MDN Learn Web Development",href:"https://developer.mozilla.org/en-US/docs/Learn_web_development"}]
+ links:[{label:"JavaScript laboratory",href:"/coding-lab/javascript"},{label:"MDN Learn Web Development",href:"https://developer.mozilla.org/en-US/docs/Learn_web_development"}]
 },
 {
  id:"database",title:"Databases and SQL",minutes:90,outcome:"Model related data and query it safely.",
