@@ -1000,7 +1000,7 @@ ACADEMIC_LESSONS.push(...[
     "title": "Normalisation",
     "outcome": "Reduce redundancy and update anomalies.",
     "minutes": 35,
-    "lesson": "First normal form avoids repeating groups and represents individual values consistently. Second normal form removes partial dependencies on a proper subset of a candidate key for non-prime attributes. Third normal form addresses dependencies where a non-key determinant does not meet the formal key or prime-attribute condition. Practically, avoid storing unrelated facts repeatedly in a relationship table.",
+    "lesson": "First normal form avoids repeating groups and represents individual values consistently. Second normal form removes partial dependencies on a proper subset of a candidate key for non-prime attributes. Third normal form requires that for each nontrivial functional dependency X → A, X is a superkey or A is part of some candidate key. Practically, avoid storing unrelated facts repeatedly in a relationship table.",
     "example": "In Enrolments(student_id, course_id, student_name, course_title), student_name depends on student_id and course_title on course_id. Move names and titles into Students and Courses.",
     "task": "Normalize a table containing order_id, product_id, product_name, quantity and order_date into separate relations.",
     "questions": [
@@ -1114,5 +1114,128 @@ ACADEMIC_LESSONS.push(...[
     "terms": []
   }
 ]);
+const DBMS_EXTRA: Question[] = [
+  {
+    "prompt": "What does the DBMS do when two users write shared data?",
+    "options": [
+      "Automatically makes every application correct",
+      "Provides mechanisms to coordinate concurrent access",
+      "Always accepts conflicting writes"
+    ],
+    "answer": 1,
+    "why": "Concurrency mechanisms help coordinate operations; application rules still need deliberate design."
+  },
+  {
+    "prompt": "Which key identifies a specific enrolment in the example?",
+    "options": [
+      "The pair (student_id, course_id)",
+      "The course title alone",
+      "The student's name alone"
+    ],
+    "answer": 0,
+    "why": "Both IDs together distinguish a student's registration for a specific course."
+  },
+  {
+    "prompt": "A loan must reference exactly one member. What does that express?",
+    "options": [
+      "A color choice",
+      "An optional member relationship",
+      "Mandatory participation on the loan side"
+    ],
+    "answer": 2,
+    "why": "Every loan must be associated with a member."
+  },
+  {
+    "prompt": "Why select explicit columns in an API query?",
+    "options": [
+      "To define a clear result and limit unnecessary exposure",
+      "To remove all database constraints",
+      "To guarantee an index is used"
+    ],
+    "answer": 0,
+    "why": "Explicit columns avoid accidental disclosure when new columns are added."
+  },
+  {
+    "prompt": "How can you make ordering deterministic when scores tie?",
+    "options": [
+      "Use DISTINCT on every row",
+      "Add a unique tie-breaker to ORDER BY",
+      "Remove ORDER BY"
+    ],
+    "answer": 1,
+    "why": "A unique secondary ordering key removes ambiguity among equal scores."
+  },
+  {
+    "prompt": "A student has two enrolments. How many matching join rows are produced for that student?",
+    "options": [
+      "Always one",
+      "Zero",
+      "Two"
+    ],
+    "answer": 2,
+    "why": "A join produces a row for each matching pair."
+  },
+  {
+    "prompt": "Which counts only non-null scores?",
+    "options": [
+      "COUNT(*)",
+      "COUNT(score)",
+      "SUM(score)"
+    ],
+    "answer": 1,
+    "why": "COUNT(column) skips null values."
+  },
+  {
+    "prompt": "In an enrolment table, what should student_name depend on?",
+    "options": [
+      "student_id",
+      "course_title",
+      "The row's physical position"
+    ],
+    "answer": 0,
+    "why": "Student name is a fact about the student, not the enrolment relationship."
+  },
+  {
+    "prompt": "Which combination rejects both absent and out-of-range scores?",
+    "options": [
+      "ORDER BY and SELECT",
+      "CHECK alone in every SQL engine",
+      "NOT NULL and CHECK"
+    ],
+    "answer": 2,
+    "why": "A CHECK expression may accept unknown results; NOT NULL explicitly rejects missing scores."
+  },
+  {
+    "prompt": "Two students request the final seat simultaneously. What is necessary?",
+    "options": [
+      "A concurrency-safe operation that enforces the capacity rule",
+      "Only a frontend button",
+      "Two independent unchecked inserts"
+    ],
+    "answer": 0,
+    "why": "Server/database enforcement must preserve the capacity rule under concurrent requests."
+  },
+  {
+    "prompt": "Does creating an index guarantee that the optimizer will use it?",
+    "options": [
+      "Yes, for every query",
+      "No, the optimizer chooses based on the query and estimated cost",
+      "Only if the table is empty"
+    ],
+    "answer": 1,
+    "why": "An index can be available without being the cheapest plan."
+  },
+  {
+    "prompt": "What is an N+1 query pattern?",
+    "options": [
+      "A single query returning one row",
+      "A transaction with a rollback",
+      "One query for a list followed by an additional query for each item"
+    ],
+    "answer": 2,
+    "why": "Repeated per-item queries can introduce avoidable round trips."
+  }
+];
+for (const l of ACADEMIC_LESSONS) if (l.courseId==="dbms") l.questions.push(DBMS_EXTRA[l.module-1]);
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
