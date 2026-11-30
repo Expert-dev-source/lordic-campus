@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { LESSONS } from "@/data/lessons";
+import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
 import { JS_LABS } from "@/data/javascript-labs";
 import { UNITS } from "@/data/engineering-path";
 import { EXERCISES } from "@/data/exercises";
@@ -21,6 +22,8 @@ export default function Dashboard() {
   if (!ready) return <Loading />;
   const prog = courseProgress(state, "prog1");
   const nextUnit = UNITS.find(u=>!state.engineering[u.id]?.passed || !state.engineering[u.id]?.reviewed);
+  const nextAcademic = ACADEMIC_LESSONS.find(l=>state.academic[l.id]?.best!==l.questions.length);
+  const academicPassed = ACADEMIC_LESSONS.filter(l=>state.academic[l.id]?.best===l.questions.length).length;
   const nextJs = JS_LABS.find(l=>!state.javascript[l.id]?.passed);
   const nextLesson = LESSONS.find((l) => !state.done[l.id]);
   const lastOpened = Object.entries(state.opened).sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -50,6 +53,8 @@ export default function Dashboard() {
         <p className="mt-2 max-w-2xl text-sm text-ink-100">12 guided units, worked examples, knowledge checks and practical evidence. Start with no experience, then work towards a portfolio project.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2"><div className="rounded-xl border border-ink-700 p-4"><p className="text-xs text-gold-300">Next engineering unit</p><p className="mt-1 font-semibold">{nextUnit?.title ?? "All units completed"}</p><Link href="/engineering" className="btn btn-gold mt-3">Continue journey →</Link></div><div className="rounded-xl border border-ink-700 p-4"><p className="text-xs text-gold-300">JavaScript practice</p><p className="mt-1 font-semibold">{nextJs?.title ?? "All JavaScript labs passed"}</p><Link href="/coding-lab/javascript" className="btn mt-3">Open JavaScript lab →</Link></div></div>
       </section>
+
+      <section className="card mb-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="h3">University study</p><h2 className="h2 mt-2">{nextAcademic?.title??"All guided knowledge checks passed"}</h2><p className="muted mt-1">Software engineering, algorithms and databases · {academicPassed}/{ACADEMIC_LESSONS.length} guided checks passed</p></div><Link href={nextAcademic?`/academic/${nextAcademic.id}`:"/courses"} className="btn btn-primary">Continue academic study →</Link></div><div className="mt-4"><ProgressBar value={academicPassed/ACADEMIC_LESSONS.length*100} label="Guided academic checks passed" /></div></section>
 
       {!state.profile.name && (
         <div className="card mb-6 border-gold-300 bg-gold-50">
