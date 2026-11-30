@@ -16,7 +16,7 @@ npm start         # serves on http://localhost:3000
 
 Development: `npm run dev`. Tests: `npm test` (needs `python3` on PATH for the content tests). Type check: `npm run typecheck`.
 
-No database, accounts or environment variables are needed. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
+Guest learning requires no database, accounts or environment variables. Optional cloud backups use Supabase. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
 
 ## Engineering Journey
 
@@ -29,6 +29,10 @@ Open `/coding-lab/javascript` for 10 guided labs and 37 test cases covering valu
 ## Guided academic foundation lessons
 
 Three additional academic subjects now have a guided lesson for every mapped module: Introduction to Software Engineering (10), Algorithms (10) and Database Management Systems (12). These 32 lessons include worked examples, independent practice and 74 formative questions with explanations. Students can open them from Courses, Curriculum, Lessons or the dashboard. Progress and written practice are saved locally and included in backups. These are foundations, not complete graded university courses: dedicated classwork, practical assessments and examinations remain to be developed.
+
+## Student accounts and cloud backups
+
+The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore and deletion. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; this initial implementation uses a short-lived tab session without automatic refresh or password recovery. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Shared devices retain local progress after logout; clear local data before another student uses them. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. No automatic sync or certified grades are claimed.
 
 ## Offline use
 
@@ -59,7 +63,7 @@ One full assessed learning journey (Computer Programming I), three additional gu
 
 * Teaching content for the remaining 35 outline-only curriculum entries, plus full graded assessments and deeper practical content for the three guided academic subjects.
 * Languages other than Python and JavaScript; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
-* Accounts, cloud sync and multi-device progress (progress lives in your browser; use Settings > Export to back it up).
+* Automatic cloud synchronization, persistent refreshed sessions, password recovery and account-isolated local workspaces (manual cloud backup is available).
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
 
 ## Architecture
@@ -76,7 +80,7 @@ One full assessed learning journey (Computer Programming I), three additional gu
 * Exam answers and explanations are **never sent to the browser before submission**; marking happens at `/api/exams/[id]/grade`. A test checks the public question payload.
 * Submitted code runs only inside a browser Web Worker, with a hard time limit. It is never executed on the server.
 * Lesson content is rendered as text, without `dangerouslySetInnerHTML`. Dynamic JavaScript evaluation is confined to the opaque-origin practice worker; it is not used in the application UI or on the server.
-* Data stays in this browser (`localStorage`). No tracking, no webcam or screen monitoring, no AI data sharing (none connected). Export and delete controls are in Settings.
+* Data stays in this browser by default. Explicit cloud backups are stored in Supabase with per-user RLS. Local export and deletion are in Settings; cloud deletion is in Student account. No AI service is connected.
 * Coding-exercise tests and classwork keys ship to the browser (they are formative practice). Only the examinations are server-protected.
 
 ## Known advisory
