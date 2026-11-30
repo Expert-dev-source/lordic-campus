@@ -26,6 +26,10 @@ Open `/engineering` from the dashboard or navigation for a supplementary 12-unit
 
 Open `/coding-lab/javascript` for 10 guided labs and 37 test cases covering values, validation, loops, arrays, objects, pure functions, strings, searching, asynchronous functions and checkout logic. The runner uses an opaque-origin sandboxed iframe and a disposable browser worker, a restrictive Content Security Policy, a four-second execution limit and an eight-second parent watchdog. Student code never runs on a server. The browser-scored exercises are practice, not tamper-proof examination results. Drafts and progress are included in workspace exports. Browser compatibility and offline behavior should be checked on real devices before release.
 
+## Guided academic foundation lessons
+
+Three additional academic subjects now have a guided lesson for every mapped module: Introduction to Software Engineering (10), Algorithms (10) and Database Management Systems (12). These 32 lessons include worked examples, independent practice and 74 formative questions with explanations. Students can open them from Courses, Curriculum, Lessons or the dashboard. Progress and written practice are saved locally and included in backups. These are foundations, not complete graded university courses: dedicated classwork, practical assessments and examinations remain to be developed.
+
 ## Offline use
 
 In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. Cache version changes may require revisiting pages online to restore offline availability. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
@@ -34,12 +38,12 @@ Progress remains in this browser's `localStorage`. Exam API requests and grading
 
 ## What is in this release (Phase 1 to 5, plus the foundations of 7)
 
-One **complete learning journey: Computer Programming I (Introduction to Programming)**, plus the full programme outline.
+One full assessed learning journey (Computer Programming I), three additional guided academic subjects, and the programme outline.
 
 | Area | Status |
 |---|---|
-| Curriculum Explorer: 5 levels, **35 courses**, every module listed, verification status on each | Done (outlines for 34 courses; full content for 1) |
-| Lessons | **16 lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
+| Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (35 outline-only entries; guided lessons for 3; full content for 1) |
+| Lessons | 32 guided academic foundation lessons plus **16 Programming I lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
 | Coding Laboratory | **17 exercises** run in a sandboxed Python (Pyodide in a Web Worker, 10 s limit, never on the server), automated and hidden edge-case tests, 4 progressive hints then solution, attempt history, playground |
 | Classwork Centre | 8 sets (~100 marks): multiple choice, tracing, short answer and programming tasks, auto-marked, mistakes collected |
 | Assignment Centre | 3 assignments with full briefs and rubrics. Code assignments are auto-marked by tests for the criteria that can be; the other criteria are **self-assessed** and labelled as such |
@@ -53,7 +57,7 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 
 ### Not in this release (honest list)
 
-* Lessons, classwork and assessments for the other 34 courses (outlines only; they are marked as such, never counted as complete).
+* Teaching content for the remaining 35 outline-only curriculum entries, plus full graded assessments and deeper practical content for the three guided academic subjects.
 * Languages other than Python and JavaScript; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
 * Accounts, cloud sync and multi-device progress (progress lives in your browser; use Settings > Export to back it up).
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
