@@ -45,7 +45,7 @@ export const JS_LABS: JsLab[] = [
     "id": "conditions",
     "title": "02 · Decisions and validation",
     "lesson": "An if statement chooses behavior according to a Boolean expression. Use === for strict equality. Return early when input is invalid; this makes the valid path easier to read.",
-    "example": "if (score < 0 || score > 100) {\n  return 'Invalid';\n}",
+    "example": "function validateScore(score) {\n  if (!Number.isFinite(score) || score < 0 || score > 100) {\n    return 'Invalid';\n  }\n  return 'Valid';\n}\nconsole.log(validateScore(101)); // Invalid",
     "prompt": "Implement grade(score). Return 'Invalid' for non-finite numbers, non-numbers or scores outside 0–100; otherwise return 'Pass' at 50 or above, 'Fail' below 50.",
     "fn": "grade",
     "starter": "function grade(score) {\n  // Your code here\n}",
