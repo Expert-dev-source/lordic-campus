@@ -248,7 +248,7 @@ export const JS_LABS: JsLab[] = [
           ]
         ],
         "expected": {
-          "__proto__": 2,
+          ["__proto__"]: 2,
           "constructor": 1
         },
         "hidden": true
