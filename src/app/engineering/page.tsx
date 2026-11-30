@@ -38,7 +38,7 @@ export default function EngineeringPath() {
         </ol>
       </section>
       <div className="min-w-0">
-        <UnitView key={unit.id} unit={unit} index={UNITS.indexOf(unit)} saved={progress[unit.id]} onSave={(change) => { setSelected(unit.id); update(s => ({...s, engineering:{...s.engineering,[unit.id]:{passed:false,best:0,evidence:"",reviewed:false,at:Date.now(),...s.engineering[unit.id],...change}}})); }} onNext={() => setSelected(UNITS[UNITS.indexOf(unit)+1]?.id ?? unit.id)} />
+        <UnitView key={unit.id} unit={unit} index={UNITS.indexOf(unit)} saved={progress[unit.id]} onSave={(change) => { setSelected(unit.id); update(s => ({...s, engineering:{...s.engineering,[unit.id]:{...(s.engineering[unit.id] ?? {passed:false,best:0,evidence:"",reviewed:false,at:Date.now()}),...change}}})); }} onNext={() => setSelected(UNITS[UNITS.indexOf(unit)+1]?.id ?? unit.id)} />
       </div>
     </div>
     <p className="muted">Knowledge checks are formative and browser-scored. Practical evidence is self-reviewed, not independently verified. This is a supplementary professional learning path, not an accredited degree or a guarantee of employment. Progress remains in this browser; export a backup in Settings. Some tasks require a computer and external development tools.</p>
