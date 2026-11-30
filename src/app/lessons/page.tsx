@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import { academicLessons } from "@/data/academic-lessons";
+import { COURSES } from "@/data/courses";
 import { LESSONS, PROG1_MODULES } from "@/data/lessons";
 import { PageHeader, Badge } from "@/components/ui";
 import { useStore } from "@/lib/store";
@@ -9,7 +11,9 @@ export default function LessonsIndex() {
   const { state } = useStore();
   return (
     <div>
-      <PageHeader title="Lessons" subtitle="Computer Programming I (Introduction to Programming). Each lesson explains, demonstrates, lets you practise, and checks understanding." />
+      <PageHeader title="Lessons" subtitle="Study Programming I and additional guided academic modules with practice and knowledge checks." />
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">{COURSES.filter(c=>academicLessons(c.id).length>0).map(c=><Link href={`/courses/${c.id}`} key={c.id} className="card block"><Badge tone="blue">Guided foundation</Badge><h2 className="h2 mt-2">{c.title}</h2><p className="muted mt-2">{academicLessons(c.id).length} lessons · examples and practice</p></Link>)}</div>
+      <h2 className="h2 mb-4">Computer Programming I</h2>
       <div className="space-y-6">
         {PROG1_MODULES.map((m, i) => {
           const ls = LESSONS.filter((l) => l.moduleNo === i + 1);
