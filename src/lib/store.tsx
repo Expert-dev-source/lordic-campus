@@ -1,5 +1,5 @@
 "use client";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { DEFAULT_STATE, merge, type State } from "./state";
 
 export * from "./state";
@@ -11,7 +11,6 @@ const StoreCtx = createContext<Ctx | null>(null);
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>(DEFAULT_STATE);
   const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
 
   useEffect(() => {
     try {
@@ -20,18 +19,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* corrupted or unavailable storage: start fresh */
     }
-    loaded.current = true;
     setReady(true);
   }, []);
 
   useEffect(() => {
-    if (!loaded.current) return;
+    if (!ready) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
       /* storage full or blocked */
     }
-  }, [state]);
+  }, [ready, state]);
 
   const update = useCallback((fn: (s: State) => State) => setState((s) => fn(s)), []);
   const reset = useCallback(() => setState(DEFAULT_STATE), []);
