@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useStore } from "@/lib/store";
+import { useCloudSync } from "@/lib/cloud-sync";
 import { useState } from "react";
 
 const NAV = [
@@ -52,6 +54,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const {ownerId,storageWarning}=useStore();
+  const sync=useCloudSync();
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
       <aside className="no-print sticky top-0 hidden h-screen overflow-y-auto bg-ink-900 p-4 lg:block">
@@ -72,7 +76,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <main id="main" className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">{storageWarning&&<p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{storageWarning} <Link href="/settings" className="underline">Export data</Link></p>}{ownerId&&<div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500"><span>Student workspace · {sync.enabled?"Auto-sync "+sync.status:sync.status==="conflict"?"Sync conflict":"Local / manual backup"}</span><Link href="/account" className="underline">Manage account</Link></div>}{children}</div>
       </main>
     </div>
   );
