@@ -20,6 +20,7 @@ const NAV = [
   { href: "/progress", label: "Progress and Grades" },
   { href: "/tutor", label: "Academic Tutor" },
   { href: "/resources", label: "Resources" },
+  { href: "/account", label: "Student account" },
   { href: "/settings", label: "Settings" },
 ];
 
