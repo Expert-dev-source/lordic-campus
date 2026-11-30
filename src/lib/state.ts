@@ -12,7 +12,10 @@ export type Mistake = { id: string; kind: "check" | "exam" | "classwork" | "exer
 export type PlanItem = { id: string; title: string; subject: string; minutes: number; date: string; done: boolean; missed?: boolean; link?: string };
 export type Report = { id: string; at: number; where: string; text: string };
 
+export type EngineeringProgress = { passed: boolean; best: number; evidence: string; reviewed: boolean; at: number };
+
 export type State = {
+  engineering: Record<string, EngineeringProgress>;
   version: 1;
   profile: { name: string; dailyMinutes: number; institution: string };
   opened: Record<string, number>;
@@ -34,6 +37,7 @@ export type State = {
 
 export const DEFAULT_STATE: State = {
   version: 1,
+  engineering: {},
   profile: { name: "", dailyMinutes: 60, institution: "" },
   opened: {}, done: {}, checks: {}, notes: [], bookmarks: [], exercises: {}, classwork: {}, assignments: {}, exams: [], mistakes: [], cards: {}, plan: [], projects: {}, reports: [], enrolled: { prog1: true },
 };
@@ -45,7 +49,7 @@ export function uid(prefix = "id") {
 export function merge(raw: unknown): State {
   if (!raw || typeof raw !== "object") return DEFAULT_STATE;
   const r = raw as Partial<State>;
-  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, version: 1 };
+  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, version: 1 };
 }
 
 // ---------- action helpers (pure state transformers) ----------
