@@ -32,7 +32,7 @@ Three additional academic subjects now have a guided lesson for every mapped mod
 
 ## Student accounts and cloud backups
 
-The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore and deletion. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; this initial implementation uses a short-lived tab session without automatic refresh or password recovery. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Shared devices retain local progress after logout; clear local data before another student uses them. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. No automatic sync or certified grades are claimed.
+The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore, deletion and optional automatic synchronization. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; sessions are tab-scoped and refresh automatically when account requests need a valid token; password recovery is not yet implemented. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Guest and student workspaces are separated by account in browser storage; sign-out returns to guest mode. Local storage is not encrypted, so clear your current student workspace before signing out on shared devices. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. Opt-in auto-sync checks every 30 seconds while the app is visible and on reconnection; concurrent edits or remote deletion pause sync for manual resolution. It does not run when the app is closed. No certified grades are claimed.
 
 ## Offline use
 
@@ -63,7 +63,7 @@ One full assessed learning journey (Computer Programming I), three additional gu
 
 * Teaching content for the remaining 35 outline-only curriculum entries, plus full graded assessments and deeper practical content for the three guided academic subjects.
 * Languages other than Python and JavaScript; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
-* Automatic cloud synchronization, persistent refreshed sessions, password recovery and account-isolated local workspaces (manual cloud backup is available).
+* Password recovery, persistent sessions across closed tabs, encrypted local storage and automatic field-level conflict merging. Manual and opt-in periodic cloud sync are available.
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
 
 ## Architecture
