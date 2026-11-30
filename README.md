@@ -22,9 +22,13 @@ No database, accounts or environment variables are needed. The Python runtime is
 
 Open `/engineering` from the dashboard or navigation for a supplementary 12-unit path from problem solving and Python through Git, algorithms, web, SQL, APIs, testing, security, architecture, deployment and portfolio work. Each unit includes a concise lesson, worked example, three formative questions with explanations, a hands-on brief and self-review criteria. Progress and practice evidence are included in the existing local workspace export. The path is not a replacement for full university courses; some practical tasks require external development tools, and practice is self-reviewed rather than independently graded.
 
+## JavaScript laboratory
+
+Open `/coding-lab/javascript` for 10 guided labs and 37 test cases covering values, validation, loops, arrays, objects, pure functions, strings, searching, asynchronous functions and checkout logic. The runner uses an opaque-origin sandboxed iframe and a disposable browser worker, a restrictive Content Security Policy, a four-second execution limit and an eight-second parent watchdog. Student code never runs on a server. The browser-scored exercises are practice, not tamper-proof examination results. Drafts and progress are included in workspace exports. Browser compatibility and offline behavior should be checked on real devices before release.
+
 ## Offline use
 
-In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
+In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. Cache version changes may require revisiting pages online to restore offline availability. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
 
 Progress remains in this browser's `localStorage`. Exam API requests and grading are intentionally not cached or queued, so starting or submitting an exam still requires a connection. Offline storage is best-effort and subject to browser storage limits; open the app online at least once before relying on it offline.
 
@@ -50,7 +54,7 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 ### Not in this release (honest list)
 
 * Lessons, classwork and assessments for the other 34 courses (outlines only; they are marked as such, never counted as complete).
-* Languages other than Python; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
+* Languages other than Python and JavaScript; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
 * Accounts, cloud sync and multi-device progress (progress lives in your browser; use Settings > Export to back it up).
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
 
@@ -60,6 +64,7 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 * `src/data`: curriculum, lessons, exercises, classwork, assignments, projects (plain typed data).
 * `src/server`: exam answer keys and marking. Imported only by API routes; `server-only` makes the build fail if client code ever imports it.
 * `src/lib`: state, mastery, gradebook, planner, safe boolean-expression parser (no `eval`), maths tools, Python runner.
+* `public/javascript-sandbox.html`: JavaScript practice worker isolated from the application origin; no network access by design.
 * `public/pyodide`: Pyodide (MPL-2.0, unmodified) for in-browser Python. `public/pyodide-worker.mjs` runs it in a worker that is terminated on timeout.
 
 ## Security and privacy design
