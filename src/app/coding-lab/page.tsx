@@ -10,14 +10,15 @@ export default function CodingLab() {
   const passed = EXERCISES.filter((e) => state.exercises[e.id]?.passed).length;
   return (
     <div>
-      <PageHeader title="Coding Laboratory" subtitle="Write Python, run it safely in your browser, and get automated test feedback." />
+      <PageHeader title="Coding Laboratory" subtitle="Choose a language, practise programming on your device and get automated test feedback." />
+      <section className="card mb-6 border-gold-300 bg-gold-50"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="h2">JavaScript laboratory</h2><p className="muted mt-1">10 lessons and challenges, from variables to asynchronous functions.</p></div><Link href="/coding-lab/javascript" className="btn btn-gold">Learn JavaScript →</Link></div></section>
       <section className="card mb-6">
-        <h2 className="h2 mb-1">Playground</h2>
+        <h2 className="h2 mb-1">Python playground</h2>
         <p className="muted mb-3">Experiment freely. Code runs inside an isolated Web Worker with a time limit, never on a server.</p>
         <CodeRunner initial={'# Try anything here\nname = input("Your name: ")\nprint("Hello,", name)\nfor i in range(3):\n    print(i * i)\n'} stdin="Ada" rows={9} />
       </section>
       <section className="card">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="h2">Exercises</h2><div className="w-64"><div className="mb-1 flex justify-between text-xs text-ink-500"><span>Passed</span><span>{passed}/{EXERCISES.length}</span></div><ProgressBar value={(passed / EXERCISES.length) * 100} /></div></div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="h2">Python exercises</h2><div className="w-64"><div className="mb-1 flex justify-between text-xs text-ink-500"><span>Passed</span><span>{passed}/{EXERCISES.length}</span></div><ProgressBar value={(passed / EXERCISES.length) * 100} /></div></div>
         <ul className="divide-y divide-ink-100">
           {EXERCISES.map((e) => {
             const st = state.exercises[e.id];
