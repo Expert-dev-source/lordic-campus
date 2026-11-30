@@ -71,7 +71,7 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 
 * Exam answers and explanations are **never sent to the browser before submission**; marking happens at `/api/exams/[id]/grade`. A test checks the public question payload.
 * Submitted code runs only inside a browser Web Worker, with a hard time limit. It is never executed on the server.
-* No `eval`, no `dangerouslySetInnerHTML`; lesson content is rendered as text.
+* Lesson content is rendered as text, without `dangerouslySetInnerHTML`. Dynamic JavaScript evaluation is confined to the opaque-origin practice worker; it is not used in the application UI or on the server.
 * Data stays in this browser (`localStorage`). No tracking, no webcam or screen monitoring, no AI data sharing (none connected). Export and delete controls are in Settings.
 * Coding-exercise tests and classwork keys ship to the browser (they are formative practice). Only the examinations are server-protected.
 
@@ -81,7 +81,7 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 
 ## Quality checks
 
-`npm test` runs 100+ checks, including: every reference solution passes its tests while its starter code does not; every code sample in every lesson is executed with real Python and its documented output compared; every code-tracing exam answer is checked against real Python; rubrics total 100; exam public payloads contain no answers; grading, mastery and parser logic.
+`npm test` runs 100+ checks, including: Python reference solutions pass their tests while starter code does not; JavaScript reference solutions are checked against 37 cases including input preservation; Python lesson code samples are executed with real Python and its documented output compared; every code-tracing exam answer is checked against real Python; rubrics total 100; exam public payloads contain no answers; grading, mastery and parser logic.
 
 ## Editing content
 
