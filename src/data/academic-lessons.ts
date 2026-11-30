@@ -824,5 +824,295 @@ ACADEMIC_LESSONS.push(...[
     "terms": []
   }
 ]);
+ACADEMIC_LESSONS.push(...[
+  {
+    "id": "dbms-1",
+    "courseId": "dbms",
+    "module": 1,
+    "title": "Database concepts",
+    "outcome": "Explain persistence, schemas and integrity.",
+    "minutes": 35,
+    "lesson": "A database stores structured information persistently. A DBMS manages storage, retrieval, concurrency and access control. A schema describes structure and constraints; records are the actual data. Use a database rather than scattered files when multiple operations must preserve shared rules.",
+    "example": "A university stores students, courses and enrolments separately. The DBMS can reject duplicate registrations and provide consistent results while multiple students register.",
+    "task": "List three data entities for a library, two integrity rules, and a reason a shared DBMS is preferable to a spreadsheet.",
+    "questions": [
+      {
+        "prompt": "Which describes a schema?",
+        "options": [
+          "The rules and structure of stored data",
+          "Only a backup file",
+          "A user's password"
+        ],
+        "answer": 0,
+        "why": "A schema defines tables, fields and constraints."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-2",
+    "courseId": "dbms",
+    "module": 2,
+    "title": "Relational models",
+    "outcome": "Model rows, columns and relations.",
+    "minutes": 35,
+    "lesson": "A relation is represented by a table with named attributes and rows. A candidate key uniquely identifies a row; a primary key is the chosen candidate. A foreign key references a candidate key in another or the same table. SQL tables may contain duplicates unless constrained.",
+    "example": "Students(student_id, name), Courses(course_id, title), Enrolments(student_id, course_id). The enrolment pair uniquely identifies a registration.",
+    "task": "Write schemas for books, members and loans, selecting keys and explaining whether a book may have multiple physical copies.",
+    "questions": [
+      {
+        "prompt": "What identifies a row uniquely?",
+        "options": [
+          "Any nonempty column",
+          "A candidate key",
+          "A table name"
+        ],
+        "answer": 1,
+        "why": "Candidate keys uniquely identify records."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-3",
+    "courseId": "dbms",
+    "module": 3,
+    "title": "Entity-relationship diagrams",
+    "outcome": "Represent cardinality and optionality.",
+    "minutes": 35,
+    "lesson": "Entities represent meaningful objects. Relationships describe associations; cardinality distinguishes one-to-one, one-to-many and many-to-many. Optionality specifies whether participation is required. Resolve many-to-many relationships with an associative table in a relational schema.",
+    "example": "One student may have many enrolments, and one course may have many enrolments. Each enrolment must refer to exactly one student and one course.",
+    "task": "Draw an ER diagram for orders and products, including quantities, cardinalities and optionality.",
+    "questions": [
+      {
+        "prompt": "How do you represent many-to-many in relational tables?",
+        "options": [
+          "Duplicate every row",
+          "Remove all keys",
+          "Introduce an associative table"
+        ],
+        "answer": 2,
+        "why": "An associative table stores the individual relationships."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-4",
+    "courseId": "dbms",
+    "module": 4,
+    "title": "SQL queries",
+    "outcome": "Select specific columns and understand SQL result sets.",
+    "minutes": 35,
+    "lesson": "SELECT retrieves data. FROM identifies the source. Explicit column selection makes contracts clearer than SELECT *. DISTINCT removes duplicate result rows. SQL uses NULL for missing or unknown information; comparisons involving NULL generally evaluate to unknown.",
+    "example": "SELECT name FROM students; returns the name column. SELECT DISTINCT course_id FROM enrolments; returns each course identifier once.",
+    "task": "Write queries that retrieve student names and distinct course identifiers. Explain why SELECT * can be unsuitable in an API.",
+    "questions": [
+      {
+        "prompt": "What does DISTINCT do?",
+        "options": [
+          "Deletes database rows",
+          "Removes duplicate result rows",
+          "Creates a table"
+        ],
+        "answer": 1,
+        "why": "DISTINCT affects the query result, not stored rows."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-5",
+    "courseId": "dbms",
+    "module": 5,
+    "title": "Filtering and sorting",
+    "outcome": "Apply predicates, null checks and deterministic ordering.",
+    "minutes": 35,
+    "lesson": "WHERE filters rows according to a condition; SQL keeps rows where the predicate is true. Use IS NULL to check missing values, not = NULL. ORDER BY sorts the result, and adding a unique tie-breaker makes order deterministic.",
+    "example": "SELECT name, score FROM results WHERE score >= 50 ORDER BY score DESC, student_id ASC; returns passing results ranked by score.",
+    "task": "Write a query selecting failed scores, excluding missing values and ordering by score then student ID.",
+    "questions": [
+      {
+        "prompt": "Which predicate detects missing values?",
+        "options": [
+          "score = NULL",
+          "score == ''",
+          "score IS NULL"
+        ],
+        "answer": 2,
+        "why": "IS NULL tests whether a value is NULL."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-6",
+    "courseId": "dbms",
+    "module": 6,
+    "title": "Joins",
+    "outcome": "Combine records and preserve unmatched rows when needed.",
+    "minutes": 35,
+    "lesson": "An INNER JOIN returns matching rows from both sides. LEFT JOIN also preserves rows from the left side when no right-hand match exists, filling right-hand columns with NULL. Multiple matching records can produce multiple output rows. Join on the intended relationship, usually a key.",
+    "example": "SELECT s.name, e.course_id FROM students s LEFT JOIN enrolments e ON e.student_id = s.student_id; lists students even without registrations.",
+    "task": "Write an inner join for students and course titles, then modify it to preserve students who have no enrolments.",
+    "questions": [
+      {
+        "prompt": "Which join preserves unmatched left rows?",
+        "options": [
+          "LEFT JOIN",
+          "INNER JOIN",
+          "A cross join only"
+        ],
+        "answer": 0,
+        "why": "A left join retains rows from its left input."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-7",
+    "courseId": "dbms",
+    "module": 7,
+    "title": "Aggregation",
+    "outcome": "Summarize groups using aggregate functions.",
+    "minutes": 35,
+    "lesson": "COUNT(*) counts result rows. COUNT(column) ignores NULL values in that column. SUM, AVG, MIN and MAX summarize values. GROUP BY defines groups, WHERE filters rows before grouping, and HAVING filters groups after aggregation.",
+    "example": "SELECT course_id, COUNT(*) AS registrations FROM enrolments GROUP BY course_id HAVING COUNT(*) >= 2; reports courses with at least two registrations.",
+    "task": "Write a query returning the average score per course and only include courses with at least three non-null scores.",
+    "questions": [
+      {
+        "prompt": "Which clause filters aggregate groups?",
+        "options": [
+          "WHERE",
+          "HAVING",
+          "FROM"
+        ],
+        "answer": 1,
+        "why": "HAVING is evaluated for grouped results."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-8",
+    "courseId": "dbms",
+    "module": 8,
+    "title": "Normalisation",
+    "outcome": "Reduce redundancy and update anomalies.",
+    "minutes": 35,
+    "lesson": "First normal form avoids repeating groups and represents individual values consistently. Second normal form removes partial dependencies on a proper subset of a candidate key for non-prime attributes. Third normal form addresses dependencies where a non-key determinant does not meet the formal key or prime-attribute condition. Practically, avoid storing unrelated facts repeatedly in a relationship table.",
+    "example": "In Enrolments(student_id, course_id, student_name, course_title), student_name depends on student_id and course_title on course_id. Move names and titles into Students and Courses.",
+    "task": "Normalize a table containing order_id, product_id, product_name, quantity and order_date into separate relations.",
+    "questions": [
+      {
+        "prompt": "Why normalize a repeated product name?",
+        "options": [
+          "To increase duplicate data",
+          "To eliminate all joins",
+          "To reduce inconsistent updates"
+        ],
+        "answer": 2,
+        "why": "A single authoritative product record avoids conflicting copies."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-9",
+    "courseId": "dbms",
+    "module": 9,
+    "title": "Keys and constraints",
+    "outcome": "Enforce rules independently of application code.",
+    "minutes": 35,
+    "lesson": "PRIMARY KEY uniquely identifies rows and disallows null keys in standard relational modeling. FOREIGN KEY enforces valid references. UNIQUE prevents duplicate values under database-specific null rules. NOT NULL requires a value, and CHECK enforces an expression subject to SQL's null semantics. Use both NOT NULL and CHECK when a value is mandatory and restricted.",
+    "example": "CREATE TABLE results (student_id INTEGER NOT NULL, score INTEGER NOT NULL CHECK(score BETWEEN 0 AND 100)); rejects missing and out-of-range scores.",
+    "task": "Design constraints for enrolment so duplicates and orphan records are rejected. Explain how application validation complements constraints.",
+    "questions": [
+      {
+        "prompt": "Which constraint prevents an orphan reference?",
+        "options": [
+          "FOREIGN KEY",
+          "ORDER BY",
+          "SELECT"
+        ],
+        "answer": 0,
+        "why": "A foreign key enforces referential integrity when enabled."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-10",
+    "courseId": "dbms",
+    "module": 10,
+    "title": "Transactions",
+    "outcome": "Explain atomicity, consistency, isolation and durability.",
+    "minutes": 35,
+    "lesson": "A transaction groups operations. Atomicity means all its changes commit or none do. Consistency means transactions preserve defined rules; isolation controls how concurrent transactions interact; durability protects committed data according to the database's guarantees. Isolation levels differ, so concurrent workflows need deliberate design.",
+    "example": "Transfer 100 units between accounts: begin a transaction, check funds, debit one account, credit the other, commit. On failure roll back the changes.",
+    "task": "Design a transaction for the last available course place. Explain how concurrent enrolment could oversell seats and how locking or a constraint helps.",
+    "questions": [
+      {
+        "prompt": "Which property ensures all-or-nothing changes?",
+        "options": [
+          "Durability",
+          "Atomicity",
+          "Ordering"
+        ],
+        "answer": 1,
+        "why": "Atomicity prevents a partial transaction from becoming permanent."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-11",
+    "courseId": "dbms",
+    "module": 11,
+    "title": "Indexes",
+    "outcome": "Explain index trade-offs and appropriate key selection.",
+    "minutes": 35,
+    "lesson": "An index is an auxiliary structure that accelerates some lookups and ordered access. It consumes storage and can increase write costs. Composite index column order matters. The optimizer may choose a scan for small tables or low-selectivity predicates. Index usefulness depends on the query and engine.",
+    "example": "CREATE INDEX idx_enrolments_course ON enrolments(course_id); may help queries retrieving registrations for one course.",
+    "task": "Choose indexes for a workload filtering by course_id and sorting by enrolled_at. Explain the read/write trade-off.",
+    "questions": [
+      {
+        "prompt": "Why not index every column?",
+        "options": [
+          "Indexes always slow reads",
+          "Indexes remove all constraints",
+          "Indexes require storage and maintenance on writes"
+        ],
+        "answer": 2,
+        "why": "Unnecessary indexes increase cost without guaranteed benefits."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "dbms-12",
+    "courseId": "dbms",
+    "module": 12,
+    "title": "Query performance",
+    "outcome": "Inspect query plans and measure realistic workloads.",
+    "minutes": 35,
+    "lesson": "Use an engine's query-plan tools, such as EXPLAIN, to understand scanning, joining and sorting. Measure actual workloads with representative data. Avoid N+1 queries by batching or appropriate joins. Use pagination and return only needed columns. Never assume an index is used just because it exists.",
+    "example": "Instead of querying every student's enrolments separately, retrieve the relevant records with a join or batched query. Compare plan and timings before and after.",
+    "task": "Write a list-page query with stable ordering and a limit. Explain how you would test latency using realistic sample data.",
+    "questions": [
+      {
+        "prompt": "What does EXPLAIN help inspect?",
+        "options": [
+          "The query execution plan",
+          "A student's password",
+          "The UI colour palette"
+        ],
+        "answer": 0,
+        "why": "A plan reveals the optimizer's intended operations."
+      }
+    ],
+    "terms": []
+  }
+]);
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
