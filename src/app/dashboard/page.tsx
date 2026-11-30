@@ -45,7 +45,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader title={state.profile.name ? `Welcome back, ${state.profile.name}` : "Welcome to Lordic Campus"} subtitle="Your personal academic workspace. The next useful step is always at the top." />
+      <PageHeader title={state.profile.name ? `Welcome back, ${state.profile.name}` : "Welcome to Lordic Campus"} subtitle="Your personal academic workspace. The next useful step is always at the top." actions={<Link href="/account" className="btn">Student account</Link>} />
 
       <section className="mb-6 rounded-2xl bg-ink-900 p-5 text-white sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-widest text-gold-300">Start here · Zero to capstone</p>
