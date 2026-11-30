@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { COURSE_BY_ID } from "@/data/courses";
+import { academicLessons } from "@/data/academic-lessons";
 import { LESSONS } from "@/data/lessons";
 import { EXERCISES } from "@/data/exercises";
 import { CLASSWORK, classworkMarks } from "@/data/classwork";
@@ -20,6 +21,8 @@ export default function CoursePage() {
   if (!course) return <Empty title="Course not found" href="/curriculum" cta="Back to curriculum" />;
   const p = courseProgress(state, course.id);
   const lessons = LESSONS.filter((l) => l.courseId === course.id);
+  const guided = academicLessons(course.id);
+  const checksPassed = guided.filter(l=>state.academic[l.id]?.best===l.questions.length).length;
   const outcomes = course.modules.slice(0, 6).map((m) => `Explain and apply: ${m.toLowerCase()}`);
 
   return (
@@ -47,12 +50,13 @@ export default function CoursePage() {
             <ol className="mt-3 space-y-3">
               {course.modules.map((m, i) => {
                 const mls = lessons.filter((l) => l.moduleNo === i + 1);
+                const supplemental = guided.find(l=>l.module===i+1);
                 return (
                   <li key={m} className="rounded-xl border border-ink-100 p-3">
                     <p className="font-semibold">Module {i + 1}: {course.hasContent ? PROG1_MODULES[i] ?? m : m}</p>
                     {mls.length ? (
                       <ul className="mt-2 space-y-1">{mls.map((l) => (<li key={l.id} className="flex flex-wrap items-center justify-between gap-2 text-sm"><Link className="underline" href={`/lessons/${l.id}`}>{l.title}</Link><span className="flex items-center gap-2">{state.done[l.id] && <Badge tone="green">Completed</Badge>}<Badge>{MASTERY_LABEL[lessonMastery(state, l.id)]}</Badge></span></li>))}</ul>
-                    ) : (<p className="mt-1 text-sm text-ink-500">{course.hasContent ? "" : "Lessons for this module will be added when the course content is developed."}</p>)}
+                    ) : supplemental ? (<div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm"><Link className="underline" href={`/academic/${supplemental.id}`}>{supplemental.title}</Link>{state.academic[supplemental.id]?.best===supplemental.questions.length?<Badge tone="green">Check passed</Badge>:<Badge>Guided lesson</Badge>}</div>) : (<p className="mt-1 text-sm text-ink-500">Teaching content not yet available.</p>)}
                   </li>
                 );
               })}
@@ -77,7 +81,8 @@ export default function CoursePage() {
               <section className="card"><h2 className="h3">Completion criteria</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-sm"><li>Complete every lesson</li><li>Pass every coding exercise</li><li>Submit all assignments</li><li>Score at least 50% on the Full Mock Examination</li></ul></section>
             </>
           )}
-          {!course.hasContent && <section className="card border-dashed"><h2 className="h3">Status</h2><p className="mt-2 text-sm">This course is outlined but its lessons, classwork and assessments have not been written yet. Outline pages are shown so the whole programme is visible; a course is only counted as complete when it has real teaching content.</p></section>}
+          {guided.length>0 && <section className="card"><h2 className="h3">Guided foundation lessons</h2><p className="mt-2 text-2xl font-semibold">{checksPassed}/{guided.length}</p><ProgressBar value={checksPassed/guided.length*100} label="Knowledge checks passed" /><p className="muted mt-2">Lessons, examples, knowledge checks and independent practice. Full graded assessments are not yet available.</p><Link className="btn btn-gold mt-4" href={`/academic/${(guided.find(l=>state.academic[l.id]?.best!==l.questions.length)??guided[0]).id}`}>Continue learning →</Link></section>}
+          {!course.hasContent && !guided.length && <section className="card border-dashed"><h2 className="h3">Status</h2><p className="mt-2 text-sm">This course is outlined but its lessons, classwork and assessments have not been written yet. Outline pages are shown so the whole programme is visible; a course is only counted as complete when it has real teaching content.</p></section>}
         </aside>
       </div>
     </div>
