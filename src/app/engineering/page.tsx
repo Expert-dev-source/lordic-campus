@@ -27,7 +27,8 @@ export default function EngineeringPath() {
     <div className="grid min-w-0 gap-5 xl:grid-cols-[280px_minmax(0,1fr)]">
       <section className="card min-w-0 self-start" aria-label="Learning sequence">
         <h2 className="h3 mb-3">Your learning sequence</h2>
-        <ol className="space-y-2">
+        <label className="block xl:hidden"><span className="sr-only">Choose a learning unit</span><select className="input" value={unit.id} onChange={e=>setSelected(e.target.value)}>{UNITS.map((item,i)=><option key={item.id} value={item.id}>{i+1}. {item.title}</option>)}</select></label>
+        <ol className="hidden space-y-2 xl:block">
           {UNITS.map((item, index) => {
             const p = progress[item.id];
             return <li key={item.id}><button type="button" aria-current={item.id === unit.id ? "step" : undefined} onClick={() => setSelected(item.id)} className={`w-full rounded-xl border p-3 text-left text-sm transition ${item.id === unit.id ? "border-gold-500 bg-gold-50" : "border-ink-100 hover:bg-ink-50"}`}>
@@ -38,7 +39,7 @@ export default function EngineeringPath() {
         </ol>
       </section>
       <div className="min-w-0">
-        <UnitView key={unit.id} unit={unit} index={UNITS.indexOf(unit)} saved={progress[unit.id]} onSave={(change) => { setSelected(unit.id); update(s => ({...s, engineering:{...s.engineering,[unit.id]:{...(s.engineering[unit.id] ?? {passed:false,best:0,evidence:"",reviewed:false,at:Date.now()}),...change}}})); }} onNext={() => setSelected(UNITS[UNITS.indexOf(unit)+1]?.id ?? unit.id)} />
+        <UnitView key={unit.id} unit={unit} index={UNITS.indexOf(unit)} saved={progress[unit.id]} onSave={(change) => { setSelected(unit.id); update(s => ({...s, engineering:{...s.engineering,[unit.id]:{...(s.engineering[unit.id] ?? {passed:false,best:0,evidence:"",reviewed:false,at:Date.now()}),...change}}})); }} onNext={() => {setSelected(UNITS[UNITS.indexOf(unit)+1]?.id ?? unit.id);window.scrollTo({top:0,behavior:"auto"});}} />
       </div>
     </div>
     <p className="muted">Knowledge checks are formative and browser-scored. Practical evidence is self-reviewed, not independently verified. This is a supplementary professional learning path, not an accredited degree or a guarantee of employment. Progress remains in this browser; export a backup in Settings. Some tasks require a computer and external development tools.</p>
