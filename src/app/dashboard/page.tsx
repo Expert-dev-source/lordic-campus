@@ -40,6 +40,13 @@ export default function Dashboard() {
     <div>
       <PageHeader title={state.profile.name ? `Welcome back, ${state.profile.name}` : "Welcome to Lordic Campus"} subtitle="Your personal academic workspace. The next useful step is always at the top." />
 
+      <section className="mb-6 rounded-2xl bg-ink-900 p-5 text-white sm:p-7">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gold-300">Start here · Zero to capstone</p>
+        <h2 className="mt-2 font-serif text-2xl font-semibold">Build your software engineering skills, step by step.</h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink-100">12 guided units, worked examples, knowledge checks and practical evidence. Start with no experience, then work towards a portfolio project.</p>
+        <Link href="/engineering" className="btn btn-gold mt-4">Open engineering journey →</Link>
+      </section>
+
       {!state.profile.name && (
         <div className="card mb-6 border-gold-300 bg-gold-50">
           <p className="font-medium">New here? Start with <Link className="underline" href="/lessons/prog1-1-1">What a Program Is</Link>, the first lesson of Computer Programming I. You can add your name and daily study time in <Link className="underline" href="/settings">Settings</Link>.</p>
