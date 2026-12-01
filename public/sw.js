@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "lordic-campus-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v5`;
-const PAGE_CACHE = `${CACHE_PREFIX}pages-v5`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v6`;
+const PAGE_CACHE = `${CACHE_PREFIX}pages-v6`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
 
@@ -34,7 +34,7 @@ self.addEventListener("install", (event) => {
           }
         }),
       );
-      await self.skipWaiting();
+      // Let open tabs finish using the assets from their current release.
     })(),
   );
 });
@@ -69,7 +69,7 @@ async function savePageSnapshot(path) {
   } catch {
     return;
   }
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/account/") || url.pathname === "/account") return;
 
   try {
     const request = new Request(url.href, {
@@ -104,7 +104,7 @@ async function networkFirstNavigation(request) {
     const response = await fetch(request);
     if (response.ok) {
       try {
-        await cache.put(request, response.clone());
+        await cache.put(new URL(request.url).pathname, response.clone());
         await trimPageCache(cache);
       } catch {
         // Keep serving the live response even if the browser declines to cache it.
@@ -112,12 +112,12 @@ async function networkFirstNavigation(request) {
       return response;
     }
     if (response.status >= 500) {
-      return (await cache.match(request, { ignoreSearch: true })) || response;
+      return (await cache.match(new URL(request.url).pathname)) || response;
     }
     return response;
   } catch {
     return (
-      (await cache.match(request, { ignoreSearch: true })) ||
+      (await cache.match(new URL(request.url).pathname)) ||
       (await caches.match(OFFLINE_URL)) ||
       new Response("You are offline. Reconnect and reload this page.", {
         status: 503,
