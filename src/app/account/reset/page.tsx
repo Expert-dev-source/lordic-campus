@@ -5,8 +5,10 @@ import {rawAccount,signOut} from "@/lib/account-client";
 import {PageHeader} from "@/components/ui";
 export default function ResetPassword(){
  const token=useRef("");
+ const initialized=useRef(false);
  const [ready,setReady]=useState(false),[password,setPassword]=useState(""),[repeat,setRepeat]=useState(""),[busy,setBusy]=useState(false),[msg,setMsg]=useState(""),[complete,setComplete]=useState(false);
  useEffect(()=>{
+  if(initialized.current)return;initialized.current=true;
   const p=new URLSearchParams(window.location.hash.slice(1));
   if(p.get("type")==="recovery")token.current=p.get("access_token")??"";
   window.history.replaceState(null,"",window.location.pathname);
@@ -15,7 +17,7 @@ export default function ResetPassword(){
  async function submit(){
   if(password!==repeat){setMsg("Passwords do not match.");return;}
   setBusy(true);setMsg("");
-  try{await rawAccount("session","POST",{action:"reset",password},token.current);token.current="";await signOut();setPassword("");setRepeat("");setComplete(true);}
+  try{await rawAccount("session","POST",{action:"reset",password},token.current);token.current="";setPassword("");setRepeat("");setComplete(true);await signOut();}
   catch(e){setMsg(e instanceof Error?e.message:"Could not reset password.");}finally{setBusy(false);}
  }
  return <div className="mx-auto max-w-lg"><PageHeader title="Reset password"/><section className="card">
