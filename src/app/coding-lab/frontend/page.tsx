@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import Link from "next/link";
 import {FRONTEND_LABS,type FrontendLab} from "@/data/frontend-labs";
 import {previewDocument} from "@/lib/frontend-preview";
@@ -18,7 +18,8 @@ export default function FrontendStudio(){
 function Editor({lab,saved,save,next}:{lab:FrontendLab;saved?:FrontendProgress;save:(v:FrontendProgress)=>void;next:()=>void}){
  const [html,setHtml]=useState(saved?.html??lab.html);
  const [css,setCss]=useState(saved?.css??lab.css);
- const [preview,setPreview]=useState(()=>previewDocument(html,css));
+ const [preview,setPreview]=useState("");
+ useEffect(()=>{setPreview(previewDocument(saved?.html??lab.html,saved?.css??lab.css));},[lab.id]);
  const [width,setWidth]=useState(375);
  const [checks,setChecks]=useState<string[]>(saved?.reviewed?lab.criteria:[]);
  const [notice,setNotice]=useState("");
