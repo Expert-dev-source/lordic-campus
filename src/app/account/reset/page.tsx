@@ -17,7 +17,7 @@ export default function ResetPassword(){
  async function submit(){
   if(password!==repeat){setMsg("Passwords do not match.");return;}
   setBusy(true);setMsg("");
-  try{await rawAccount("session","POST",{action:"reset",password},token.current);token.current="";setPassword("");setRepeat("");setComplete(true);await signOut();}
+  try{await rawAccount("session","POST",{action:"reset",password},token.current);token.current="";setPassword("");setRepeat("");setComplete(true);await signOut();window.location.replace("/account?reset=success");}
   catch(e){setMsg(e instanceof Error?e.message:"Could not reset password.");}finally{setBusy(false);}
  }
  return <div className="mx-auto max-w-lg"><PageHeader title="Reset password"/><section className="card">
