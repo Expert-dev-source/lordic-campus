@@ -32,7 +32,7 @@
   const style=document.createElement("style");style.textContent=css;document.head.append(style);
   nativeAdd("submit",e=>e.preventDefault(),true);
   nativeAdd("click",e=>{const a=e.target?.closest?.("a");if(a&&!/^#[a-zA-Z0-9_-]*$/.test(a.getAttribute("href")||""))e.preventDefault();},true);
-  try{new Function(js)();emit("info","Preview started.");}catch(e){emit("error",e?.message||String(e));}
+  emit("info","Preview started.");try{new Function(js)();}catch(e){emit("error",e?.message||String(e));}
  });
 })();
 </script></body></html>
