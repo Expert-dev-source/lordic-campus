@@ -61,7 +61,7 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
   const err=latest.current.importJson(JSON.stringify(b.workspace));if(err)throw new Error(err);
   setBackup(b);setLoaded(true);remember(b);setStatus("saved");setMessage("Cloud progress restored.");
  };
- const restore=()=>run(async()=>{if(!backup||!loaded||latest.current.storageWarning)throw new Error("No usable backup or local storage conflict.");const b=await fetchBackup();if(!active.current)return;if(!b||b.revision!==backup.revision||canonicalWorkspace(b.workspace)!==canonicalWorkspace(backup.workspace))throw new AccountError("Cloud changed. Refresh and review before restoring.",409);apply(b);});
+ const restore=()=>run(async()=>{const before=canonicalWorkspace(latest.current.state);if(!backup||!loaded||latest.current.storageWarning)throw new Error("No usable backup or local storage conflict.");const b=await fetchBackup();if(!active.current)return;if(!b||b.revision!==backup.revision||canonicalWorkspace(b.workspace)!==canonicalWorkspace(backup.workspace))throw new AccountError("Cloud changed. Refresh and review before restoring.",409);if(latest.current.storageWarning||before!==canonicalWorkspace(latest.current.state))throw new AccountError("Local work changed while restoring. Export it and retry.",409);apply(b);});
  const remove=()=>run(async()=>{if(!backup||!loaded)throw new Error("No cloud backup.");auto.current=false;setEnabled(false);saveMeta();await accountRequest("workspace","DELETE",{revision:backup.revision},ownerId!);if(!active.current)return;setBackup(null);setLoaded(true);remember(null);setStatus("paused");setMessage("Cloud backup deleted; local work remains.");});
  const tick=()=>run(async()=>{
   if(!auto.current||!base.current||latest.current.storageWarning)return;
@@ -74,7 +74,10 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
    auto.current=false;setEnabled(false);saveMeta();setStatus("conflict");setMessage("Local and cloud progress differ, or the cloud backup was deleted. Review both versions before choosing save or restore.");return;
   }
   if(decision==="save"){setStatus("saving");await upload(b?.revision??0,latest.current.state);}
-  else if(decision==="restore"&&b){apply(b);}
+  else if(decision==="restore"&&b){
+   // An open editor can have unsaved local form drafts. Never silently replace it.
+   auto.current=false;setEnabled(false);saveMeta();setStatus("conflict");setMessage("A newer cloud copy is available. Save or export open drafts, then review and restore it in Account.");
+  }
   else {remember(b,snapshot);setStatus("saved");}
  });
  const tickRef=useRef(tick);tickRef.current=tick;
