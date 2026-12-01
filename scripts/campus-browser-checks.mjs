@@ -17,7 +17,7 @@ async function checkViewport(width,height){
   await open("/courses");
   await p.getByLabel("Search subjects and topics").fill("testing");
   await p.getByRole("link",{name:"Software Testing and Quality Assurance",exact:true}).waitFor();
-  await p.getByRole("button",{name:"Save",exact:true}).first().click();
+  await p.locator("article").filter({has:p.getByRole("link",{name:"Software Testing and Quality Assurance",exact:true})}).getByRole("button",{name:"Save",exact:true}).click();
   await p.getByRole("button",{name:"My study list"}).click();
   assert.ok(await p.getByRole("link",{name:"Software Testing and Quality Assurance",exact:true}).count());
   await open("/schedule");
