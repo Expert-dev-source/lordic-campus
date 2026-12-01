@@ -102,7 +102,7 @@ async function networkFirstNavigation(request) {
   const cache = await caches.open(PAGE_CACHE);
   try {
     const response = await fetch(request);
-    if (response.ok) {
+    if (response.ok && response.headers.get("content-type")?.includes("text/html")) {
       try {
         await cache.put(new URL(request.url).pathname, response.clone());
         await trimPageCache(cache);
