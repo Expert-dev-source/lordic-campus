@@ -11,6 +11,7 @@ const NAV = [
   { href: "/curriculum", label: "My Curriculum" },
   { href: "/courses", label: "My Courses" },
   { href: "/lessons", label: "Lessons" },
+  { href: "/ide", label: "Campus Code IDE" },
   { href: "/coding-lab", label: "Coding Laboratory" },
   { href: "/math-lab", label: "Mathematics Laboratory" },
   { href: "/classwork", label: "Classwork" },
@@ -56,6 +57,8 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export default function Shell({ children }: { children: React.ReactNode }) {
+  const path=usePathname();
+  const isIde=path==='/ide';
   const [open, setOpen] = useState(false);
   const {ownerId,storageWarning}=useStore();
   const sync=useCloudSync();
@@ -79,7 +82,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       )}
       <main id="main" className="min-w-0 px-4 py-6 sm:px-8 sm:py-8">
-        <div className="mx-auto max-w-6xl">{storageWarning&&<p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{storageWarning} <Link href="/settings" className="underline">Export data</Link></p>}{ownerId&&<div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500"><span>Student workspace · {sync.enabled?"Auto-sync "+sync.status:sync.status==="conflict"?"Sync conflict":"Local / manual backup"}</span><Link href="/account" className="underline">Manage account</Link></div>}{children}</div>
+        <div className={isIde?"mx-auto max-w-[1800px]":"mx-auto max-w-6xl"}>{storageWarning&&<p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{storageWarning} <Link href="/settings" className="underline">Export data</Link></p>}{ownerId&&<div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500"><span>Student workspace · {sync.enabled?"Auto-sync "+sync.status:sync.status==="conflict"?"Sync conflict":"Local / manual backup"}</span><Link href="/account" className="underline">Manage account</Link></div>}{children}</div>
       </main>
     </div>
   );
