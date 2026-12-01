@@ -16,6 +16,7 @@ export default function AcademicLessonPage() {
   const course = COURSE_BY_ID[lesson.courseId];
   if (!course) return <Empty title="Course not found" href="/curriculum" cta="Browse curriculum" />;
   const units = academicLessons(course.id);
+  const practiceHref=course.id==="web-db"||course.id==="intro-computing"?"/ide":course.id==="dbms"?"/coding-lab/sql":course.id==="algorithms"?"/coding-lab/algorithms":course.id==="data-structures"?"/coding-lab/structures":course.id==="testing-qa"?"/projects":"/coding-lab";
   const completed = units.filter(l=>state.academic[l.id]?.best===l.questions.length).length;
   return <div className="space-y-5">
     <p className="text-sm"><Link className="underline" href="/curriculum">Curriculum</Link> / <Link className="underline" href={`/courses/${course.id}`}>{course.title}</Link></p>
@@ -23,13 +24,14 @@ export default function AcademicLessonPage() {
     <section className="card">
       <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{course.title}</p><Badge tone="gold">{completed}/{units.length} checks passed</Badge></div>
       <div className="mt-3"><ProgressBar value={completed/units.length*100} label="Course knowledge checks passed" /></div>
-      <div className="mt-3 flex flex-wrap gap-2"><Link href={`/courses/${course.id}`} className="btn btn-sm">All modules</Link><Link href="/coding-lab" className="btn btn-sm">Coding laboratory</Link></div>
+      <div className="mt-3 flex flex-wrap gap-2"><Link href={`/courses/${course.id}`} className="btn btn-sm">All modules</Link><Link href={practiceHref} className="btn btn-sm">Related practice</Link></div>
     </section>
     <LessonView key={id} lesson={lesson} saved={state.academic[id]} onSave={change=>update(s=>({...s,academic:{...s.academic,[id]:{...(s.academic[id]??{best:0,attempts:0,evidence:""}),...change}}}))} />
     <div className="flex flex-wrap gap-2">
       {units.find(l=>l.module===lesson.module-1)&&<Link className="btn" href={`/academic/${units.find(l=>l.module===lesson.module-1)!.id}`}>← Previous module</Link>}
       {units.find(l=>l.module===lesson.module+1)&&<Link className="btn btn-primary" href={`/academic/${units.find(l=>l.module===lesson.module+1)!.id}`}>Next module →</Link>}
       {!units.find(l=>l.module===lesson.module+1)&&<Link className="btn btn-primary" href={`/courses/${course.id}`}>Review course →</Link>}
+      <Link className="btn" href="/assessments">Course assessments</Link>
     </div>
     <p className="muted">These guided foundation lessons supplement your university course. Knowledge checks are browser-scored; practical work is recorded by you, not independently marked. These results do not change the Programming I gradebook.</p>
   </div>;
