@@ -1,3 +1,4 @@
+import { validProject } from "./ide-project";
 // Validate imported/cloud workspaces before they reach UI state. Accept older v1
 // backups without newer fields, but reject invalid known fields and untrusted keys.
 const record=(v:unknown):v is Record<string,unknown> => !!v&&typeof v==="object"&&!Array.isArray(v);
@@ -12,6 +13,7 @@ const score=(v:unknown)=>shape(v,{score:num,max:num});
 const note=(v:unknown)=>shape(v,{id:text,title:text,body:text,at:num,courseId:v=>optional(v,text),lessonId:v=>optional(v,text)});
 const examResult=(v:unknown)=>shape(v,{id:text,correct:bool,marksAwarded:num,marks:num,topic:text,lessonId:text,prompt:text,submitted:text,correctAnswer:text,explanation:text,code:v=>optional(v,text)});
 const fields:Record<string,(v:unknown)=>boolean>={
+ ide:v=>record(v)&&Object.keys(v).length<=8&&map(v,validProject),
  profile:v=>shape(v,{name:text,dailyMinutes:x=>num(x)&&x>=10&&x<=600,institution:text}),
  opened:v=>map(v,num),done:v=>map(v,num),checks:v=>map(v,x=>shape(x,{correct:num,total:num,at:num})),
  notes:v=>list(v,note),bookmarks:v=>list(v,x=>shape(x,{id:text,kind:y=>["lesson","code","formula"].includes(String(y)),ref:text,label:text,body:y=>optional(y,text)})),
