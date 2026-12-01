@@ -1,135 +1,53 @@
 "use client";
 import Link from "next/link";
-import { useStore } from "@/lib/store";
-import { LESSONS } from "@/data/lessons";
-import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
-import { SQL_LABS } from "@/data/sql-labs";
-import { JS_LABS } from "@/data/javascript-labs";
-import { UNITS } from "@/data/engineering-path";
-import { EXERCISES } from "@/data/exercises";
-import { ASSIGNMENTS } from "@/data/assignments";
-import { PROJECTS } from "@/data/projects";
-import { COURSES } from "@/data/courses";
-import { PageHeader, ProgressBar, Stat, Badge, Loading, Empty } from "@/components/ui";
-import { courseProgress } from "@/lib/mastery";
-import { recommendations } from "@/lib/recommend";
-import { achievements, computeXp, levelFromXp } from "@/lib/achievements";
-import { gradebook } from "@/lib/gradebook";
+import {useStore} from "@/lib/store";
+import {LESSONS} from "@/data/lessons";
+import {ACADEMIC_LESSONS} from "@/data/academic-lessons";
+import {COURSES,COURSE_BY_ID} from "@/data/courses";
+import {UNITS} from "@/data/engineering-path";
+import {EXERCISES} from "@/data/exercises";
+import {PROJECTS} from "@/data/projects";
+import {ProgressBar} from "@/components/ui";
+import {recommendations} from "@/lib/recommend";
+import {isoDate,suggestPlan} from "@/lib/planner";
 
-import { isoDate } from "@/lib/planner";
-const today = () => isoDate(new Date());
-
-export default function Dashboard() {
-  const { state, ready } = useStore();
-  if (!ready) return <Loading />;
-  const prog = courseProgress(state, "prog1");
-  const nextUnit = UNITS.find(u=>!state.engineering[u.id]?.passed || !state.engineering[u.id]?.reviewed);
-  const nextAcademic = ACADEMIC_LESSONS.find(l=>state.academic[l.id]?.best!==l.questions.length);
-  const academicPassed = ACADEMIC_LESSONS.filter(l=>state.academic[l.id]?.best===l.questions.length).length;
-  const nextSql = SQL_LABS.find(l=>!state.sql[l.id]?.passed);
-  const nextJs = JS_LABS.find(l=>!state.javascript[l.id]?.passed);
-  const nextLesson = LESSONS.find((l) => !state.done[l.id]);
-  const lastOpened = Object.entries(state.opened).sort((a, b) => b[1] - a[1])[0]?.[0];
-  const resume = (lastOpened && !state.done[lastOpened] ? LESSONS.find((l) => l.id === lastOpened) : undefined) ?? nextLesson;
-  const todays = state.plan.filter((p) => p.date === today());
-  const upcoming = state.plan.filter((p) => p.date > today() && !p.done).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
-  const recs = recommendations(state);
-  const ach = achievements(state);
-  const earned = ach.filter((a) => a.earned);
-  const xp = computeXp(state);
-  const lvl = levelFromXp(xp);
-  const gb = gradebook(state);
-  const exercisesAttempted = Object.values(state.exercises).filter((e) => e.attempts > 0).length;
-  const assignmentsDone = ASSIGNMENTS.filter((a) => state.assignments[a.id]?.submissions.length).length;
-  const projectsDone = PROJECTS.filter((p) => p.milestones.every((m) => state.projects[p.id]?.[m])).length;
-  const coursesStarted = COURSES.filter((c) => c.hasContent && courseProgress(state, c.id).done > 0).length;
-  const coursesDone = COURSES.filter((c) => c.hasContent && courseProgress(state, c.id).percent === 100).length;
-  const unfinishedAssignments = ASSIGNMENTS.filter((a) => !state.assignments[a.id]?.submissions.length);
-
-  return (
-    <div>
-      <PageHeader title={state.profile.name ? `Welcome back, ${state.profile.name}` : "Welcome to Lordic Campus"} subtitle="Your personal academic workspace. The next useful step is always at the top." actions={<Link href="/account" className="btn">Student account</Link>} />
-
-      <section className="mb-6 rounded-2xl bg-ink-900 p-5 text-white sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-widest text-gold-300">Start here · Zero to capstone</p>
-        <h2 className="mt-2 font-serif text-2xl font-semibold">Build your software engineering skills, step by step.</h2>
-        <p className="mt-2 max-w-2xl text-sm text-ink-100">12 guided units, worked examples, knowledge checks and practical evidence. Start with no experience, then work towards a portfolio project.</p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3"><div className="rounded-xl border border-ink-700 p-4"><p className="text-xs text-gold-300">Next engineering unit</p><p className="mt-1 font-semibold">{nextUnit?.title ?? "All units completed"}</p><Link href="/engineering" className="btn btn-gold mt-3">Continue journey →</Link></div><div className="rounded-xl border border-ink-700 p-4"><p className="text-xs text-gold-300">JavaScript practice</p><p className="mt-1 font-semibold">{nextJs?.title ?? "All JavaScript labs passed"}</p><Link href="/coding-lab/javascript" className="btn mt-3">Open JavaScript lab →</Link></div><div className="rounded-xl border border-ink-700 p-4"><p className="text-xs text-gold-300">Database practice</p><p className="mt-1 font-semibold">{nextSql?.title ?? "All SQL challenges passed"}</p><Link href="/coding-lab/sql" className="btn mt-3">Open SQL lab →</Link></div></div>
-      </section>
-
-      <section className="card mb-6"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="h3">University study</p><h2 className="h2 mt-2">{nextAcademic?.title??"All guided knowledge checks passed"}</h2><p className="muted mt-1">Software engineering and core computing · {academicPassed}/{ACADEMIC_LESSONS.length} guided checks passed</p></div><Link href={nextAcademic?`/academic/${nextAcademic.id}`:"/courses"} className="btn btn-primary">Continue academic study →</Link></div><div className="mt-4"><ProgressBar value={academicPassed/ACADEMIC_LESSONS.length*100} label="Guided academic checks passed" /></div></section>
-
-      <section className="card mb-6"><h2 className="h2">Build, review and prepare</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[["/ide","Campus Code IDE","Create, run and export websites"],["/coding-lab/frontend","Frontend studio","Build responsive pages"],["/coding-lab/typescript","TypeScript workshop","Practise type reasoning"],["/coding-lab/algorithms","Algorithms","Trace search and sorting"],["/coding-lab/structures","Data structures","Operate on stacks, queues and trees"],["/coding-lab/design","System design","Decide, justify and test architecture"],["/assessments","Guided assessments","Target knowledge gaps"],["/peer-review","Peer review","Exchange private feedback"],["/career","Career and portfolio","Prepare evidence for interviews"]].map(([href,title,desc])=><Link key={href} href={href} className="card-tight block"><p className="font-semibold">{title}</p><p className="muted mt-1">{desc}</p></Link>)}</div></section>
-
-      {!state.profile.name && (
-        <div className="card mb-6 border-gold-300 bg-gold-50">
-          <p className="font-medium">New here? Start with <Link className="underline" href="/lessons/prog1-1-1">What a Program Is</Link>, the first lesson of Computer Programming I. You can add your name and daily study time in <Link className="underline" href="/settings">Settings</Link>.</p>
-        </div>
-      )}
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="card lg:col-span-2" aria-labelledby="cont">
-          <h2 id="cont" className="h3">Continue learning</h2>
-          {resume ? (
-            <div className="mt-3">
-              <div className="flex flex-wrap items-center gap-2"><Badge tone="gold">Computer Programming I</Badge><Badge>Module {resume.moduleNo}</Badge></div>
-              <p className="mt-2 font-serif text-2xl font-semibold">{resume.title}</p>
-              <p className="muted">Estimated {resume.minutes} minutes · {resume.difficulty}</p>
-              <div className="mt-4"><div className="mb-1 flex justify-between text-xs text-ink-500"><span>Course completion</span><span>{prog.done} of {prog.total} lessons · {prog.percent}%</span></div><ProgressBar value={prog.percent} label="Course completion" /></div>
-              <Link href={`/lessons/${resume.id}`} className="btn btn-gold mt-4">{state.opened[resume.id] ? "Resume lesson" : "Start lesson"}</Link>
-            </div>
-          ) : (
-            <div className="mt-3"><p className="font-serif text-xl font-semibold">You have completed the Programming I lessons.</p><p className="muted">Take the Full Mock Semester Examination, then revisit weak topics in the Revision Centre.</p><Link href="/exams" className="btn btn-primary mt-3">Go to examinations</Link></div>
-          )}
-        </section>
-
-        <section className="card" aria-labelledby="lvl">
-          <h2 id="lvl" className="h3">Level and achievements</h2>
-          <p className="mt-2 font-serif text-3xl font-semibold">Level {lvl.level}</p>
-          <p className="muted">{xp} XP · earned from lessons completed, exercises passed, classwork, assignments and exams, not from time on the site.</p>
-          <div className="mt-2"><ProgressBar value={lvl.progress * 100} label="Progress to next level" /></div>
-          <div className="mt-3 flex flex-wrap gap-1.5">{earned.length ? earned.slice(-4).map((a) => <Badge key={a.id} tone="gold">🏅 {a.title}</Badge>) : <span className="muted">No achievements yet. Pass your first exercise!</span>}</div>
-        </section>
-
-        <section className="card lg:col-span-2" aria-labelledby="today">
-          <div className="flex items-center justify-between"><h2 id="today" className="h3">Today&apos;s study plan</h2><Link href="/schedule" className="btn btn-sm">Open planner</Link></div>
-          {todays.length ? (
-            <table className="mt-3 w-full text-sm"><thead><tr className="text-left text-xs uppercase text-ink-500"><th className="py-1">Activity</th><th>Subject</th><th className="text-right">Time</th></tr></thead>
-              <tbody>{todays.map((p) => <tr key={p.id} className="border-t border-ink-100"><td className={`py-2 ${p.done ? "text-ink-400 line-through" : ""}`}>{p.link ? <Link className="underline" href={p.link}>{p.title}</Link> : p.title}</td><td>{p.subject}</td><td className="text-right">{p.minutes} min</td></tr>)}</tbody></table>
-          ) : (<Empty title="Nothing planned for today" href="/schedule" cta="Build today's plan">Generate a plan that fits your {state.profile.dailyMinutes} available minutes.</Empty>)}
-        </section>
-
-        <section className="card" aria-labelledby="up">
-          <h2 id="up" className="h3">Upcoming activities</h2>
-          <ul className="mt-2 space-y-2 text-sm">
-            {upcoming.map((p) => <li key={p.id} className="flex justify-between gap-2"><span>{p.title}</span><span className="text-ink-500">{p.date}</span></li>)}
-            {unfinishedAssignments.slice(0, 2).map((a) => <li key={a.id}><Link className="underline" href={`/assignments/${a.id}`}>{a.title}</Link> <span className="text-ink-500">(not yet submitted)</span></li>)}
-            {!upcoming.length && !unfinishedAssignments.length && <li className="muted">Nothing scheduled.</li>}
-          </ul>
-        </section>
-
-        <section className="card lg:col-span-3" aria-labelledby="progress">
-          <h2 id="progress" className="h3">Academic progress</h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-            <Stat label="Courses started" value={coursesStarted} />
-            <Stat label="Courses completed" value={coursesDone} />
-            <Stat label="Lessons completed" value={`${LESSONS.filter(l=>state.done[l.id]).length}/${LESSONS.length}`} />
-            <Stat label="Exercises attempted" value={`${exercisesAttempted}/${EXERCISES.length}`} />
-            <Stat label="Assignments submitted" value={`${assignmentsDone}/${ASSIGNMENTS.length}`} />
-            <Stat label="Exam performance" value={state.exams.length ? `${Math.round(state.exams.reduce((a, e) => a + e.percent, 0) / state.exams.length)}%` : "–"} sub={state.exams.length ? `${state.exams.length} attempt(s)` : "No attempts yet"} />
-            <Stat label="Projects completed" value={projectsDone} />
-          </div>
-          {gb.overall !== null && <p className="mt-3 text-sm text-ink-600">Programming I practice grade so far: <strong>{gb.overall}% ({gb.letter})</strong>. <Link href="/grades" className="underline">See how it is calculated</Link>.</p>}
-        </section>
-
-        <section className="card lg:col-span-3" aria-labelledby="rec">
-          <h2 id="rec" className="h3">Recommended next steps</h2>
-          <ul className="mt-3 space-y-3">
-            {recs.map((r, i) => (<li key={i} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink-50 p-3"><span className="max-w-3xl text-sm">{r.text}</span><Link className="btn btn-sm" href={r.href}>{r.label}</Link></li>))}
-            {!recs.length && <li className="muted">Complete a lesson and its quiz to receive recommendations based on your results.</li>}
-          </ul>
-        </section>
-      </div>
-    </div>
-  );
+const TOOLS=[{href:"/courses",title:"Course library",description:"Browse subjects and lessons",icon:"book"},{href:"/ide",title:"Campus Code",description:"Build and preview a website",icon:"code"},{href:"/coding-lab",title:"Practice labs",description:"Run code and solve exercises",icon:"terminal"},{href:"/projects",title:"Projects",description:"Build portfolio-ready work",icon:"folder"},{href:"/revision",title:"Revision",description:"Review mistakes and flashcards",icon:"repeat"},{href:"/exams",title:"Assessments",description:"Test your understanding",icon:"check"}];
+const icons:Record<string,string>={book:"M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v15",code:"m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18",terminal:"M3 4h18v16H3zM7 8l4 4-4 4m6 0h4",folder:"M3 6h7l2 2h9v12H3z",repeat:"M4 9h15l-4-4m4 4-4 4M20 15H5l4-4m-4 4 4 4",check:"M4 12l5 5L20 6"};
+function Icon({name}:{name:string}){return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]}/></svg>;}
+export default function Dashboard(){
+ const {state,update}=useStore();
+ const date=isoDate(new Date());
+ const today=state.plan.filter(p=>p.date===date);
+ const finished=today.filter(p=>p.done);
+ const used=finished.reduce((n,p)=>n+p.minutes,0);
+ const academicPassed=ACADEMIC_LESSONS.filter(l=>(state.academic[l.id]?.best??0)>=l.questions.length).length;
+ const programmingPassed=LESSONS.filter(l=>!!state.done[l.id]).length;
+ const total=ACADEMIC_LESSONS.length+LESSONS.length;
+ const complete=academicPassed+programmingPassed;
+ const unitsDone=UNITS.filter(u=>state.engineering[u.id]?.passed&&state.engineering[u.id]?.reviewed&&state.engineering[u.id]?.evidence.trim()).length;
+ const nextUnit=UNITS.find(u=>!state.engineering[u.id]?.passed||!state.engineering[u.id]?.reviewed||!state.engineering[u.id]?.evidence.trim());
+ const nextLesson=LESSONS.find(l=>!state.done[l.id]);
+ const nextAcademic=[...ACADEMIC_LESSONS].sort((a,b)=>(COURSE_BY_ID[a.courseId]?.number??999)-(COURSE_BY_ID[b.courseId]?.number??999)||a.module-b.module).find(l=>(state.academic[l.id]?.best??0)<l.questions.length);
+ const savedCourses=COURSES.filter(c=>state.enrolled[c.id]);
+ const weak=recommendations(state).filter(r=>r.href!=="/lessons/"+nextLesson?.id).slice(0,2);
+ const projectsDone=PROJECTS.filter(p=>p.milestones.every(m=>state.projects[p.id]?.[m])).length;
+ const exercisesDone=EXERCISES.filter(e=>state.exercises[e.id]?.passed).length;
+ const primary=nextUnit?{title:nextUnit.title,href:"/engineering",label:"Engineering journey",description:"Learn a concept, practise it, and record your work.",minutes:nextUnit.minutes}:nextLesson?{title:nextLesson.title,href:"/lessons/"+nextLesson.id,label:"Programming I",description:"Continue your Python lessons and exercises.",minutes:nextLesson.minutes}:nextAcademic?{title:nextAcademic.title,href:"/academic/"+nextAcademic.id,label:COURSE_BY_ID[nextAcademic.courseId]?.title??"Academic study",description:"Study the worked example and check your understanding.",minutes:nextAcademic.minutes}:{title:"Build your next project",href:"/projects",label:"Portfolio",description:"Apply your knowledge to a practical challenge.",minutes:30};
+ const suggested=suggestPlan(state,date);
+ return <div className="space-y-6">
+  <div className="flex flex-wrap items-end justify-between gap-3"><div className="min-w-0"><p className="text-xs font-medium text-slate-500">{new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink-950 sm:text-3xl">{state.profile.name?"Welcome back, "+state.profile.name:"Your learning workspace"}</h1><p className="mt-1 text-sm text-slate-600">Learn, practise, build. One step at a time.</p></div><Link href="/schedule" className="btn">Study planner</Link></div>
+  <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+   <section className="relative overflow-hidden rounded-2xl bg-ink-900 p-5 text-white sm:p-6">
+    <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border-[32px] border-white/5"/>
+    <div className="relative"><span className="inline-flex rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium text-gold-200">Continue learning</span><p className="mt-4 text-xs font-medium text-slate-300">{primary.label} · {primary.minutes} min</p><h2 className="mt-1 max-w-lg text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{primary.title}</h2><p className="mt-2 max-w-md text-sm leading-6 text-slate-300">{primary.description}</p><Link href={primary.href} className="btn btn-gold mt-5">Continue <span aria-hidden="true">→</span></Link></div>
+    <div className="relative mt-5 border-t border-white/15 pt-3"><div className="mb-2 flex justify-between text-xs text-slate-300"><span>Engineering journey</span><span>{unitsDone}/{UNITS.length} units</span></div><div className="h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Engineering journey completion" aria-valuenow={Math.round(unitsDone/UNITS.length*100)}><div className="h-full rounded-full bg-gold-400" style={{width:unitsDone/UNITS.length*100+"%"}}/></div></div>
+   </section>
+   <section className="card flex flex-col"><div className="flex items-center justify-between gap-2"><div><h2 className="text-base font-semibold">Today's plan</h2><p className="mt-1 text-xs text-slate-500">{used}/{state.profile.dailyMinutes} minutes completed</p></div><Link href="/schedule" className="text-sm font-medium text-ink-700 underline decoration-ink-200 underline-offset-4">View plan</Link></div><div className="mt-4"><ProgressBar value={used/state.profile.dailyMinutes*100}/></div>
+   {today.length?<div className="mt-3 flex-1 space-y-1">{today.slice(0,4).map(p=><div key={p.id} className="flex min-w-0 items-center gap-3 border-b border-slate-100 py-2 last:border-0"><input type="checkbox" className="h-5 w-5 shrink-0 accent-ink-800" aria-label={"Mark "+p.title+" complete"} checked={p.done} onChange={()=>update(s=>({...s,plan:s.plan.map(x=>x.id===p.id?{...x,done:!x.done}:x)}))}/><div className="min-w-0 flex-1"><Link href={p.link??"/schedule"} className={"block truncate text-sm font-medium "+(p.done?"text-slate-500 line-through":"text-ink-900")}>{p.title}</Link><p className="text-xs text-slate-500">{p.subject}</p></div><span className="shrink-0 text-xs tabular-nums text-slate-500">{p.minutes}m</span></div>)}{today.length>4&&<Link className="block py-2 text-xs underline" href="/schedule">See all {today.length} activities</Link>}</div>:<div className="flex flex-1 flex-col justify-center py-5"><p className="text-sm font-medium">No activities planned yet.</p><p className="mt-1 text-sm text-slate-500">Create a plan that fits your available time.</p><button disabled={!suggested.length} className="btn btn-primary mt-4 self-start" onClick={()=>update(s=>({...s,plan:[...s.plan,...suggestPlan(s,date)]}))}>Build today's plan</button></div>}</section>
+  </div>
+  <section aria-label="Learning progress" className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[["Learning progress",complete+"/"+total,"Lessons and checks"],["Coding exercises",exercisesDone+"/"+EXERCISES.length,"Exercises passed"],["Projects",String(projectsDone),"Milestones completed"],["Study list",String(savedCourses.length),"Saved subjects"]].map(([label,value,desc])=><Link key={label} href={label==="Study list"?"/courses":label==="Projects"?"/projects":label==="Coding exercises"?"/coding-lab":"/progress"} className="card p-4 transition hover:border-ink-300"><p className="text-xs font-medium text-slate-600">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight">{value}</p><p className="mt-1 text-xs text-slate-500">{desc}</p></Link>)}</section>
+  <section><div className="mb-3 flex items-center justify-between gap-2"><h2 className="text-lg font-semibold tracking-tight">Explore your campus</h2><Link href="/engineering" className="text-sm text-ink-700 underline">Learning path</Link></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{TOOLS.map(t=><Link key={t.href} href={t.href} className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-ink-300 hover:shadow-sm sm:p-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-ink-50 text-ink-700"><Icon name={t.icon}/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t.title}</span><span className="mt-0.5 block text-xs leading-5 text-slate-500">{t.description}</span></span><span className="text-slate-400" aria-hidden="true">›</span></Link>)}</div></section>
+  {nextAcademic&&<section className="card flex flex-wrap items-center justify-between gap-4"><div className="min-w-0"><p className="text-xs font-medium text-slate-500">Academic study · {COURSE_BY_ID[nextAcademic.courseId]?.title}</p><h2 className="mt-1 text-base font-semibold">{nextAcademic.title}</h2><p className="mt-1 text-xs text-slate-500">{academicPassed}/{ACADEMIC_LESSONS.length} knowledge checks passed</p></div><Link href={"/academic/"+nextAcademic.id} className="btn btn-primary">Open lesson</Link></section>}
+  {!!weak.length&&<section><h2 className="mb-3 text-lg font-semibold">Recommended revision</h2><div className="space-y-2">{weak.map((r,i)=><div key={i} className="card flex flex-wrap items-center justify-between gap-3 p-4"><p className="min-w-0 flex-1 text-sm">{r.text}</p><Link href={r.href} className="btn btn-sm">{r.label}</Link></div>)}</div></section>}
+ </div>;
 }
