@@ -17,7 +17,8 @@ MAX_ROWS = 200
 def authorize(action, arg1, arg2, database, source):
     if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_RECURSIVE):
         return sqlite3.SQLITE_OK
-    if action == sqlite3.SQLITE_READ and database == "main" and arg1 in ALLOWED_TABLES:
+    if action == sqlite3.SQLITE_READ and arg1 in ALLOWED_TABLES and (database == "main" or (database is None and arg2 == "")):
+        # SQLite may report a table-only read without a schema or column.
         return sqlite3.SQLITE_OK
     if action == sqlite3.SQLITE_FUNCTION and (arg2 or "").lower() in ALLOWED_FUNCTIONS:
         return sqlite3.SQLITE_OK
