@@ -28,11 +28,11 @@ Open `/coding-lab/javascript` for 10 guided labs and 37 test cases covering valu
 
 ## Guided academic foundation lessons
 
-Four additional academic subjects now have a guided lesson for every mapped module: Introduction to Software Engineering (10), Algorithms (10) Database Management Systems (12), and Data Structures (12). These 44 lessons include worked examples, independent practice and 86 formative questions with explanations. Students can open them from Courses, Curriculum, Lessons or the dashboard. Progress and written practice are saved locally and included in backups. These are foundations, not complete graded university courses: dedicated classwork, practical assessments and examinations remain to be developed.
+Six additional academic subjects now have a guided lesson for every mapped module: Introduction to Software Engineering (10), Algorithms (10) Database Management Systems (12), Data Structures (12), Programming II (10), and Operating Systems (12). These 66 lessons include worked examples, independent practice and 108 formative questions with explanations. Students can open them from Courses, Curriculum, Lessons or the dashboard. Progress and written practice are saved locally and included in backups. These are foundations, not complete graded university courses: dedicated classwork, practical assessments and examinations remain to be developed.
 
 ## Student accounts and cloud backups
 
-The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore, deletion and optional automatic synchronization. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; sessions are tab-scoped and refresh automatically when account requests need a valid token; password recovery is not yet implemented. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Guest and student workspaces are separated by account in browser storage; sign-out returns to guest mode. Local storage is not encrypted, so clear your current student workspace before signing out on shared devices. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. Opt-in auto-sync checks every 45–60 seconds while the app is visible and on reconnection; concurrent edits or remote deletion pause sync for manual resolution. It does not run when the app is closed. No certified grades are claimed.
+The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore, deletion and optional automatic synchronization. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; sessions are tab-scoped and refresh automatically when account requests need a valid token; password recovery is implemented but requires a configured official auth site URL and working email delivery. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Guest and student workspaces are separated by account in browser storage; sign-out returns to guest mode. Local storage is not encrypted, so clear your current student workspace before signing out on shared devices. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. Opt-in auto-sync checks every 45–60 seconds while the app is visible and on reconnection; concurrent edits or remote deletion pause sync for manual resolution. It does not run when the app is closed. No certified grades are claimed.
 
 ## SQL laboratory
 
@@ -44,11 +44,20 @@ Open `/coding-lab/sql` for 12 read-only SQL challenges with a real SQLite engine
 - `/coding-lab/typescript`: eight TypeScript reasoning lessons with formative checks and saved practice. A local strict TypeScript checker uses a deliberately small teaching library and emits JavaScript without executing it.
 - `/coding-lab/algorithms`: four interactive searching/sorting traces with comparison and write counts. `/coding-lab/structures`: stack, queue and binary search tree operations.
 - `/coding-lab/design`: seven architecture decision scenarios and recorded design proposals.
-- `/assessments`: full and targeted formative practice using the 86 guided academic questions; not independent secure exams.
+- `/assessments`: full and targeted formative practice using the 108 guided academic questions; not independent secure exams.
 - `/career`: six portfolio and interview preparation tasks. `/peer-review`: authenticated private review requests addressed to a known student ID. No public discovery or chat. The applied `private_project_peer_reviews` migration enables participant-only RLS, column-level permissions and final review constraints. Either participant can remove a request. Blocking, private abuse reports and a database-enforced ten-request daily quota are implemented. A staffed moderation process is still required.
-- `/tutor`: expanded offline curriculum retrieval. A generative AI provider is not connected.
+- `/tutor`: expanded offline curriculum retrieval. An optional generative lecturer is implemented but remains disabled without server configuration.
 
 Frontend, TypeScript, system design and career evidence are included in the existing workspace backup. No extra migration is needed for these JSON-backed fields.
+
+## Campus Code IDE, recorded assessments and recovery
+
+- `/ide`: mobile-first web project workspace, three editable files per project, automatic saving, interactive HTML/CSS/JS preview, console, device viewport controls, and self-contained HTML export. Up to eight projects with 20,000 characters per file; the existing 1 MiB cloud backup ceiling still applies. This is a browser IDE, not VS Code itself: no packages, native filesystem, or shell. The opaque-origin sandbox restricts network resources and parent access. DOM JavaScript may navigate its own frame or freeze the tab; execute trusted code only. Full mobile/browser validation is required.
+- `/exams/foundation`: private database-scored timed practice, eight questions drawn from a 12-question bank, three starts per UTC day, resumable open attempt, server-enforced expiry and idempotent scoring. Results are not proctored or certified.
+- `/account/reset`: recovery links and password update; set `CAMPUS_AUTH_SITE_URL` to the official HTTPS origin, allowlist `/account/reset` in Supabase Auth, configure SMTP and verify actual delivery before registration. Recovery links rely on Supabase's implicit fragment flow.
+- `/tutor`: optional AI lecturer using Vercel AI Gateway's compatible chat API. Disabled unless `CAMPUS_AI_ENABLED=true`, a server-only `AI_GATEWAY_API_KEY` and a verified `CAMPUS_AI_MODEL` are configured. Configure a provider spend ceiling before enabling. Database limits: five requests per student and 100 campus-wide per UTC day; failed upstream calls consume a reservation. The offline tutor remains available. Students explicitly submit their question; no private workspace data is sent.
+
+The two added migrations (recorded foundation assessments and bounded tutor usage) have been applied to the existing Campus project.
 
 ## Offline use
 
@@ -58,12 +67,12 @@ Progress remains in this browser's `localStorage`. Exam API requests and grading
 
 ## What is in this release (Phase 1 to 5, plus the foundations of 7)
 
-One full assessed learning journey (Computer Programming I), four additional guided academic subjects, and the programme outline.
+One full assessed learning journey (Computer Programming I), six additional guided academic subjects, and the programme outline.
 
 | Area | Status |
 |---|---|
-| Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (34 outline-only entries; guided lessons for 4; full content for 1) |
-| Lessons | 44 guided academic foundation lessons plus **16 Programming I lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
+| Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (32 outline-only entries; guided lessons for 6; full content for 1) |
+| Lessons | 66 guided academic foundation lessons plus **16 Programming I lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
 | Coding Laboratory | **17 exercises** run in a sandboxed Python (Pyodide in a Web Worker, 10 s limit, never on the server), automated and hidden edge-case tests, 4 progressive hints then solution, attempt history, playground |
 | Classwork Centre | 8 sets (~100 marks): multiple choice, tracing, short answer and programming tasks, auto-marked, mistakes collected |
 | Assignment Centre | 3 assignments with full briefs and rubrics. Code assignments are auto-marked by tests for the criteria that can be; the other criteria are **self-assessed** and labelled as such |
@@ -77,7 +86,7 @@ One full assessed learning journey (Computer Programming I), four additional gui
 
 ### Not in this release (honest list)
 
-* Teaching content for the remaining 34 outline-only curriculum entries, plus full graded assessments and deeper practical content for the four guided academic subjects.
+* Teaching content for the remaining 32 outline-only curriculum entries, plus full graded assessments and deeper practical content for the six guided academic subjects.
 * Languages other than Python, JavaScript and SQL; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
 * Password recovery, persistent sessions across closed tabs, encrypted local storage and automatic field-level conflict merging. Manual and opt-in periodic cloud sync are available.
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
