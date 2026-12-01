@@ -62,7 +62,7 @@ export default function AccountPage(){
    <section className="card flex flex-wrap items-center justify-between gap-3"><div><p className="h3">Student workspace</p><p className="mt-1 break-all font-medium">{user?.email}</p></div><button className="btn" disabled={disabled} onClick={()=>setAction("logout")}>Sign out</button></section>
    <section className="card space-y-4">
     <h2 className="h2">Cloud synchronization</h2>
-    <p className="text-sm">Save or restore a backup first, then enable automatic sync if desired. When this app is open and visible, it checks for changes every 30 seconds; offline edits remain local. Conflicting changes pause sync rather than overwrite either copy.</p>
+    <p className="text-sm">Save or restore a backup first, then enable automatic sync if desired. When this app is open and visible, it checks for changes every 45–60 seconds; offline edits remain local. Conflicting changes pause sync rather than overwrite either copy.</p>
     <label className="flex items-center gap-3 rounded-xl border border-ink-100 p-4 text-sm font-medium"><input type="checkbox" checked={sync.enabled} disabled={disabled||!sync.loaded||!!storageWarning} onChange={e=>sync.toggle(e.target.checked)}/>Automatically synchronize learning progress</label>
     <p className="muted" role="status">Status: {sync.status} · {!sync.loaded?"Checking cloud":sync.backup?"Revision "+sync.backup.revision+" · "+new Date(sync.backup.updated_at).toLocaleString():"No cloud backup"}</p>
     {sync.message&&<p role="status" className="rounded-lg bg-ink-50 p-3 text-sm">{sync.message}</p>}
