@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
+import { COURSE_BY_ID } from "@/data/courses";
 import { CARDS } from "@/lib/flashcards";
 import { LESSONS } from "@/data/lessons";
 import { LESSON_BY_ID } from "@/data/lessons";
@@ -15,15 +17,18 @@ function Cards() {
   const { state, update } = useStore();
   const [flip, setFlip] = useState(false);
   const [seed, setSeed] = useState(0);
-  const due = useMemo(() => CARDS.filter((c) => (state.cards[c.id]?.due ?? 0) <= Date.now()).sort((a, b) => (state.cards[a.id]?.box ?? 0) - (state.cards[b.id]?.box ?? 0)), [state.cards, seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [subject,setSubject]=useState("all");
+  const subjects=[...new Set(CARDS.map(c=>c.course))];
+  const due = useMemo(() => CARDS.filter((c) => (subject==="all"||c.course===subject) && (state.cards[c.id]?.due ?? 0) <= Date.now()).sort((a, b) => (state.cards[a.id]?.box ?? 0) - (state.cards[b.id]?.box ?? 0)), [state.cards, seed, subject]); // eslint-disable-line react-hooks/exhaustive-deps
   const c = due[0];
-  if (!c) return <Empty title="All caught up">No cards are due. Cards you rated Hard or Again return sooner; Easy cards come back after longer gaps.</Empty>;
+  const filter=<label className="mb-4 block text-sm">Subject<select className="input mt-1" value={subject} onChange={e=>{setSubject(e.target.value);setFlip(false);}}><option value="all">All subjects</option>{subjects.map(id=><option key={id} value={id}>{COURSE_BY_ID[id]?.title??id}</option>)}</select></label>;
+  if (!c) return <div>{filter}<Empty title="All caught up">No cards are due in this subject.</Empty></div>;
   const rate = (r: 0 | 1 | 2 | 3) => { update(actions.rateCard(c.id, r)); setFlip(false); setSeed(seed + 1); };
   return (
     <div className="mx-auto max-w-xl">
-      <p className="muted mb-2">{due.length} card(s) due · from <Link className="underline" href={`/lessons/${c.lessonId}`}>{LESSON_BY_ID[c.lessonId]?.title}</Link></p>
+      {filter}<p className="muted mb-2">{due.length} card(s) due · from <Link className="underline" href={c.academic?`/academic/${c.lessonId}`:`/lessons/${c.lessonId}`}>{c.academic?ACADEMIC_LESSONS.find(l=>l.id===c.lessonId)?.title:LESSON_BY_ID[c.lessonId]?.title}</Link></p>
       <button onClick={() => setFlip(!flip)} className="card block min-h-[200px] w-full text-left" aria-live="polite"><p className="label">{flip ? "Answer" : "Question"}</p><p className="mt-2 text-lg">{flip ? c.back : c.front}</p>{!flip && <p className="muted mt-6">Tap to reveal</p>}</button>
-      {flip && <div className="mt-3 grid grid-cols-4 gap-2"><button className="btn" onClick={() => rate(0)}>Again</button><button className="btn" onClick={() => rate(1)}>Hard</button><button className="btn" onClick={() => rate(2)}>Good</button><button className="btn" onClick={() => rate(3)}>Easy</button></div>}
+      {flip && <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"><button className="btn" onClick={() => rate(0)}>Again</button><button className="btn" onClick={() => rate(1)}>Hard</button><button className="btn" onClick={() => rate(2)}>Good</button><button className="btn" onClick={() => rate(3)}>Easy</button></div>}
     </div>
   );
 }
@@ -40,7 +45,7 @@ function Notebook() {
         <li key={m.id} className={`card ${m.resolved ? "opacity-60" : ""}`}><div className="flex flex-wrap items-center justify-between gap-2"><Badge>{m.kind}</Badge><span className="text-xs text-ink-500">{new Date(m.at).toLocaleDateString()}</span></div>
           <p className="mt-2 whitespace-pre-wrap font-medium">{m.question}</p>{m.code && <pre className="code">{m.code}</pre>}
           <p className="mt-1 text-sm"><strong>Your answer:</strong> {m.submitted}</p>{m.correct && <p className="text-sm"><strong>Correct answer:</strong> {m.correct}</p>}{m.explanation && <p className="mt-2 rounded-lg bg-ink-50 p-2 text-sm">{m.explanation}</p>}
-          <div className="mt-3 flex flex-wrap gap-2">{m.lessonId && <Link className="btn btn-sm" href={`/lessons/${m.lessonId}`}>Related lesson</Link>}{m.kind === "exercise" && <Link className="btn btn-sm" href="/coding-lab">Retry in lab</Link>}{!m.resolved && <button className="btn btn-sm" onClick={() => update(actions.resolveMistake(m.id))}>I understand this now</button>}</div></li>))}</ul>
+          <div className="mt-3 flex flex-wrap gap-2">{m.lessonId && <Link className="btn btn-sm" href={ACADEMIC_LESSONS.some(l=>l.id===m.lessonId)?`/academic/${m.lessonId}`:`/lessons/${m.lessonId}`}>Related lesson</Link>}{m.kind === "exercise" && <Link className="btn btn-sm" href="/coding-lab">Retry in lab</Link>}{!m.resolved && <button className="btn btn-sm" onClick={() => update(actions.resolveMistake(m.id))}>I understand this now</button>}</div></li>))}</ul>
     </div>
   );
 }
@@ -48,14 +53,15 @@ function Notebook() {
 function Weak() {
   const { state } = useStore();
   const weak = LESSONS.filter((l) => lessonMastery(state, l.id) === "needs-revision");
-  if (!weak.length) return <Empty title="No weak topics detected" href="/exams" cta="Take a mock examination">Weak topics are identified from real assessment results (quizzes, exercises, classwork and exams). Complete some assessments and they will appear here.</Empty>;
-  return <ul className="space-y-3">{weak.map((l) => <li key={l.id} className="card flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{l.title}</p><p className="muted">{MASTERY_LABEL[lessonMastery(state, l.id)]}</p></div><div className="flex gap-2"><Link className="btn btn-sm" href={`/lessons/${l.id}`}>Review lesson</Link>{l.independent.exerciseId && <Link className="btn btn-sm btn-primary" href={`/coding-lab/${l.independent.exerciseId}`}>Practise</Link>}</div></li>)}</ul>;
+  const academic=ACADEMIC_LESSONS.filter(l=>(state.academic[l.id]?.attempts??0)>0&&(state.academic[l.id]?.best??0)<l.questions.length);
+  if (!weak.length&&!academic.length) return <Empty title="No weak topics detected" href="/exams" cta="Take a mock examination">Weak topics are identified from real assessment results (quizzes, exercises, classwork and exams). Complete some assessments and they will appear here.</Empty>;
+  return <ul className="space-y-3">{academic.map(l=><li key={l.id} className="card flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{l.title}</p><p className="muted">{state.academic[l.id]?.best??0}/{l.questions.length} knowledge check</p></div><Link className="btn" href={"/academic/"+l.id}>Review module</Link></li>)}{weak.map((l) => <li key={l.id} className="card flex flex-wrap items-center justify-between gap-2"><div><p className="font-semibold">{l.title}</p><p className="muted">{MASTERY_LABEL[lessonMastery(state, l.id)]}</p></div><div className="flex gap-2"><Link className="btn btn-sm" href={`/lessons/${l.id}`}>Review lesson</Link>{l.independent.exerciseId && <Link className="btn btn-sm btn-primary" href={`/coding-lab/${l.independent.exerciseId}`}>Practise</Link>}</div></li>)}</ul>;
 }
 
 function Saved() {
   const { state, update } = useStore();
   if (!state.bookmarks.length) return <Empty title="Nothing saved yet">Bookmark lessons from the lesson page and formulas from the Mathematics Laboratory.</Empty>;
-  return <ul className="grid gap-3 md:grid-cols-2">{state.bookmarks.map((b) => <li key={b.id} className="card flex items-start justify-between gap-2"><div><Badge>{b.kind}</Badge><p className="mt-1 font-medium">{b.kind === "lesson" ? <Link className="underline" href={`/lessons/${b.ref}`}>{b.label}</Link> : b.label}</p>{b.body && <p className="font-mono text-sm">{b.body}</p>}</div><button className="btn btn-sm" onClick={() => update(actions.toggleBookmark(b))}>Remove</button></li>)}</ul>;
+  return <ul className="grid gap-3 md:grid-cols-2">{state.bookmarks.map((b) => <li key={b.id} className="card flex items-start justify-between gap-2"><div><Badge>{b.kind}</Badge><p className="mt-1 font-medium">{b.kind === "lesson" ? <Link className="underline" href={ACADEMIC_LESSONS.some(l=>l.id===b.ref)?`/academic/${b.ref}`:`/lessons/${b.ref}`}>{b.label}</Link> : b.label}</p>{b.body && <p className="font-mono text-sm">{b.body}</p>}</div><button className="btn btn-sm" onClick={() => update(actions.toggleBookmark(b))}>Remove</button></li>)}</ul>;
 }
 
 function Cumulative() {
@@ -63,7 +69,7 @@ function Cumulative() {
   const [i, setI] = useState(0); const [sel, setSel] = useState<number | null>(null);
   const [score, setScore] = useState(0); const [done, setDone] = useState(false);
   const start = () => { const pool = [...BANK_PUBLIC].sort(() => Math.random() - 0.5).slice(0, 8); setQs(pool); setI(0); setSel(null); setScore(0); setDone(false); };
-  if (!qs.length) return <div className="card max-w-xl"><h2 className="h2">Cumulative quiz</h2><p className="muted my-2">Eight mixed questions drawn from every lesson you have access to, to encourage long-term retention. Immediate feedback after each question. These are practice questions for revision (the examination centre keeps its answer keys on the server).</p><button className="btn btn-primary" onClick={start}>Start quiz</button></div>;
+  if (!qs.length) return <div className="card max-w-xl"><h2 className="h2">Cumulative quiz</h2><p className="muted my-2">Eight mixed questions drawn from the Programming I practice bank, to encourage long-term retention. Immediate feedback after each question. These are practice questions for revision (the examination centre keeps its answer keys on the server).</p><button className="btn btn-primary" onClick={start}>Start quiz</button></div>;
   if (done) return <div className="card max-w-xl"><h2 className="h2">Score: {score}/{qs.length}</h2><button className="btn btn-primary mt-3" onClick={start}>New quiz</button></div>;
   const q = qs[i];
   return (
