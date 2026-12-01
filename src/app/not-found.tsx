@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound(){return <section className="card mx-auto max-w-xl"><p className="h3">Page not found</p><h1 className="h2 mt-3">This lesson or page is unavailable.</h1><p className="mt-3 text-sm">It may have moved, or the address may be incorrect. Browse the course library or return to your workspace.</p><div className="mt-5 flex flex-wrap gap-2"><Link href="/courses" className="btn btn-primary">Course library</Link><Link href="/dashboard" className="btn">Dashboard</Link></div></section>;}
