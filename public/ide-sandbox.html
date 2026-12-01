@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'"><title>Campus preview</title></head><body><script>
+"use strict";
+(() => {
+ let used=false;
+ const nativeSend=parent.postMessage.bind(parent);
+ const nativeAdd=addEventListener.bind(window);
+ nativeAdd("message",function receive(event){
+  if(used||event.source!==parent||event.data?.kind!=="ide-run")return;
+  const {html,css,js,run}=event.data;
+  if([html,css,js].some(v=>typeof v!=="string"||v.length>20000)||typeof run!=="string")return;
+  used=true;removeEventListener("message",receive);
+  let count=0;
+  const emit=(level,message)=>{if(count++<150)nativeSend({kind:"ide-console",run,level,message:String(message).slice(0,2000)},"*");};
+  const format=v=>{try{return typeof v==="string"?v:JSON.stringify(v)??String(v);}catch{return "[unserializable value]";}};
+  for(const level of ["log","info","warn","error","debug"])console[level]=(...args)=>emit(level,args.map(format).join(" "));
+  nativeAdd("error",e=>emit("error",e.message));
+  nativeAdd("unhandledrejection",e=>emit("error",format(e.reason)));
+  const tags=new Set("main header footer nav section article aside div span h1 h2 h3 h4 h5 h6 p ul ol li dl dt dd a strong em b i small blockquote pre code hr br form fieldset legend label input select option textarea button table caption thead tbody tfoot tr th td figure figcaption img output details summary canvas".split(" "));
+  const attrs=new Set("id class style title role tabindex name type value placeholder required disabled checked selected for scope colspan rowspan alt width height min max step minlength maxlength multiple pattern autocomplete".split(" "));
+  const template=document.createElement("template");template.innerHTML=html;
+  for(const node of Array.from(template.content.querySelectorAll("*"))){
+   if(node.namespaceURI!=="http://www.w3.org/1999/xhtml"||!tags.has(node.localName)){node.remove();continue;}
+   for(const attr of Array.from(node.attributes)){
+    const n=attr.name.toLowerCase();
+    if(n==="href"&&node.localName==="a"&&/^#[a-zA-Z0-9_-]*$/.test(attr.value))continue;
+    if(n==="src"&&node.localName==="img"&&/^data:image\/(?:png|jpeg|gif|webp);base64,[a-zA-Z0-9+/=]+$/.test(attr.value))continue;
+    if(attrs.has(n)||/^aria-[a-z-]+$/.test(n)||/^data-[a-z0-9_-]+$/.test(n))continue;
+    node.removeAttribute(attr.name);
+   }
+  }
+  document.body.replaceChildren(template.content);
+  const style=document.createElement("style");style.textContent=css;document.head.append(style);
+  nativeAdd("submit",e=>e.preventDefault(),true);
+  nativeAdd("click",e=>{const a=e.target?.closest?.("a");if(a&&!/^#[a-zA-Z0-9_-]*$/.test(a.getAttribute("href")||""))e.preventDefault();},true);
+  try{new Function(js)();emit("info","Preview started.");}catch(e){emit("error",e?.message||String(e));}
+ });
+})();
+</script></body></html>
