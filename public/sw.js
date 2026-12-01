@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "lordic-campus-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v2`;
-const PAGE_CACHE = `${CACHE_PREFIX}pages-v2`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v3`;
+const PAGE_CACHE = `${CACHE_PREFIX}pages-v3`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
 
@@ -143,7 +143,7 @@ async function cacheFirstAsset(request) {
 
 function isCacheableAsset(request, url) {
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pyodide/")) return true;
-  if (url.pathname === "/pyodide-worker.mjs") return true;
+  if (["/pyodide-worker.mjs", "/sql-worker.mjs", "/sql-engine.py"].includes(url.pathname)) return true;
   if ([
     "/manifest.webmanifest",
     "/favicon.svg",
