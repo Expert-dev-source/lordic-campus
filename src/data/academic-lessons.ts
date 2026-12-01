@@ -1527,5 +1527,535 @@ ACADEMIC_LESSONS.push(...[
     "terms": []
   }
 ]);
+ACADEMIC_LESSONS.push(...[
+  {
+    "id": "prog2-1",
+    "courseId": "prog2",
+    "module": 1,
+    "title": "Advanced functions",
+    "outcome": "Design functions that preserve clear contracts.",
+    "minutes": 35,
+    "lesson": "Functions can accept other functions, return functions and use default or keyword arguments. Avoid mutable default arguments in Python because the same object is reused across calls. A function should specify input assumptions, outputs and side effects.",
+    "example": "def add_item(item, items=None):\n    if items is None: items = []\n    return items + [item]",
+    "task": "Create a function that filters a list using a supplied predicate; test empty lists and two predicates.",
+    "questions": [
+      {
+        "prompt": "Why use None rather than [] as a mutable default?",
+        "options": [
+          "To avoid sharing the same list across calls",
+          "To make the result always empty",
+          "To disable recursion"
+        ],
+        "answer": 0,
+        "why": "Python evaluates default argument expressions when defining a function."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-2",
+    "courseId": "prog2",
+    "module": 2,
+    "title": "Recursion",
+    "outcome": "Use recursive decomposition and justify termination.",
+    "minutes": 35,
+    "lesson": "Recursive functions need a base case and a smaller subproblem. Each call has its own local state. Recursion can express tree operations naturally, but deep recursion consumes stack space.",
+    "example": "def total(xs):\n    if not xs: return 0\n    return xs[0] + total(xs[1:])\n# Slicing also allocates lists; an index or loop avoids copies.",
+    "task": "Implement recursive binary search with explicit low and high bounds. Test absent targets and empty input.",
+    "questions": [
+      {
+        "prompt": "What makes a recursive algorithm terminate?",
+        "options": [
+          "Calling itself indefinitely",
+          "Reaching a base case through progress",
+          "Using global variables"
+        ],
+        "answer": 1,
+        "why": "Every recursive path needs progress toward a terminating case."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-3",
+    "courseId": "prog2",
+    "module": 3,
+    "title": "Modular programming",
+    "outcome": "Split programs into modules with focused responsibilities.",
+    "minutes": 35,
+    "lesson": "A module groups related definitions. Imports allow modules to reuse public functions and classes. Avoid circular dependencies by separating shared contracts and moving unrelated side effects out of imports. A main guard can prevent command-line code from running on import.",
+    "example": "# app.py\nfrom grades import average\nif __name__ == '__main__':\n    print(average([70, 80]))",
+    "task": "Create grades.py and app.py with an importable average function and an entry point.",
+    "questions": [
+      {
+        "prompt": "What is a main guard useful for?",
+        "options": [
+          "Automatically installing packages",
+          "Making all variables global",
+          "Preventing entry-point code from running when imported"
+        ],
+        "answer": 2,
+        "why": "The guard distinguishes execution as a script from importing its definitions."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-4",
+    "courseId": "prog2",
+    "module": 4,
+    "title": "More complex data structures",
+    "outcome": "Combine dictionaries, lists and sets for practical models.",
+    "minutes": 35,
+    "lesson": "Nested structures represent entities and relationships. Use stable keys for lookup, lists for ordered records, and sets for membership. Validate structure before reading it and decide what duplicate keys mean.",
+    "example": "students = {1: {'name': 'Ada', 'courses': {'DBMS', 'Web'}}}\n# Membership: 'Web' in students[1]['courses']",
+    "task": "Implement enrolment, withdrawal and membership operations. Reject unknown student IDs and duplicate enrolments.",
+    "questions": [
+      {
+        "prompt": "Which structure best represents unique course IDs for each student?",
+        "options": [
+          "Set",
+          "A string of repeated names",
+          "A floating-point number"
+        ],
+        "answer": 0,
+        "why": "A set represents membership without duplicates."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-5",
+    "courseId": "prog2",
+    "module": 5,
+    "title": "Object-oriented programming",
+    "outcome": "Model state and behaviour with useful class boundaries.",
+    "minutes": 35,
+    "lesson": "A class defines behaviour and instance data. Prefer composition when one object uses another rather than representing a true subtype. Encapsulation helps enforce invariants but does not replace input validation.",
+    "example": "class Course:\n    def __init__(self, capacity):\n        if capacity < 1: raise ValueError('capacity')\n        self.capacity = capacity\n        self.students = set()",
+    "task": "Extend Course with register and withdraw methods. Test full capacity, duplicates and removal.",
+    "questions": [
+      {
+        "prompt": "Which is usually a composition relationship?",
+        "options": [
+          "A course uses a roster object",
+          "Every integer is a course",
+          "A string inherits from a database"
+        ],
+        "answer": 0,
+        "why": "Composition models one object containing or collaborating with another."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-6",
+    "courseId": "prog2",
+    "module": 6,
+    "title": "File processing",
+    "outcome": "Handle structured files safely and reproducibly.",
+    "minutes": 35,
+    "lesson": "Use context managers to close files even on errors. Structured formats such as JSON preserve data types; CSV suits tabular exchange. Validate parsed records before use. Avoid overwriting the only copy of important data.",
+    "example": "import json\nwith open('students.json', encoding='utf-8') as f:\n    rows = json.load(f)",
+    "task": "Read synthetic student records from JSON, validate fields, and write a separate summary file.",
+    "questions": [
+      {
+        "prompt": "Why use with open(...)?",
+        "options": [
+          "It encrypts all data",
+          "It ensures the file is closed on exit",
+          "It prevents every malformed record"
+        ],
+        "answer": 1,
+        "why": "A context manager releases the resource even if an exception occurs."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-7",
+    "courseId": "prog2",
+    "module": 7,
+    "title": "Exception handling",
+    "outcome": "Handle expected failures without hiding unexpected defects.",
+    "minutes": 35,
+    "lesson": "Exceptions communicate abnormal conditions. Catch narrow exception types at the layer that can recover. Use finally for required cleanup, and keep useful context when reporting failures. Do not suppress every exception silently.",
+    "example": "try:\n    score = int(raw)\nexcept ValueError:\n    print('Enter a whole number')",
+    "task": "Implement an input parser that rejects invalid scores and tests boundary values.",
+    "questions": [
+      {
+        "prompt": "Which handling strategy is preferable?",
+        "options": [
+          "Catch and ignore every exception",
+          "Delete the input",
+          "Catch expected exceptions and report useful context"
+        ],
+        "answer": 2,
+        "why": "Specific recovery keeps unexpected bugs visible."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-8",
+    "courseId": "prog2",
+    "module": 8,
+    "title": "Algorithm implementation",
+    "outcome": "Translate algorithm contracts into tested functions.",
+    "minutes": 35,
+    "lesson": "Separate the algorithm from input/output. Start with a correct baseline and test edge cases before optimizing. Compare algorithms that produce equivalent results on the same inputs.",
+    "example": "def has_duplicate(xs):\n    seen = set()\n    for x in xs:\n        if x in seen: return True\n        seen.add(x)\n    return False",
+    "task": "Implement a nested-loop duplicate checker and compare it with the set approach.",
+    "questions": [
+      {
+        "prompt": "What should happen before performance optimization?",
+        "options": [
+          "Define and test correctness",
+          "Remove tests",
+          "Use the most complicated algorithm"
+        ],
+        "answer": 0,
+        "why": "Optimizing an incorrect result does not solve the original problem."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-9",
+    "courseId": "prog2",
+    "module": 9,
+    "title": "Code organisation",
+    "outcome": "Make a larger program understandable and testable.",
+    "minutes": 35,
+    "lesson": "Keep I/O at boundaries and use pure functions where possible. Adopt meaningful module names, small public interfaces and consistent formatting. A README documents setup, examples and tests.",
+    "example": "A library project can separate catalog.py, loans.py, storage.py, cli.py and tests/ rather than mixing every concern in one loop.",
+    "task": "Refactor a previous exercise into at least three focused modules and write a README.",
+    "questions": [
+      {
+        "prompt": "Why separate business rules from console input?",
+        "options": [
+          "It prevents all future errors",
+          "It lets rules be tested without interactive I/O",
+          "It makes the program run on every device"
+        ],
+        "answer": 1,
+        "why": "Independent rules can be exercised directly in unit tests."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "prog2-10",
+    "courseId": "prog2",
+    "module": 10,
+    "title": "Larger programming assignments",
+    "outcome": "Deliver a tested command-line application with evidence.",
+    "minutes": 35,
+    "lesson": "A larger assignment needs an explicit scope, model, validation, persistence and error paths. Implement a small end-to-end slice first; add features after tests pass. Document known limitations honestly.",
+    "example": "Library management: list books, borrow by ID, return by ID, reject duplicate loans, persist synthetic records and recover from invalid files.",
+    "task": "Build the library application, provide setup instructions, automated tests and a short design rationale.",
+    "questions": [
+      {
+        "prompt": "Which is strongest completion evidence?",
+        "options": [
+          "A screenshot only",
+          "A large line count",
+          "A working application, reproducible setup and passing tests"
+        ],
+        "answer": 2,
+        "why": "Reproducible behaviour supports a credible engineering claim."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-1",
+    "courseId": "operating-systems",
+    "module": 1,
+    "title": "Operating system responsibilities",
+    "outcome": "Distinguish hardware resources from operating-system abstractions.",
+    "minutes": 35,
+    "lesson": "An operating system manages CPU scheduling, memory, devices, files and protection. It exposes abstractions such as processes and files so applications need not directly control hardware. Kernel mechanisms enforce boundaries between applications.",
+    "example": "A text editor requests a file through the operating system; drivers and the file system coordinate access to storage.",
+    "task": "List five operating-system services used by a browser and explain each abstraction.",
+    "questions": [
+      {
+        "prompt": "Which is a core OS responsibility?",
+        "options": [
+          "Coordinating CPU, memory and device resources",
+          "Designing every webpage",
+          "Writing all application code"
+        ],
+        "answer": 0,
+        "why": "The OS manages and mediates shared machine resources."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-2",
+    "courseId": "operating-systems",
+    "module": 2,
+    "title": "Processes",
+    "outcome": "Explain process state and isolation.",
+    "minutes": 35,
+    "lesson": "A process is a running program instance with an address space and operating-system-managed resources. Typical states include ready, running and blocked. A scheduler selects runnable processes; blocked processes wait for events such as I/O.",
+    "example": "A program waiting for disk input becomes blocked; when data arrives it can become ready again.",
+    "task": "Use a task manager to observe processes and document memory and CPU readings without changing system settings.",
+    "questions": [
+      {
+        "prompt": "A process waiting for disk I/O is typically?",
+        "options": [
+          "Always running",
+          "Blocked",
+          "Permanently terminated"
+        ],
+        "answer": 1,
+        "why": "It cannot proceed until the awaited event occurs."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-3",
+    "courseId": "operating-systems",
+    "module": 3,
+    "title": "Threads",
+    "outcome": "Explain shared process memory and independent execution.",
+    "minutes": 35,
+    "lesson": "Threads execute independently within a process and commonly share its address space. Each thread has its own execution state and stack. Shared memory enables communication but can introduce races when operations interleave.",
+    "example": "Two threads incrementing one counter without coordination can lose an update.",
+    "task": "Trace two read-modify-write increments under different interleavings and show a lost update.",
+    "questions": [
+      {
+        "prompt": "What do threads in one process typically share?",
+        "options": [
+          "Their exact stack pointer",
+          "Every local variable",
+          "The process address space"
+        ],
+        "answer": 2,
+        "why": "Shared address space is a key difference from separate isolated processes."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-4",
+    "courseId": "operating-systems",
+    "module": 4,
+    "title": "CPU scheduling",
+    "outcome": "Calculate simple scheduling metrics and trade-offs.",
+    "minutes": 35,
+    "lesson": "Schedulers balance responsiveness, throughput and fairness. First-come first-served follows arrival order; round robin allocates a time quantum. Waiting and turnaround time measure different aspects of scheduling.",
+    "example": "For jobs of 5 and 2 time units arriving together, FCFS long-first completes them at 5 and 7; short-first at 2 and 7.",
+    "task": "Draw FCFS and round-robin schedules for bursts 5, 2 and 3 arriving at time zero; calculate waiting and turnaround times.",
+    "questions": [
+      {
+        "prompt": "What can a very small round-robin quantum increase?",
+        "options": [
+          "Context-switch overhead",
+          "Physical disk capacity",
+          "The number of program instructions required by an algorithm"
+        ],
+        "answer": 0,
+        "why": "Frequent switches consume scheduling time."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-5",
+    "courseId": "operating-systems",
+    "module": 5,
+    "title": "Synchronisation",
+    "outcome": "Protect critical sections while preserving progress.",
+    "minutes": 35,
+    "lesson": "A critical section accesses shared state that must satisfy invariants. Mutexes allow mutual exclusion; semaphores represent available permits. Keep protected sections short and release locks on every path. Locking only part of a multi-step invariant may be insufficient.",
+    "example": "Check remaining seat count and decrement it as one protected operation to avoid two threads taking the final seat.",
+    "task": "Write pseudocode for a bounded shared queue using a mutex and condition checks.",
+    "questions": [
+      {
+        "prompt": "What does a mutex primarily provide?",
+        "options": [
+          "Automatic backup",
+          "Mutual exclusion",
+          "Unlimited parallelism"
+        ],
+        "answer": 1,
+        "why": "Only the holder enters the protected region."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-6",
+    "courseId": "operating-systems",
+    "module": 6,
+    "title": "Deadlocks",
+    "outcome": "Recognise conditions that can prevent progress.",
+    "minutes": 35,
+    "lesson": "Deadlock occurs when participants wait indefinitely for resources held by one another. Mutual exclusion, hold-and-wait, no preemption and circular wait are classic necessary conditions in the resource model. Consistent lock ordering can prevent circular wait.",
+    "example": "Thread A holds lock X and waits for Y; thread B holds Y and waits for X.",
+    "task": "Draw a two-resource wait-for graph and redesign both threads to acquire locks in the same order.",
+    "questions": [
+      {
+        "prompt": "Which rule helps prevent circular wait?",
+        "options": [
+          "Acquire locks in arbitrary order",
+          "Never release locks",
+          "Use a consistent global lock order"
+        ],
+        "answer": 2,
+        "why": "Consistent ordering prevents cycles of conflicting acquisition order."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-7",
+    "courseId": "operating-systems",
+    "module": 7,
+    "title": "Memory management",
+    "outcome": "Describe address spaces and allocation.",
+    "minutes": 35,
+    "lesson": "Operating systems coordinate memory allocation and protection. Virtual addresses are translated to physical memory using hardware-supported mappings. Applications allocate memory through runtime and OS mechanisms; invalid memory access must not compromise other processes.",
+    "example": "Two programs can use the same virtual address while mapping to distinct physical pages.",
+    "task": "Explain how separate address spaces protect two running applications.",
+    "questions": [
+      {
+        "prompt": "Why can different processes use the same virtual address?",
+        "options": [
+          "Mappings can translate it to different physical locations",
+          "They must share all data",
+          "The CPU has no address translation"
+        ],
+        "answer": 0,
+        "why": "Per-process mappings separate virtual address spaces."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-8",
+    "courseId": "operating-systems",
+    "module": 8,
+    "title": "Virtual memory",
+    "outcome": "Explain paging, faults and working sets.",
+    "minutes": 35,
+    "lesson": "Virtual memory divides addresses into pages. A page fault occurs when a requested mapping needs OS handling; it may be legitimate demand paging or an invalid access. Excessive paging can cause severe slowdown when active working sets exceed memory.",
+    "example": "Accessing a page not yet resident may trigger a fault that loads or maps it before execution continues.",
+    "task": "Trace page references 1,2,3,1,4,2 with three frames under FIFO; count faults.",
+    "questions": [
+      {
+        "prompt": "What is thrashing?",
+        "options": [
+          "A CPU arithmetic operation",
+          "Excessive paging that reduces useful execution",
+          "A file compression method"
+        ],
+        "answer": 1,
+        "why": "Too much time is spent moving or managing pages rather than executing."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-9",
+    "courseId": "operating-systems",
+    "module": 9,
+    "title": "File systems",
+    "outcome": "Reason about names, metadata and storage guarantees.",
+    "minutes": 35,
+    "lesson": "A file system organizes persistent data into files and directories with metadata, access permissions and allocation information. Buffers improve performance, but a successful write may not mean data has reached durable storage. Applications needing durability use appropriate synchronization mechanisms.",
+    "example": "A file rename can change directory metadata without rewriting the entire file contents.",
+    "task": "Create a disposable directory and examine file sizes, timestamps and permissions using your OS tools.",
+    "questions": [
+      {
+        "prompt": "What can file metadata describe?",
+        "options": [
+          "Only the file's full contents",
+          "CPU scheduling order",
+          "Size, timestamps and permissions"
+        ],
+        "answer": 2,
+        "why": "Metadata describes properties of the file and its management."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-10",
+    "courseId": "operating-systems",
+    "module": 10,
+    "title": "Permissions",
+    "outcome": "Apply least privilege to operating-system resources.",
+    "minutes": 35,
+    "lesson": "Permission systems determine who may read, write or execute resources. On Unix-like systems, owner/group/other mode bits are common; ACLs can add more detail. Running everything as administrator defeats useful containment.",
+    "example": "A private config file should be readable only by the account that needs it; a shared document may require group access.",
+    "task": "Inspect permissions on a synthetic file; explain a least-privilege configuration without changing sensitive system files.",
+    "questions": [
+      {
+        "prompt": "Which permission principle is safest?",
+        "options": [
+          "Grant only access necessary for the task",
+          "Give every process administrator rights",
+          "Disable file access checks"
+        ],
+        "answer": 0,
+        "why": "Least privilege limits damage from mistakes or compromise."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-11",
+    "courseId": "operating-systems",
+    "module": 11,
+    "title": "System calls",
+    "outcome": "Describe controlled requests from applications to the kernel.",
+    "minutes": 35,
+    "lesson": "A system call transfers control through a defined interface to request kernel services. Higher-level language functions may wrap system calls. Kernel checks validate arguments and permissions before performing privileged operations.",
+    "example": "Reading a file may use a language runtime API that eventually requests OS file operations.",
+    "task": "Trace the conceptual path from a Python file read through the runtime, OS and device.",
+    "questions": [
+      {
+        "prompt": "Why do applications use system calls?",
+        "options": [
+          "To avoid any protection",
+          "To request controlled kernel services",
+          "To bypass resource ownership"
+        ],
+        "answer": 1,
+        "why": "System calls mediate operations that require kernel authority."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "operating-systems-12",
+    "courseId": "operating-systems",
+    "module": 12,
+    "title": "Operating system security",
+    "outcome": "Identify practical controls and incident-prevention habits.",
+    "minutes": 35,
+    "lesson": "OS security combines isolation, updates, access control, secure configuration and monitoring. Keep systems patched, avoid unnecessary privileged processes and maintain recoverable backups. Security is layered; one control cannot guarantee safety.",
+    "example": "A vulnerable application running with restricted permissions should not automatically gain access to unrelated private files.",
+    "task": "Create a defensive checklist for a student development laptop: updates, accounts, backups, permissions and recovery testing.",
+    "questions": [
+      {
+        "prompt": "Which control reduces impact if a process is compromised?",
+        "options": [
+          "Disabling updates",
+          "Sharing administrator credentials",
+          "Running it with minimal required permissions"
+        ],
+        "answer": 2,
+        "why": "Least privilege restricts accessible resources."
+      }
+    ],
+    "terms": []
+  }
+]);
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
