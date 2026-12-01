@@ -18,6 +18,7 @@ export type JsProgress = { code: string; attempts: number; best: number; passed:
 
 export type State = {
   javascript: Record<string, JsProgress>;
+  sql: Record<string, JsProgress>;
   engineering: Record<string, EngineeringProgress>;
   academic: Record<string, { best: number; attempts: number; evidence: string }>;
   version: 1;
@@ -44,6 +45,7 @@ export const DEFAULT_STATE: State = {
   engineering: {},
   academic: {},
   javascript: {},
+  sql: {},
   profile: { name: "", dailyMinutes: 60, institution: "" },
   opened: {}, done: {}, checks: {}, notes: [], bookmarks: [], exercises: {}, classwork: {}, assignments: {}, exams: [], mistakes: [], cards: {}, plan: [], projects: {}, reports: [], enrolled: { prog1: true },
 };
@@ -55,7 +57,7 @@ export function uid(prefix = "id") {
 export function merge(raw: unknown): State {
   if (!raw || typeof raw !== "object") return DEFAULT_STATE;
   const r = raw as Partial<State>;
-  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, version: 1 };
+  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, sql: r.sql && typeof r.sql === "object" && !Array.isArray(r.sql) ? r.sql : {}, version: 1 };
 }
 
 // ---------- action helpers (pure state transformers) ----------
