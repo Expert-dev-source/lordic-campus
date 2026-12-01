@@ -54,7 +54,7 @@ export const UNITS: Unit[] = [
  task:"Create a small student-and-course database in a local SQL environment. Insert sample records, run a JOIN and verify invalid scores are rejected.",
  criteria:["Primary and foreign keys are defined","A JOIN produces expected records","Invalid data is rejected by a constraint"],
  questions:[q("What identifies a row uniquely?",["An ordinary comment","A primary key","An HTTP header"],1,"A primary key provides unique identity."),q("What groups related writes atomically?",["A transaction","A CSS rule","A browser refresh"],0,"Transactions preserve all-or-nothing behaviour."),q("How should user input enter SQL?",["String concatenation","Through a table name directly","As bound parameters"],2,"Bound parameters avoid treating input as SQL syntax.")],
- links:[{label:"SQLite SQL documentation",href:"https://www.sqlite.org/lang.html"}]
+ links:[{label:"Interactive SQL laboratory",href:"/coding-lab/sql"},{label:"SQLite SQL documentation",href:"https://www.sqlite.org/lang.html"}]
 },
 {
  id:"api",title:"Backend and API engineering",minutes:90,outcome:"Design an HTTP API with validation and error handling.",
