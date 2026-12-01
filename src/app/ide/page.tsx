@@ -16,6 +16,7 @@ export default function WebIDE(){
  const [run,setRun]=useState<{id:string;project:WebProject;owner:string}|null>(null);
  const [notice,setNotice]=useState("");
  const [previewReady,setPreviewReady]=useState(false);
+ const sent=useRef<string|null>(null);
  const frame=useRef<HTMLIFrameElement>(null);
  const editor=useRef<HTMLTextAreaElement>(null);
  const gutter=useRef<HTMLDivElement>(null);
@@ -32,7 +33,7 @@ export default function WebIDE(){
  }
  function execute(){
   if(!project||!id)return;
-  setLogs([]);setPreviewReady(false);setRun({id:uid("preview"),project:{...project},owner:id});setPane("preview");
+  sent.current=null;setLogs([]);setPreviewReady(false);setRun({id:uid("preview"),project:{...project},owner:id});setPane("preview");
  }
  function stop(){setRun(null);setPreviewReady(false);setNotice("Preview stopped.");}
  function download(){
@@ -44,9 +45,12 @@ export default function WebIDE(){
   if(!run)return;
   const listener=(event:MessageEvent)=>{
    if(event.source!==frame.current?.contentWindow||event.origin!=="null"||event.data?.kind!=="ide-console"||event.data.run!==run.id||typeof event.data.message!=="string"||!["log","info","warn","error","debug"].includes(event.data.level))return;
+   if(event.data.level==="info"&&event.data.message==="Preview started.")setPreviewReady(true);
    setLogs(old=>old.length>=150?old:[...old,{level:event.data.level,message:event.data.message.slice(0,2000)}]);
   };
-  window.addEventListener("message",listener);return()=>window.removeEventListener("message",listener);
+  window.addEventListener("message",listener);
+  const timeout=window.setTimeout(()=>{if(sent.current!==run.id){setNotice("Preview could not load. Reconnect and run again.");setRun(null);}},15000);
+  return()=>{window.removeEventListener("message",listener);window.clearTimeout(timeout);};
  },[run]);
  useEffect(()=>{
   const listener=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();execute();}};
@@ -86,7 +90,7 @@ export default function WebIDE(){
      <div className={(pane==="preview"?"block":"hidden")+" min-w-0 xl:block"}>
       <div className="flex flex-wrap items-center gap-1 border-b border-slate-700 bg-slate-800 p-2">{WIDTHS.map(v=><button key={v.width} aria-pressed={width===v.width} onClick={()=>setWidth(v.width)} className={"min-h-10 rounded px-2 text-xs "+(width===v.width?"bg-slate-600 font-medium text-white":"text-slate-300")}>{v.label}</button>)}<span className="ml-auto text-xs text-slate-400">{dirty?"Changes not run":run?previewReady?"Running":"Loading":"Stopped"}</span></div>
       <div className="h-[clamp(320px,55dvh,620px)] overflow-auto bg-slate-200 p-2">
-       {run?<iframe key={run.id} ref={frame} title="Interactive website preview" sandbox="allow-scripts" referrerPolicy="no-referrer" src="/ide-sandbox.html" className="block h-full border-0 bg-white" style={{width:width||"100%",maxWidth:"none",minHeight:300}} onLoad={()=>{if(previewReady){setRun(null);setNotice("Preview stopped because it navigated or reloaded.");return;}if(!previewReady){frame.current?.contentWindow?.postMessage({kind:"ide-run",run:run.id,html:run.project.html,css:run.project.css,js:run.project.js},"*");setPreviewReady(true);}}}/>:<div className="grid h-full place-items-center text-center text-sm text-slate-600"><div><p>Run your project to see it here.</p><button className="mt-3 rounded bg-slate-900 px-4 py-2 text-white" onClick={execute}>Run preview</button></div></div>}
+       {run?<iframe key={run.id} ref={frame} title="Interactive website preview" sandbox="allow-scripts" referrerPolicy="no-referrer" src="/ide-sandbox.html" className="block h-full border-0 bg-white" style={{width:width||"100%",maxWidth:"none",minHeight:300}} onLoad={()=>{if(sent.current===run.id){setRun(null);setNotice("Preview stopped because it navigated or reloaded.");return;}sent.current=run.id;frame.current?.contentWindow?.postMessage({kind:"ide-run",run:run.id,html:run.project.html,css:run.project.css,js:run.project.js},"*");}}/>:<div className="grid h-full place-items-center text-center text-sm text-slate-600"><div><p>Run your project to see it here.</p><button className="mt-3 rounded bg-slate-900 px-4 py-2 text-white" onClick={execute}>Run preview</button></div></div>}
       </div>
       <p className="bg-slate-800 px-3 py-2 text-xs text-slate-300">{width?width+"px viewport · horizontal scrolling stays inside preview":"Fits available width"}</p>
      </div>
