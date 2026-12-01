@@ -1,6 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
+import { UNITS } from "@/data/engineering-path";
+import { TS_LESSONS } from "@/data/typescript-workshop";
+import { DESIGN_LESSONS } from "@/data/design-workshop";
+import { SQL_LABS } from "@/data/sql-labs";
+import { FRONTEND_LABS } from "@/data/frontend-labs";
 import { LESSONS } from "@/data/lessons";
 import { EXERCISE_BY_ID } from "@/data/exercises";
 import { PageHeader, Tabs, Badge } from "@/components/ui";
@@ -38,6 +44,12 @@ export default function Tutor() {
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
   const [hintN, setHintN] = useState(0);
   const [pick, setPick] = useState(0);
+  const additional = useMemo(()=>{
+    const terms=q.toLowerCase().match(/[a-z0-9_]+/g)?.filter(t=>t.length>2&&!STOP.has(t))??[];
+    if(!terms.length)return [];
+    const sources=[...ACADEMIC_LESSONS.map(l=>({id:l.id,title:l.title,text:l.lesson,practice:l.task,href:`/academic/${l.id}`})),...UNITS.map(l=>({id:l.id,title:l.title,text:l.lesson,practice:l.task,href:"/engineering"})),...TS_LESSONS.map(l=>({id:l.id,title:l.title,text:l.lesson,practice:l.task,href:"/coding-lab/typescript"})),...DESIGN_LESSONS.map(l=>({id:l.id,title:l.title,text:l.why,practice:l.task,href:"/coding-lab/design"})),...SQL_LABS.map(l=>({id:l.id,title:l.title,text:l.lesson,practice:l.prompt,href:"/coding-lab/sql"})),...FRONTEND_LABS.map(l=>({id:l.id,title:l.title,text:l.lesson,practice:l.task,href:"/coding-lab/frontend"}))];
+    return sources.map(s=>({...s,score:terms.reduce((n,t)=>n+(s.title.toLowerCase().includes(t)?5:0)+(s.text.toLowerCase().includes(t)?1:0),0)})).filter(s=>s.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+  },[q]);
   const results = useMemo(() => search(q), [q]);
   const lesson = results[Math.min(pick, results.length - 1)];
   const ex = lesson?.independent.exerciseId ? EXERCISE_BY_ID[lesson.independent.exerciseId] : undefined;
@@ -46,12 +58,13 @@ export default function Tutor() {
   return (
     <div>
       <PageHeader title="Academic Tutor" subtitle="Ask about a concept from the course. Modes: teaching, hint, practice, Socratic and error explanation." />
-      <div className="card mb-6 border-sky-200 bg-sky-50 text-sm" role="note"><strong>Offline study helper.</strong> The AI-powered tutor is a later phase and is not connected in this release. This helper only uses the verified Lordic Campus lessons, hints and quizzes, so it never invents syllabus content. Core lessons and exercises do not depend on it.</div>
+      <div className="card mb-6 border-sky-200 bg-sky-50 text-sm" role="note"><strong>Offline study helper.</strong> This is a curriculum-based search and teaching helper, not a generative AI. It retrieves authored lessons, examples and practice guidance across programming, databases, web development and system design. Core lessons and exercises do not depend on it.</div>
       <Tabs<Mode> value={mode} onChange={(m) => { setMode(m); setHintN(0); }} tabs={[{ id: "teach", label: "Teaching" }, { id: "hint", label: "Hint" }, { id: "practice", label: "Practice" }, { id: "socratic", label: "Socratic" }, { id: "errors", label: "Error explanation" }]} />
       <label className="label" htmlFor="tq">{mode === "errors" ? "Paste your error message" : "What would you like help with?"}</label>
       <input id="tq" className="input max-w-2xl" value={q} onChange={(e) => { setQ(e.target.value); setPick(0); setHintN(0); }} placeholder={mode === "errors" ? "ZeroDivisionError: division by zero" : "e.g. I don't understand recursion"} />
       {mode === "errors" && (errHit ? <div className="card mt-4 max-w-2xl"><p className="text-sm">{errHit[1]}</p><p className="muted mt-2">Debugging workflow: reproduce with a small input → read the error from the bottom → form a hypothesis → test → fix one thing → re-run.</p></div> : q && <p className="muted mt-3">I do not recognise that error. Read the last line of the traceback: it names the error type and the line to inspect.</p>)}
-      {mode !== "errors" && q && !lesson && <p className="muted mt-4">I could not find a lesson matching that. Try a keyword such as &ldquo;loops&rdquo;, &ldquo;functions&rdquo; or &ldquo;dictionary&rdquo;. Concepts without lessons yet are not answered here.</p>}
+      {mode !== "errors" && additional.length>0&&<section className="card mt-4"><h2 className="h3">Related engineering resources</h2><div className="mt-3 space-y-3">{additional.map(s=><article key={s.id} className="rounded-lg border border-ink-100 p-3 text-sm"><h3 className="font-semibold">{s.title}</h3><p className="mt-2">{mode==="teach"?s.text:s.practice}</p><Link className="mt-2 inline-block underline" href={s.href}>Open learning resource</Link></article>)}</div></section>}
+      {mode !== "errors" && q && !lesson && !additional.length && <p className="muted mt-4">I could not find a lesson matching that. Try a keyword such as &ldquo;loops&rdquo;, &ldquo;functions&rdquo; or &ldquo;dictionary&rdquo;. Concepts without lessons yet are not answered here.</p>}
       {mode !== "errors" && lesson && (
         <div className="mt-4 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">Matched lessons: {results.map((l, i) => <button key={l.id} className={`btn btn-sm ${i === pick ? "btn-primary" : ""}`} onClick={() => { setPick(i); setHintN(0); }}>{l.title}</button>)}</div>
