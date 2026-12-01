@@ -34,6 +34,10 @@ Three additional academic subjects now have a guided lesson for every mapped mod
 
 The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore, deletion and optional automatic synchronization. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; sessions are tab-scoped and refresh automatically when account requests need a valid token; password recovery is not yet implemented. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Guest and student workspaces are separated by account in browser storage; sign-out returns to guest mode. Local storage is not encrypted, so clear your current student workspace before signing out on shared devices. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. Opt-in auto-sync checks every 30 seconds while the app is visible and on reconnection; concurrent edits or remote deletion pause sync for manual resolution. It does not run when the app is closed. No certified grades are claimed.
 
+## SQL laboratory
+
+Open `/coding-lab/sql` for 12 read-only SQL challenges with a real SQLite engine, two sample datasets, schema inspection, result tables, hints, reference queries and draft/progress saving. SQLite runs in a dedicated browser worker using the bundled Pyodide runtime. The server and live Supabase database never execute student SQL. The SQLite authorizer restricts queries to sample tables and approved functions, and startup/execution, result-size and statement limits protect the UI. Practice is checked against ordered result values on both datasets, not query text; column aliases are flexible. Offline use depends on the runtime being cached. DDL/DML and transaction exercises are not included in this read-only lab.
+
 ## Offline use
 
 In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. Cache version changes may require revisiting pages online to restore offline availability. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
@@ -62,7 +66,7 @@ One full assessed learning journey (Computer Programming I), three additional gu
 ### Not in this release (honest list)
 
 * Teaching content for the remaining 35 outline-only curriculum entries, plus full graded assessments and deeper practical content for the three guided academic subjects.
-* Languages other than Python and JavaScript; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
+* Languages other than Python, JavaScript and SQL; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
 * Password recovery, persistent sessions across closed tabs, encrypted local storage and automatic field-level conflict merging. Manual and opt-in periodic cloud sync are available.
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
 
