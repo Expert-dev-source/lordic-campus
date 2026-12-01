@@ -1,0 +1,101 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import Link from "next/link";
+import {useStore,uid} from "@/lib/store";
+import {FILES,STARTER,MAX_FILE,exportWebsite,type WebProject} from "@/lib/ide-project";
+type FileKey=typeof FILES[number]["key"];
+type Log={level:string;message:string};
+const WIDTHS=[{label:"Fit",width:0},{label:"Phone",width:375},{label:"Tablet",width:768},{label:"Desktop",width:1280}];
+export default function WebIDE(){
+ const {state,update,storageWarning}=useStore();
+ const [selected,setSelected]=useState("");
+ const [file,setFile]=useState<FileKey>("html");
+ const [pane,setPane]=useState<"code"|"preview"|"console">("code");
+ const [width,setWidth]=useState(0);
+ const [logs,setLogs]=useState<Log[]>([]);
+ const [run,setRun]=useState<{id:string;project:WebProject;owner:string}|null>(null);
+ const [notice,setNotice]=useState("");
+ const [previewReady,setPreviewReady]=useState(false);
+ const frame=useRef<HTMLIFrameElement>(null);
+ const editor=useRef<HTMLTextAreaElement>(null);
+ const gutter=useRef<HTMLDivElement>(null);
+ const projects=Object.entries(state.ide);
+ const id=state.ide[selected]?selected:projects[0]?.[0];
+ const project=id?state.ide[id]:undefined;
+ const dirty=!!run&&!!project&&(run.owner!==id||run.project.html!==project.html||run.project.css!==project.css||run.project.js!==project.js);
+ const edit=(patch:Partial<WebProject>)=>{if(!id)return;update(s=>s.ide[id]?{...s,ide:{...s.ide,[id]:{...s.ide[id],...patch,updatedAt:Date.now()}}}:s);};
+ function create(){
+  if(projects.length>=8){setNotice("Eight projects maximum. Export and remove an older project first.");return;}
+  const key=uid("web");
+  update(s=>({...s,ide:{...s.ide,[key]:{...STARTER,name:"Website "+(projects.length+1),updatedAt:Date.now()}}}));
+  setSelected(key);setFile("html");setRun(null);setLogs([]);setPane("code");setNotice("");
+ }
+ function execute(){
+  if(!project||!id)return;
+  setLogs([]);setPreviewReady(false);setRun({id:uid("preview"),project:{...project},owner:id});setPane("preview");
+ }
+ function stop(){setRun(null);setPreviewReady(false);setNotice("Preview stopped.");}
+ function download(){
+  if(!project)return;
+  const url=URL.createObjectURL(new Blob([exportWebsite(project)],{type:"text/html"}));
+  const a=document.createElement("a");a.href=url;a.download=(project.name.replace(/[^a-zA-Z0-9_-]+/g,"-").slice(0,60)||"website")+".html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ useEffect(()=>{
+  if(!run)return;
+  const listener=(event:MessageEvent)=>{
+   if(event.source!==frame.current?.contentWindow||event.origin!=="null"||event.data?.kind!=="ide-console"||event.data.run!==run.id||typeof event.data.message!=="string"||!["log","info","warn","error","debug"].includes(event.data.level))return;
+   setLogs(old=>old.length>=150?old:[...old,{level:event.data.level,message:event.data.message.slice(0,2000)}]);
+  };
+  window.addEventListener("message",listener);return()=>window.removeEventListener("message",listener);
+ },[run]);
+ useEffect(()=>{
+  const listener=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();execute();}};
+  window.addEventListener("keydown",listener);return()=>window.removeEventListener("keydown",listener);
+ });
+ function insert(text:string,offset=text.length){
+  if(!project)return;
+  const el=editor.current;
+  if(!el)return;
+  const start=el.selectionStart,end=el.selectionEnd;
+  const value=project[file].slice(0,start)+text+project[file].slice(end);
+  if(value.length>MAX_FILE)return;
+  edit({[file]:value});
+  requestAnimationFrame(()=>{el.focus();el.setSelectionRange(start+offset,start+offset);});
+ }
+ return <div className="min-w-0 space-y-3">
+  <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-ink-500">Developer workspace</p><h1 className="h1 mt-1">Campus Code</h1><p className="muted mt-1">Create real web projects. Write, run, inspect and export.</p></div><Link href="/coding-lab" className="btn">All labs</Link></div>
+  <section className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 shadow-sm" aria-label="Web development IDE">
+   <div className="flex flex-wrap items-center gap-2 border-b border-slate-700 bg-slate-800 p-3">
+    <button className="min-h-11 rounded-lg bg-amber-400 px-3 text-sm font-semibold text-slate-950" onClick={create} disabled={projects.length>=8}>+ New project</button>
+    {!!projects.length&&<select aria-label="Open project" className="min-h-11 min-w-0 max-w-full flex-1 rounded-lg border border-slate-600 bg-slate-900 px-2 text-base sm:flex-none" value={id} onChange={e=>{setSelected(e.target.value);setRun(null);setLogs([]);setFile("html");setPane("code");}}>{projects.map(([k,p])=><option key={k} value={k}>{p.name}</option>)}</select>}
+    {project&&<><button className="min-h-11 rounded-lg bg-emerald-600 px-4 font-medium text-white" onClick={execute}>▶ Run</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={stop} disabled={!run}>Stop</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={download}>Export HTML</button></>}
+   </div>
+   {!project?<div className="p-6 sm:p-10"><h2 className="text-xl font-semibold">Start your first project</h2><p className="mt-3 max-w-md text-sm leading-6 text-slate-300">A ready-to-run website with HTML, CSS and JavaScript is included. Change the text, style the page, and make the button do something new.</p><button className="mt-5 rounded-lg bg-amber-400 px-4 py-3 font-semibold text-slate-950" onClick={create}>Create starter project</button></div>:<>
+    <div className="grid min-w-0 gap-2 border-b border-slate-700 px-3 py-2 sm:grid-cols-[1fr_auto]"><input aria-label="Project name" className="min-w-0 rounded border border-slate-700 bg-slate-950 px-3 py-2 text-base" maxLength={80} value={project.name} onChange={e=>edit({name:e.target.value||"Untitled"})}/><button className="min-h-10 rounded px-3 text-sm text-red-300" onClick={()=>{if(!window.confirm("Remove this project from your workspace? Export it first if needed."))return;update(s=>{const next={...s.ide};delete next[id!];return {...s,ide:next};});setRun(null);setLogs([]);setSelected("");}}>Delete project</button></div>
+    <div className="flex border-b border-slate-700 lg:hidden" aria-label="Workspace panels">{(["code","preview","console"] as const).map(p=><button key={p} aria-pressed={pane===p} className={"min-h-12 flex-1 text-sm capitalize "+(pane===p?"border-b-2 border-amber-400 bg-slate-800 text-amber-200":"text-slate-300")} onClick={()=>setPane(p)}>{p}{p==="console"&&logs.length?" ("+logs.length+")":""}</button>)}</div>
+    <div className="grid min-w-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+     <div className={(pane==="code"?"block":"hidden")+" min-w-0 lg:block lg:border-r lg:border-slate-700"}>
+      <div className="flex min-w-0 overflow-x-auto border-b border-slate-700 bg-slate-800" aria-label="Files">{FILES.map(f=><button key={f.key} aria-pressed={file===f.key} onClick={()=>setFile(f.key)} className={"min-h-12 shrink-0 border-r border-slate-700 px-3 font-mono text-xs "+(file===f.key?"border-t-2 border-t-amber-400 bg-slate-950 text-white":"text-slate-300")}><span className={f.key==="html"?"text-orange-300":f.key==="css"?"text-sky-300":"text-yellow-300"}>{f.key==="html"?"<>":f.key==="css"?"#":"JS"}</span> {f.name}</button>)}</div>
+      <div className="flex h-[clamp(280px,50dvh,560px)] min-w-0 bg-slate-950">
+       <div ref={gutter} aria-hidden="true" className="w-10 shrink-0 overflow-hidden border-r border-slate-800 px-2 py-3 text-right font-mono text-xs leading-6 text-slate-500">{project[file].split("\n").map((_,i)=><div key={i}>{i+1}</div>)}</div>
+       <textarea ref={editor} key={id+file} aria-label={FILES.find(f=>f.key===file)?.name+" editor"} className="min-w-0 flex-1 resize-none overflow-auto bg-transparent p-3 font-mono text-[16px] leading-6 text-emerald-100 outline-none sm:text-sm" wrap="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={project[file]} maxLength={MAX_FILE} onScroll={e=>{if(gutter.current)gutter.current.scrollTop=e.currentTarget.scrollTop;}} onChange={e=>edit({[file]:e.target.value})} onKeyDown={e=>{if(e.key==="Tab"){e.preventDefault();insert("  ");}else if(e.key==="Escape")e.currentTarget.blur();}}/>
+      </div>
+      <div className="flex flex-wrap items-center gap-1 border-t border-slate-700 bg-slate-800 p-2" aria-label="Coding shortcut keys">{["  ","<",">","{","}","(",")","[","]",";","=",'"'].map((v,i)=><button key={i} className="min-h-10 min-w-9 rounded border border-slate-600 px-2 font-mono text-sm" onMouseDown={e=>e.preventDefault()} onClick={()=>insert(v)}>{v==="  "?"Tab":v}</button>)}</div>
+      <div className="flex flex-wrap justify-between gap-2 bg-slate-900 px-3 py-2 text-xs text-slate-300"><span>{project[file].split("\n").length} lines · {project[file].length}/{MAX_FILE} chars</span><span>{storageWarning?"Local save warning":"Autosave to workspace"}</span></div>
+     </div>
+     <div className={(pane==="preview"?"block":"hidden")+" min-w-0 lg:block"}>
+      <div className="flex flex-wrap items-center gap-1 border-b border-slate-700 bg-slate-800 p-2">{WIDTHS.map(v=><button key={v.width} aria-pressed={width===v.width} onClick={()=>setWidth(v.width)} className={"min-h-10 rounded px-2 text-xs "+(width===v.width?"bg-slate-600 font-medium text-white":"text-slate-300")}>{v.label}</button>)}<span className="ml-auto text-xs text-slate-400">{dirty?"Changes not run":run?previewReady?"Running":"Loading":"Stopped"}</span></div>
+      <div className="h-[clamp(320px,55dvh,620px)] overflow-auto bg-slate-200 p-2">
+       {run?<iframe key={run.id} ref={frame} title="Interactive website preview" sandbox="allow-scripts" referrerPolicy="no-referrer" src="/ide-sandbox.html" className="block h-full border-0 bg-white" style={{width:width||"100%",maxWidth:"none",minHeight:300}} onLoad={()=>{if(!previewReady){frame.current?.contentWindow?.postMessage({kind:"ide-run",run:run.id,html:run.project.html,css:run.project.css,js:run.project.js},"*");setPreviewReady(true);}}}/>:<div className="grid h-full place-items-center text-center text-sm text-slate-600"><div><p>Run your project to see it here.</p><button className="mt-3 rounded bg-slate-900 px-4 py-2 text-white" onClick={execute}>Run preview</button></div></div>}
+      </div>
+      <p className="bg-slate-800 px-3 py-2 text-xs text-slate-300">{width?width+"px viewport · horizontal scrolling stays inside preview":"Fits available width"}</p>
+     </div>
+    </div>
+    <div className={(pane==="console"?"block":"hidden")+" border-t border-slate-700 lg:block"}><div className="flex items-center justify-between bg-slate-800 px-3 py-2"><h2 className="text-xs font-semibold uppercase tracking-wide">Console</h2><button className="min-h-9 px-2 text-xs text-slate-300" onClick={()=>setLogs([])}>Clear</button></div><div className="max-h-48 min-h-24 overflow-auto p-3 font-mono text-xs" role="log" aria-label="Preview output">{logs.length?logs.map((l,i)=><p key={i} className={"whitespace-pre-wrap break-all py-1 "+(l.level==="error"?"text-red-300":l.level==="warn"?"text-amber-300":"text-slate-200")}>{l.level}: {l.message}</p>):<p className="text-slate-400">No console output yet.</p>}</div></div>
+   </>}
+  </section>
+  {notice&&<p role="status" className="muted">{notice}</p>}
+  <p className="muted">Projects are saved to your current student or guest workspace and included in enabled cloud backups. The preview has an isolated origin; remote assets and network requests are disabled. Run only code you trust: a blocking loop in DOM JavaScript may freeze your tab. Exported HTML is executable when opened separately. No package manager, filesystem or server terminal is provided.</p>
+  <div className="flex flex-wrap gap-2"><Link className="btn" href="/coding-lab/frontend">Guided frontend challenges</Link><Link className="btn" href="/coding-lab/javascript">JavaScript exercises</Link><Link className="btn" href="/coding-lab/typescript">TypeScript checker</Link></div>
+ </div>;
+}
