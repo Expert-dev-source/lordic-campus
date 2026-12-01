@@ -90,7 +90,7 @@ export const UNITS: Unit[] = [
  task:"Design a student task manager. Produce a component diagram, three acceptance criteria, an architecture decision record and a failure-handling plan.",
  criteria:["Components and data flows are clear","Requirements are measurable","Trade-offs and failure behaviour are documented"],
  questions:[q("Which is a quality attribute?",["Create a task","Reliability","Delete a task"],1,"Reliability describes how the system behaves under conditions."),q("What is an architecture decision record for?",["Recording context, decision and trade-offs","Replacing all tests","Storing passwords"],0,"An ADR preserves why a design was selected."),q("When should you adopt microservices?",["Always","Before writing any requirements","When justified by concrete needs and operational capacity"],2,"Distribution adds complexity that needs justification.")],
- links:[{label:"Project workshop",href:"/projects"}]
+ links:[{label:"System design workshop",href:"/coding-lab/design"},{label:"Project workshop",href:"/projects"}]
 },
 {
  id:"delivery",title:"Deployment and operations",minutes:75,outcome:"Release software reproducibly and plan recovery.",
@@ -108,7 +108,7 @@ export const UNITS: Unit[] = [
  task:"Build a student resource or task management system from requirements to a working demo. Write the README, record design decisions and tests, and ask a peer to review it.",
  criteria:["A reproducible application solves a defined problem","Tests and security decisions are documented","A demo and reflection explain limitations and next steps"],
  questions:[q("Which is stronger portfolio evidence?",["A list of frameworks","A tested project with reproducible setup","A copied screenshot"],1,"Working evidence supports claims about engineering ability."),q("How should AI-generated code be treated?",["Review, understand and test it","Assume it is correct","Never inspect it"],0,"Responsibility for correctness remains with the engineer."),q("What should a final project reflection include?",["Only successes","Passwords and tokens","Limitations, trade-offs and next steps"],2,"Honest reflection demonstrates engineering judgement.")],
- links:[{label:"Project workshop",href:"/projects"},{label:"Revision centre",href:"/revision"}]
+ links:[{label:"Career and portfolio workshop",href:"/career"},{label:"Private peer review",href:"/peer-review"},{label:"Project workshop",href:"/projects"},{label:"Revision centre",href:"/revision"}]
 }
 ];
 export function scoreUnit(unit: Unit, answers: Record<number, number>): number {
