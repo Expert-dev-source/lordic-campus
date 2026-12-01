@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {useStore,uid} from "@/lib/store";
-import {FILES,STARTER,MAX_FILE,exportWebsite,type WebProject} from "@/lib/ide-project";
+import {FILES,WEB_TEMPLATES,MAX_FILE,exportWebsite,parseProject,indentForLine,findCode,type WebProject} from "@/lib/ide-project";
 type FileKey=typeof FILES[number]["key"];
 type Log={level:string;message:string};
 const WIDTHS=[{label:"Fit",width:0},{label:"Phone",width:375},{label:"Tablet",width:768},{label:"Desktop",width:1280}];
@@ -15,6 +15,8 @@ export default function WebIDE(){
  const [logs,setLogs]=useState<Log[]>([]);
  const [run,setRun]=useState<{id:string;project:WebProject;owner:string}|null>(null);
  const [notice,setNotice]=useState("");
+ const [template,setTemplate]=useState("counter"),[query,setQuery]=useState(""),[focus,setFocus]=useState(false);
+ const upload=useRef<HTMLInputElement>(null),ack=useRef<string|null>(null);
  const [previewReady,setPreviewReady]=useState(false);
  const sent=useRef<string|null>(null);
  const frame=useRef<HTMLIFrameElement>(null);
@@ -25,17 +27,18 @@ export default function WebIDE(){
  const project=id?state.ide[id]:undefined;
  const dirty=!!run&&!!project&&(run.owner!==id||run.project.html!==project.html||run.project.css!==project.css||run.project.js!==project.js);
  const edit=(patch:Partial<WebProject>)=>{if(!id)return;update(s=>s.ide[id]?{...s,ide:{...s.ide,[id]:{...s.ide[id],...patch,updatedAt:Date.now()}}}:s);};
- function create(){
+ function create(imported?:WebProject){
   if(projects.length>=8){setNotice("Eight projects maximum. Export and remove an older project first.");return;}
   const key=uid("web");
-  update(s=>({...s,ide:{...s.ide,[key]:{...STARTER,name:"Website "+(projects.length+1),updatedAt:Date.now()}}}));
+  update(s=>({...s,ide:{...s.ide,[key]:{...(imported??WEB_TEMPLATES[template]),name:imported?.name??WEB_TEMPLATES[template].name+" "+(projects.length+1),updatedAt:Date.now()}}}));
   setSelected(key);setFile("html");setRun(null);setLogs([]);setPane("code");setNotice("");
  }
  function execute(){
   if(!project||!id)return;
-  sent.current=null;setLogs([]);setPreviewReady(false);setRun({id:uid("preview"),project:{...project},owner:id});setPane("preview");
+  sent.current=null;ack.current=null;setNotice("");setLogs([]);setPreviewReady(false);setRun({id:uid("preview"),project:{...project},owner:id});setPane("preview");
  }
  function stop(){setRun(null);setPreviewReady(false);setNotice("Preview stopped.");}
+ function saveFile(contents:string,name:string,mime:string){const url=URL.createObjectURL(new Blob([contents],{type:mime}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  function download(){
   if(!project)return;
   const url=URL.createObjectURL(new Blob([exportWebsite(project)],{type:"text/html"}));
@@ -45,11 +48,11 @@ export default function WebIDE(){
   if(!run)return;
   const listener=(event:MessageEvent)=>{
    if(event.source!==frame.current?.contentWindow||event.origin!=="null"||event.data?.kind!=="ide-console"||event.data.run!==run.id||typeof event.data.message!=="string"||!["log","info","warn","error","debug"].includes(event.data.level))return;
-   if(event.data.level==="info"&&event.data.message==="Preview started.")setPreviewReady(true);
+   if(event.data.level==="info"&&event.data.message==="Preview started."){ack.current=run.id;setPreviewReady(true);}
    setLogs(old=>old.length>=150?old:[...old,{level:event.data.level,message:event.data.message.slice(0,2000)}]);
   };
   window.addEventListener("message",listener);
-  const timeout=window.setTimeout(()=>{if(sent.current!==run.id){setNotice("Preview could not load. Reconnect and run again.");setRun(null);}},15000);
+  const timeout=window.setTimeout(()=>{if(ack.current!==run.id){setNotice("Preview did not acknowledge startup. Check Console, then run again.");setPreviewReady(false);}},15000);
   return()=>{window.removeEventListener("message",listener);window.clearTimeout(timeout);};
  },[run]);
  useEffect(()=>{
@@ -68,11 +71,11 @@ export default function WebIDE(){
  }
  return <div className="min-w-0 space-y-3">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-ink-500">Developer workspace</p><h1 className="h1 mt-1">Campus Code</h1><p className="muted mt-1">Create real web projects. Write, run, inspect and export.</p></div><Link href="/coding-lab" className="btn">All labs</Link></div>
-  <section className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 shadow-sm" aria-label="Web development IDE">
+  <section className={(focus?"fixed inset-0 z-50 overflow-auto rounded-none":"overflow-hidden rounded-2xl")+" border border-slate-700 bg-slate-900 text-slate-100 shadow-sm"} aria-label="Web development IDE">
    <div className="flex flex-wrap items-center gap-2 border-b border-slate-700 bg-slate-800 p-3">
-    <button className="min-h-11 rounded-lg bg-amber-400 px-3 text-sm font-semibold text-slate-950" onClick={create} disabled={projects.length>=8}>+ New project</button>
+    <label className="sr-only" htmlFor="ide-template">Project template</label><select id="ide-template" className="min-h-11 max-w-full rounded-lg border border-slate-600 bg-slate-900 px-2 text-base" value={template} onChange={e=>setTemplate(e.target.value)}>{Object.entries(WEB_TEMPLATES).map(([k,v])=><option key={k} value={k}>{v.name}</option>)}</select><button className="min-h-11 rounded-lg bg-amber-400 px-3 text-sm font-semibold text-slate-950" onClick={()=>create()} disabled={projects.length>=8}>+ New project</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" disabled={projects.length>=8} onClick={()=>upload.current?.click()}>Import project</button><input ref={upload} hidden type="file" accept=".json,application/json" onChange={async e=>{const f=e.target.files?.[0];e.target.value="";if(!f)return;try{if(f.size>200000)throw Error("Project file is too large.");const p=parseProject(await f.text());if(!p)throw Error("Invalid Campus Code project file.");create(p);}catch(e){setNotice(e instanceof Error?e.message:"Could not import project.");}}}/>
     {!!projects.length&&<select aria-label="Open project" className="min-h-11 min-w-0 max-w-full flex-1 rounded-lg border border-slate-600 bg-slate-900 px-2 text-base sm:flex-none" value={id} onChange={e=>{setSelected(e.target.value);setRun(null);setLogs([]);setFile("html");setPane("code");}}>{projects.map(([k,p])=><option key={k} value={k}>{p.name}</option>)}</select>}
-    {project&&<><button className="min-h-11 rounded-lg bg-emerald-600 px-4 font-medium text-white" onClick={execute}>▶ Run</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={stop} disabled={!run}>Stop</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={download}>Export HTML</button></>}
+    {project&&<><button className="min-h-11 rounded-lg bg-emerald-600 px-4 font-medium text-white" onClick={execute}>▶ Run</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={stop} disabled={!run}>Stop</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={download}>Export HTML</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={()=>saveFile(JSON.stringify(project,null,2),"campus-project.json","application/json")}>Export project</button><button className="min-h-11 rounded-lg border border-slate-600 px-3 text-sm" onClick={()=>setFocus(x=>!x)}>{focus?"Exit focus":"Focus"}</button></>}
    </div>
    {!project?<div className="p-6 sm:p-10"><h2 className="text-xl font-semibold">Start your first project</h2><p className="mt-3 max-w-md text-sm leading-6 text-slate-300">A ready-to-run website with HTML, CSS and JavaScript is included. Change the text, style the page, and make the button do something new.</p><button className="mt-5 rounded-lg bg-amber-400 px-4 py-3 font-semibold text-slate-950" onClick={create}>Create starter project</button></div>:<>
     <div className="grid min-w-0 gap-2 border-b border-slate-700 px-3 py-2 sm:grid-cols-[1fr_auto]"><input aria-label="Project name" className="min-w-0 rounded border border-slate-700 bg-slate-950 px-3 py-2 text-base" maxLength={80} value={project.name} onChange={e=>edit({name:e.target.value.trimStart()||"Untitled"})}/><button className="min-h-10 rounded px-3 text-sm text-red-300" onClick={()=>{if(!window.confirm("Remove this project from your workspace? Export it first if needed."))return;update(s=>{const next={...s.ide};delete next[id!];return {...s,ide:next};});setRun(null);setLogs([]);setSelected("");}}>Delete project</button></div>
@@ -80,9 +83,9 @@ export default function WebIDE(){
     <div className="grid min-w-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
      <div className={(pane==="code"?"block":"hidden")+" min-w-0 xl:block xl:border-r xl:border-slate-700"}>
       <div className="flex min-w-0 overflow-x-auto border-b border-slate-700 bg-slate-800" aria-label="Files">{FILES.map(f=><button key={f.key} aria-pressed={file===f.key} onClick={()=>setFile(f.key)} className={"min-h-12 shrink-0 border-r border-slate-700 px-3 font-mono text-xs "+(file===f.key?"border-t-2 border-t-amber-400 bg-slate-950 text-white":"text-slate-300")}><span className={f.key==="html"?"text-orange-300":f.key==="css"?"text-sky-300":"text-yellow-300"}>{f.key==="html"?"<>":f.key==="css"?"#":"JS"}</span> {f.name}</button>)}</div>
-      <div className="flex h-[clamp(280px,50dvh,560px)] min-w-0 bg-slate-950">
+      <div className="flex flex-wrap gap-2 border-b border-slate-700 p-2"><input aria-label="Find in file" placeholder="Find in file" className="min-w-0 flex-1 rounded border border-slate-600 bg-slate-950 px-2 py-2 text-base" value={query} onChange={e=>setQuery(e.target.value)}/><button className="min-h-10 rounded border border-slate-600 px-3 text-xs" disabled={!query} onClick={()=>{const el=editor.current;if(!el)return;const at=findCode(project[file],query,el.selectionEnd);if(at<0){setNotice("No match in this file.");return;}el.focus();el.setSelectionRange(at,at+query.length);setNotice("Match selected.");}}>Find next</button><button className="min-h-10 rounded border border-slate-600 px-3 text-xs" onClick={()=>saveFile(project[file],FILES.find(f=>f.key===file)!.name,"text/plain")}>Download file</button></div><div className="flex h-[clamp(280px,50dvh,560px)] min-w-0 bg-slate-950">
        <div ref={gutter} aria-hidden="true" className="w-10 shrink-0 overflow-hidden border-r border-slate-800 px-2 py-3 text-right font-mono text-xs leading-6 text-slate-500">{project[file].split("\n").map((_,i)=><div key={i}>{i+1}</div>)}</div>
-       <textarea ref={editor} key={id+file} aria-label={FILES.find(f=>f.key===file)?.name+" editor"} className="min-w-0 flex-1 resize-none overflow-auto bg-transparent p-3 font-mono text-[16px] leading-6 text-emerald-100 outline-none sm:text-sm" wrap="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={project[file]} maxLength={MAX_FILE} onScroll={e=>{if(gutter.current)gutter.current.scrollTop=e.currentTarget.scrollTop;}} onChange={e=>edit({[file]:e.target.value})} onKeyDown={e=>{if(e.key==="Tab"){e.preventDefault();insert("  ");}else if(e.key==="Escape")e.currentTarget.blur();}}/>
+       <textarea ref={editor} key={id+file} aria-label={FILES.find(f=>f.key===file)?.name+" editor"} className="min-w-0 flex-1 resize-none overflow-auto bg-transparent p-3 font-mono text-[16px] leading-6 text-emerald-100 outline-none sm:text-sm" wrap="off" spellCheck={false} autoCapitalize="off" autoCorrect="off" value={project[file]} maxLength={MAX_FILE} onScroll={e=>{if(gutter.current)gutter.current.scrollTop=e.currentTarget.scrollTop;}} onChange={e=>edit({[file]:e.target.value})} onKeyDown={e=>{if(e.key==="Tab"&&!e.shiftKey){e.preventDefault();insert("  ");}else if(e.key==="Enter"&&!e.ctrlKey&&!e.metaKey&&!e.nativeEvent.isComposing){e.preventDefault();insert(indentForLine(project[file],e.currentTarget.selectionStart));}else if(e.key==="Escape"){e.currentTarget.blur();setFocus(false);}}}/>
       </div>
       <div className="flex flex-wrap items-center gap-1 border-t border-slate-700 bg-slate-800 p-2" aria-label="Coding shortcut keys">{["  ","<",">","{","}","(",")","[","]",";","=",'"'].map((v,i)=><button key={i} className="min-h-10 min-w-9 rounded border border-slate-600 px-2 font-mono text-sm" onMouseDown={e=>e.preventDefault()} onClick={()=>insert(v)}>{v==="  "?"Tab":v}</button>)}</div>
       <div className="flex flex-wrap justify-between gap-2 bg-slate-900 px-3 py-2 text-xs text-slate-300"><span>{project[file].split("\n").length} lines · {project[file].length}/{MAX_FILE} chars</span><span>{storageWarning?"Local save warning":"Autosave to workspace"}</span></div>
@@ -99,7 +102,7 @@ export default function WebIDE(){
    </>}
   </section>
   {notice&&<p role="status" className="muted">{notice}</p>}
-  <p className="muted">Projects are saved to your current student or guest workspace and included in enabled cloud backups. The preview has an isolated origin; resource loading and fetch requests are restricted by CSP; JavaScript may still navigate its own preview frame. Run only code you trust: a blocking loop in DOM JavaScript may freeze your tab. Exported HTML is executable when opened separately. No package manager, filesystem or server terminal is provided.</p>
+  <p className="muted">Projects are saved to your current student or guest workspace and included in enabled cloud backups. The preview has an isolated origin; resource loading and fetch requests are restricted by CSP; JavaScript may still navigate its own preview frame. Run only code you trust: a blocking loop in DOM JavaScript may freeze your tab. Exported HTML is executable when opened separately. This browser workspace supports three web files per project, portable project backups and a standalone HTML export. No package manager, native filesystem or server terminal is provided.</p>
   <div className="flex flex-wrap gap-2"><Link className="btn" href="/coding-lab/frontend">Guided frontend challenges</Link><Link className="btn" href="/coding-lab/javascript">JavaScript exercises</Link><Link className="btn" href="/coding-lab/typescript">TypeScript checker</Link></div>
  </div>;
 }
