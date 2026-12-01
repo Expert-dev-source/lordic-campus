@@ -115,7 +115,7 @@ export const actions = {
   rateCard: (id: string, rating: 0 | 1 | 2 | 3) => (s: State): State => {
     const prev = s.cards[id] ?? { box: 0, due: 0, seen: 0 };
     const box = rating === 0 ? 0 : Math.min(5, prev.box + (rating === 1 ? 0 : rating === 2 ? 1 : 2));
-    const days = [0, 1, 2, 4, 8, 16][box];
+    const days = rating===0?0:rating===1?1/24:[0, 1, 2, 4, 8, 16][box];
     return { ...s, cards: { ...s.cards, [id]: { box, due: Date.now() + days * 86400000, seen: prev.seen + 1 } } };
   },
   toggleProjectStep: (pid: string, step: string) => (s: State): State => {
