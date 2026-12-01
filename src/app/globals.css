@@ -35,3 +35,8 @@ textarea.editor { @apply block w-full resize-y bg-ink-950 p-3 font-mono text-[13
 
 /* Keep interactive editors and forms usable on touch screens. */
 @media (max-width: 639px) { .card { padding: 1rem; } input.input, select.input, textarea.input, textarea.editor { font-size: 16px; } .btn { min-height: 40px; } }
+
+/* Shared responsive primitives: keep text and nested grids within the viewport. */
+.card, .card-tight { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 639px) { .h1 { font-size: 1.75rem; line-height: 1.2; } .btn { min-height: 44px; } .input { min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
