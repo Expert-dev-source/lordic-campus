@@ -27,7 +27,7 @@ function publish(s:Session|null){
 }
 export function subscribeSession(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn);};}
 export async function rawAccount(path:string,method="GET",body?:unknown,token?:string){
- const r=await fetch("/api/account/"+path,{method,cache:"no-store",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const r=await fetch("/api/account/"+path,{method,cache:"no-store",signal:AbortSignal.timeout(40000),headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});
  const data=await r.json();
  if(!r.ok)throw new AccountError(data.error??"Account request failed.",r.status);
  return data;
@@ -65,8 +65,9 @@ export async function accountRequest(path:string,method="GET",body?:unknown,expe
  try{return await rawAccount(path,method,body,s.token);}
  catch(e){
   if(!(e instanceof AccountError)||e.status!==401)throw e;
-  if(getSession()?.user.id!==s.user.id)throw e;
-  const next=await freshSession(true);
+  const current=getSession();if(current?.user.id!==s.user.id)throw e;
+  // Another request may already have rotated the token. Reuse its fresh session.
+  const next=current.token!==s.token?await freshSession():await freshSession(true);
   if(!next||next.user.id!==s.user.id)throw e;
   return rawAccount(path,method,body,next.token);
  }
