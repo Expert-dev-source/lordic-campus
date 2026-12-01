@@ -23,7 +23,7 @@ export default function CoursePage() {
   const lessons = LESSONS.filter((l) => l.courseId === course.id);
   const guided = academicLessons(course.id);
   const checksPassed = guided.filter(l=>state.academic[l.id]?.best===l.questions.length).length;
-  const outcomes = course.modules.slice(0, 6).map((m) => `Explain and apply: ${m.toLowerCase()}`);
+  const outcomes = guided.length?guided.map(l=>l.outcome):course.modules.map(m=>`Study: ${m.toLowerCase()}`);
 
   return (
     <div>
@@ -42,8 +42,8 @@ export default function CoursePage() {
             <h3 className="h3 mt-5">Learning outcomes</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{(course.hasContent ? ["Write, run, test and debug Python programs", "Use variables, operators, conditions, loops and functions", "Work with strings, lists and dictionaries", "Read and write files and handle errors", "Implement and compare basic search and sort algorithms", "Model data and behaviour with classes", "Plan, test and document a small software project"] : outcomes).map((o) => <li key={o}>{o}</li>)}</ul>
             <h3 className="h3 mt-5">Prerequisites</h3><p className="mt-1 text-sm">{course.prerequisites.length ? course.prerequisites.join("; ") : "To be confirmed."}</p>
-            <h3 className="h3 mt-5">Practical requirements</h3><p className="mt-1 text-sm">{course.practical}</p>
-            <h3 className="h3 mt-5">Assessment structure</h3><p className="mt-1 text-sm">{course.assessment}</p>
+            <h3 className="h3 mt-5">Practical requirements</h3><p className="mt-1 text-sm">{guided.length&&course.practical.startsWith("Practical work to be defined")?"Complete each lesson’s independent practice, document the result and compare it with the worked example.":course.practical}</p>
+            <h3 className="h3 mt-5">Assessment structure</h3><p className="mt-1 text-sm">{guided.length?"Formative lesson checks and course revision assessments; independent practice is self-reviewed.":course.assessment}</p>
           </section>
 
           <section className="card"><h2 className="h3">Modules and lessons</h2>
