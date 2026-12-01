@@ -13,7 +13,7 @@ export default function AccountPage(){
  const [configured,setConfigured]=useState<boolean|null>(null);
  const [email,setEmail]=useState("");
  const [password,setPassword]=useState("");
- const [mode,setMode]=useState<"login"|"signup">("login");
+ const [mode,setMode]=useState<"login"|"signup"|"recover">("login");
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [action,setAction]=useState<"save"|"restore"|"delete"|"guest"|"logout"|null>(null);
@@ -26,6 +26,7 @@ export default function AccountPage(){
  async function submit(){
   setBusy(true);setMessage("");
   try{
+   if(mode==="recover"){const d=await rawAccount("session","POST",{action:"recover",email:email.trim()});setMessage(d.message);return;}
    if(mode==="signup"){const d=await rawAccount("session","POST",{action:"signup",email:email.trim(),password});setMessage(d.message);setMode("login");setPassword("");}
    else{await signIn(email.trim(),password);setPassword("");}
   }catch(e){setMessage(e instanceof Error?e.message:"Account operation failed.");}finally{setBusy(false);}
@@ -51,11 +52,11 @@ export default function AccountPage(){
   <PageHeader title="Student account" subtitle="Your own workspace, private backups and optional automatic synchronization."/>
   {!ownerId?<section className="card">
    {configured===false?<p className="text-sm">Account service unavailable. You can continue studying as a guest.</p>:<>
-   <div className="flex gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button></div>
+   <div className="flex gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
    <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();void submit();}}>
     <div><label className="label" htmlFor="account-email">Email</label><input id="account-email" className="input" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
-    <div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)}/></div>
-    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true}>{busy?"Working…":mode==="signup"?"Register":"Sign in"}</button>
+    {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)}/></div>}
+    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true}>{busy?"Working…":mode==="recover"?"Send recovery link":mode==="signup"?"Register":"Sign in"}</button>
     <p className="muted">New accounts require email confirmation. Guest progress is kept separately and is never uploaded automatically.</p>
    </form></>}
   </section>:<>
