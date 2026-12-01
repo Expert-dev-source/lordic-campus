@@ -16,7 +16,8 @@ import { recommendations } from "@/lib/recommend";
 import { achievements, computeXp, levelFromXp } from "@/lib/achievements";
 import { gradebook } from "@/lib/gradebook";
 
-const today = () => new Date().toISOString().slice(0, 10);
+import { isoDate } from "@/lib/planner";
+const today = () => isoDate(new Date());
 
 export default function Dashboard() {
   const { state, ready } = useStore();
@@ -78,7 +79,7 @@ export default function Dashboard() {
               <Link href={`/lessons/${resume.id}`} className="btn btn-gold mt-4">{state.opened[resume.id] ? "Resume lesson" : "Start lesson"}</Link>
             </div>
           ) : (
-            <div className="mt-3"><p className="font-serif text-xl font-semibold">You have completed every lesson in this release. 🎓</p><p className="muted">Take the Full Mock Semester Examination, then revisit weak topics in the Revision Centre.</p><Link href="/exams" className="btn btn-primary mt-3">Go to examinations</Link></div>
+            <div className="mt-3"><p className="font-serif text-xl font-semibold">You have completed the Programming I lessons.</p><p className="muted">Take the Full Mock Semester Examination, then revisit weak topics in the Revision Centre.</p><Link href="/exams" className="btn btn-primary mt-3">Go to examinations</Link></div>
           )}
         </section>
 
@@ -112,13 +113,13 @@ export default function Dashboard() {
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
             <Stat label="Courses started" value={coursesStarted} />
             <Stat label="Courses completed" value={coursesDone} />
-            <Stat label="Lessons completed" value={`${Object.keys(state.done).length}/${LESSONS.length}`} />
+            <Stat label="Lessons completed" value={`${LESSONS.filter(l=>state.done[l.id]).length}/${LESSONS.length}`} />
             <Stat label="Exercises attempted" value={`${exercisesAttempted}/${EXERCISES.length}`} />
             <Stat label="Assignments submitted" value={`${assignmentsDone}/${ASSIGNMENTS.length}`} />
             <Stat label="Exam performance" value={state.exams.length ? `${Math.round(state.exams.reduce((a, e) => a + e.percent, 0) / state.exams.length)}%` : "–"} sub={state.exams.length ? `${state.exams.length} attempt(s)` : "No attempts yet"} />
             <Stat label="Projects completed" value={projectsDone} />
           </div>
-          {gb.overall !== null && <p className="mt-3 text-sm text-ink-600">Overall course grade so far: <strong>{gb.overall}% ({gb.letter})</strong>. <Link href="/grades" className="underline">See how it is calculated</Link>.</p>}
+          {gb.overall !== null && <p className="mt-3 text-sm text-ink-600">Programming I practice grade so far: <strong>{gb.overall}% ({gb.letter})</strong>. <Link href="/grades" className="underline">See how it is calculated</Link>.</p>}
         </section>
 
         <section className="card lg:col-span-3" aria-labelledby="rec">
