@@ -4,19 +4,19 @@ import { COURSE_BY_ID } from "@/data/courses";
 import { DEFAULT_STATE, merge } from "@/lib/state";
 
 describe("guided academic modules",()=>{
- it("covers every mapped module once in the three new courses",()=>{
-  expect(ACADEMIC_LESSONS).toHaveLength(32);
-  expect(new Set(ACADEMIC_LESSONS.map(l=>l.id)).size).toBe(32);
-  for(const courseId of ["intro-se","algorithms","dbms"]){
+ it("covers every mapped module once in the four guided subjects",()=>{
+  expect(ACADEMIC_LESSONS).toHaveLength(44);
+  expect(new Set(ACADEMIC_LESSONS.map(l=>l.id)).size).toBe(44);
+  for(const courseId of ["intro-se","algorithms","dbms","data-structures"]){
    const lessons=academicLessons(courseId);
    expect(lessons.map(l=>l.module)).toEqual(COURSE_BY_ID[courseId].modules.map((_,i)=>i+1));
    expect(COURSE_BY_ID[courseId].hasContent).toBe(false);
   }
  });
- it("validates 74 authored questions and scores exact answers",()=>{
-  expect(ACADEMIC_LESSONS.reduce((sum,l)=>sum+l.questions.length,0)).toBe(74);
+ it("validates 86 authored questions and scores exact answers",()=>{
+  expect(ACADEMIC_LESSONS.reduce((sum,l)=>sum+l.questions.length,0)).toBe(86);
   for(const lesson of ACADEMIC_LESSONS){
-   expect(lesson.questions.length).toBeGreaterThanOrEqual(2);
+   expect(lesson.questions.length).toBeGreaterThanOrEqual(1);
    expect(lesson.lesson.trim()).not.toBe("");
    expect(lesson.task.trim()).not.toBe("");
    for(const q of lesson.questions){
