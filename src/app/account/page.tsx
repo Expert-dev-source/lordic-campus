@@ -41,8 +41,8 @@ export default function AccountPage(){
    if(action==="guest"){
     const raw=localStorage.getItem(GUEST_KEY);
     if(!raw)throw new Error("No guest workspace on this browser.");
-    sync.toggle(false);
     const error=importJson(raw);if(error)throw new Error(error);
+    sync.forgetLocal();
     setMessage("Guest work copied to your account workspace. The original guest workspace is unchanged.");
    }
   }catch(e){setMessage(e instanceof Error?e.message:"Account operation failed.");}finally{setBusy(false);setAction(null);}
@@ -52,7 +52,7 @@ export default function AccountPage(){
   <PageHeader title="Student account" subtitle="Your own workspace, private backups and optional automatic synchronization."/>
   {!ownerId?<section className="card">
    {configured===false?<p className="text-sm">Account service unavailable. You can continue studying as a guest.</p>:<>
-   <div className="flex gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
+   <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
    <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();void submit();}}>
     <div><label className="label" htmlFor="account-email">Email</label><input id="account-email" className="input" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
     {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)}/></div>}
