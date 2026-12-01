@@ -1,3 +1,4 @@
+import { CORE_EXPANSION } from "./core-expansion";
 import type { Question } from "./engineering-path";
 export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[] };
 export const ACADEMIC_LESSONS: AcademicLesson[] = [
@@ -2057,5 +2058,6 @@ ACADEMIC_LESSONS.push(...[
     "terms": []
   }
 ]);
+ACADEMIC_LESSONS.push(...CORE_EXPANSION);
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
