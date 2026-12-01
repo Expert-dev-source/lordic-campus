@@ -16,6 +16,31 @@ export async function POST(request:Request) {
   try {body=await readJson(request,8192);} catch {return reply({error:"Invalid request."},400);}
   if(!isObject(body))return reply({error:"Invalid request."},400);
   const {action,email,password}=body;
+  if(action==="recover"){
+    if(typeof email!=="string"||email.length>254||!/^\S+@\S+\.\S+$/.test(email))return reply({error:"Enter a valid email."},400);
+    const site=process.env.CAMPUS_AUTH_SITE_URL;
+    if(!site)return reply({error:"Password recovery is not configured."},503);
+    try{
+      const redirect=new URL("/account/reset",site);
+      if(redirect.protocol!=="https:"||redirect.origin!==new URL(request.url).origin)return reply({error:"Use the official Campus address to recover your password."},400);
+      const res=await cloudFetch("/auth/v1/recover?redirect_to="+encodeURIComponent(redirect.href),{method:"POST",body:JSON.stringify({email:email.trim()})});
+      if(res.status===429)return reply({error:"Too many requests. Try again later."},429);
+      if(res.status>=500)return reply({error:"Email service unavailable."},502);
+      return reply({message:"If your account exists, check your email for the reset link."});
+    }catch{return reply({error:"Recovery service unavailable."},502);}
+  }
+  if(action==="reset"){
+    const token=tokenFrom(request);
+    if(!token||typeof password!=="string"||password.length<10||password.length>128)return reply({error:"Enter a new password of 10–128 characters."},400);
+    try{
+      const user=await authenticatedUser(token);
+      if(!user)return reply({error:"Reset link expired. Request another one."},401);
+      const res=await cloudFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({password})},token);
+      if(!res.ok)return reply({error:"Password could not be updated. Request a new link or choose a stronger password."},400);
+      try{await cloudFetch("/auth/v1/logout?scope=global",{method:"POST"},token);}catch{}
+      return reply({ok:true});
+    }catch{return reply({error:"Recovery service unavailable."},502);}
+  }
   if(action==="refresh"){
     if(typeof body.refreshToken!=="string"||!body.refreshToken||body.refreshToken.length>4096)return reply({error:"Sign in again."},401);
     try {
