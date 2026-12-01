@@ -1,50 +1,32 @@
 import type { PyTest } from "./types";
-
-export type TestResult = { expr: string; expected: string; hidden: boolean; got: string | null; pass: boolean; error: string | null };
-export type RunResult = { stdout: string; error: string | null; results: TestResult[] | null; timedOut?: boolean };
-
-const RUN_LIMIT_MS = 10000;
-let worker: Worker | null = null;
-let counter = 0;
-
-function getWorker(): Worker {
-  if (!worker) worker = new Worker("/pyodide-worker.mjs", { type: "module" });
-  return worker;
-}
-
-/** Runs Python in an isolated Web Worker. The run is aborted after RUN_LIMIT_MS of actual execution. */
-export function runPython(code: string, opts: { stdin?: string; tests?: PyTest[] } = {}): Promise<RunResult> {
-  return new Promise((resolve) => {
-    const w = getWorker();
-    const id = ++counter;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const cleanup = () => {
-      if (timer) clearTimeout(timer);
-      w.removeEventListener("message", onMsg);
-      w.removeEventListener("error", onErr);
-    };
-    const onMsg = (ev: MessageEvent) => {
-      const d = ev.data;
-      if (d.id !== id) return;
-      if (d.type === "started") {
-        timer = setTimeout(() => {
-          cleanup();
-          w.terminate();
-          worker = null; // a fresh worker is created on the next run
-          resolve({ stdout: "", error: `Stopped: your program ran for more than ${RUN_LIMIT_MS / 1000} seconds. Check for an infinite loop (a while loop whose condition never becomes False).`, results: null, timedOut: true });
-        }, RUN_LIMIT_MS);
-      } else if (d.type === "result") {
-        cleanup();
-        resolve({ stdout: d.stdout, error: d.error, results: d.results });
-      }
-    };
-    const onErr = () => {
-      cleanup();
-      worker = null;
-      resolve({ stdout: "", error: "The Python runtime could not be loaded. Make sure the app is served over http(s) and reload the page.", results: null });
-    };
-    w.addEventListener("message", onMsg);
-    w.addEventListener("error", onErr);
-    w.postMessage({ id, code, stdin: opts.stdin ?? "", tests: opts.tests });
-  });
+export type TestResult = { expr:string; expected:string; hidden:boolean; got:string|null; pass:boolean; error:string|null };
+export type RunResult = { stdout:string; error:string|null; results:TestResult[]|null; timedOut?:boolean };
+let busy=false;
+let counter=0;
+const failed=(error:string,timedOut=false):RunResult=>({stdout:"",error,results:null,timedOut});
+export async function runPython(code:string,opts:{stdin?:string;tests?:PyTest[]}={}):Promise<RunResult>{
+ if(typeof document==="undefined")return failed("Python requires a browser.");
+ if(busy)return failed("Another Python run is in progress.");
+ if(code.length>60000||(opts.stdin?.length??0)>20000||(opts.tests?.length??0)>100)return failed("Input exceeds runner limits.");
+ busy=true;
+ return new Promise(resolve=>{
+  const frame=document.createElement("iframe");const id=++counter;
+  frame.title="Isolated Python execution";frame.hidden=true;frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="no-referrer";
+  let settled=false,timer:ReturnType<typeof setTimeout>;
+  function finish(result:RunResult){if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener("message",message);frame.remove();busy=false;resolve(result);}
+  function message(e:MessageEvent){
+   if(e.source!==frame.contentWindow||e.origin!=="null"||e.data?.kind!=="campus-python-result"||e.data.id!==id)return;
+   const d=e.data;
+   if(d.type==="started"){clearTimeout(timer);timer=setTimeout(()=>finish(failed("Python exceeded its execution limit.",true)),12000);return;}
+   if(d.type!=="result")return;
+   const rows=Array.isArray(d.results)?d.results.slice(0,100):null;
+   if(rows&&!rows.every((x:unknown)=>!!x&&typeof x==="object"&&typeof (x as TestResult).pass==="boolean"&&typeof (x as TestResult).expr==="string"))return finish(failed("Invalid runner response."));
+   finish({stdout:typeof d.stdout==="string"?d.stdout.slice(0,20000):"",error:typeof d.error==="string"?d.error.slice(0,4000):null,results:rows,timedOut:d.timedOut===true});
+  }
+  window.addEventListener("message",message);
+  timer=setTimeout(()=>finish(failed("Python runtime could not load. Reconnect and retry.")),75000);
+  frame.onload=()=>frame.contentWindow?.postMessage({kind:"campus-python-run",id,code,stdin:opts.stdin??"",tests:opts.tests},"*");
+  frame.onerror=()=>finish(failed("Python sandbox could not load."));
+  try{frame.src="/runner/python";document.body.appendChild(frame);}catch{finish(failed("Python sandbox unavailable."));}
+ });
 }
