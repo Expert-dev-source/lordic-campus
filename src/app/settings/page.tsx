@@ -1,15 +1,18 @@
 "use client";
 import Link from "next/link";
+import { accountRequest } from "@/lib/account-client";
 import { useRef, useState } from "react";
 import { PageHeader } from "@/components/ui";
 import { useCloudSync } from "@/lib/cloud-sync";
 import { uid, useStore } from "@/lib/store";
 
 export default function Settings() {
-  const { state, update, reset, exportJson, importJson, recoverRaw } = useStore();
+  const { state, update, reset, exportJson, importJson, recoverRaw, ownerId } = useStore();
   const sync=useCloudSync();
   const [msg, setMsg] = useState<string | null>(null);
   const [rep, setRep] = useState({ where: "", text: "" });
+  const [reportBusy,setReportBusy]=useState(false);
+  const [reportMessage,setReportMessage]=useState("");
   const file = useRef<HTMLInputElement>(null);
   const download = () => { const blob = new Blob([exportJson()], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `lordic-campus-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
   return (
@@ -26,10 +29,10 @@ export default function Settings() {
         {msg && <p role="status" className="mt-2 rounded-lg bg-ink-50 p-2 text-sm">{msg}</p>}
         <p className="muted mt-3">Local data stays until you delete it or clear browser storage. Cloud backups are managed separately on the Student account page.</p></section>
       <section className="card"><h2 className="h2 mb-2">Report a content problem</h2>
-        <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (!rep.text.trim()) return; update((s) => ({ ...s, reports: [{ id: uid("r"), at: Date.now(), where: rep.where, text: rep.text }, ...s.reports] })); setRep({ where: "", text: "" }); setMsg("Report saved locally. It has not been sent to the Campus operator."); }}>
-          <div><label className="label" htmlFor="rw">Where (lesson, exercise, link…)</label><input id="rw" className="input" value={rep.where} onChange={(e) => setRep({ ...rep, where: e.target.value })} /></div>
-          <div><label className="label" htmlFor="rt">What is wrong?</label><textarea id="rt" className="input" rows={3} value={rep.text} onChange={(e) => setRep({ ...rep, text: e.target.value })} /></div>
-          <button className="btn" type="submit">Save report</button></form></section>
+        <form className="space-y-2" onSubmit={async (e) => { e.preventDefault(); if (!rep.text.trim()||reportBusy) return; setReportBusy(true);setReportMessage("");try{if(ownerId){await accountRequest("operator","POST",{action:"report",location:rep.where,description:rep.text},ownerId);setReportMessage("Report submitted to the Campus operator.");}else{update(s=>({...s,reports:[{id:uid("r"),at:Date.now(),where:rep.where,text:rep.text},...s.reports]}));setReportMessage("Report saved locally. Sign in to submit reports to the operator.");}setRep({where:"",text:""});}catch(e){setReportMessage(e instanceof Error?e.message:"Report could not be sent.");}finally{setReportBusy(false);}}}>
+          <div><label className="label" htmlFor="rw">Where (lesson, exercise, link…)</label><input id="rw" maxLength={200} className="input" value={rep.where} onChange={(e) => setRep({ ...rep, where: e.target.value })} /></div>
+          <div><label className="label" htmlFor="rt">What is wrong?</label><textarea id="rt" maxLength={2000} required className="input" rows={3} value={rep.text} onChange={(e) => setRep({ ...rep, text: e.target.value })} /></div>
+          <button className="btn" type="submit" disabled={reportBusy}>{reportBusy?"Submitting…":ownerId?"Submit report":"Save locally"}</button>{reportMessage&&<p role="status" className="muted">{reportMessage}</p>}</form></section>
     </div>
   );
 }
