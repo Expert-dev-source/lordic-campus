@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ACADEMIC_LESSONS} from "@/data/academic-lessons";
 import {useStore} from "@/lib/store";
 import {PageHeader,Badge} from "@/components/ui";
-const COURSES=[["intro-se","Software engineering"],["algorithms","Algorithms"],["dbms","Database management"]] as const;
+const COURSES=[["intro-se","Software engineering"],["algorithms","Algorithms"],["dbms","Database management"],["data-structures","Data structures"]] as const;
 export default function GuidedAssessment(){
  const {state,update}=useStore();
  const [course,setCourse]=useState<string>("intro-se");
