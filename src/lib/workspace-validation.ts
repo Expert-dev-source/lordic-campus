@@ -25,6 +25,7 @@ const fields:Record<string,(v:unknown)=>boolean>={
  projects:v=>map(v,x=>map(x,bool)), reports:v=>list(v,x=>shape(x,{id:text,at:num,where:text,text:text})),enrolled:v=>map(v,bool),
  engineering:v=>map(v,x=>shape(x,{passed:bool,best:num,evidence:text,reviewed:bool,at:num})),
  javascript:v=>map(v,x=>shape(x,{code:text,attempts:num,best:num,passed:bool})),
+ frontend:v=>map(v,x=>shape(x,{html:text,css:text,reviewed:bool,at:num})),
  sql:v=>map(v,x=>shape(x,{code:text,attempts:num,best:num,passed:bool})),
  academic:v=>map(v,x=>shape(x,{best:num,attempts:num,evidence:text}))
 };
