@@ -1,7 +1,7 @@
 import ts from "typescript";
 export type TypeDiagnostic={line:number;column:number;message:string;code:number};
 export function checkTypeScript(source:string,lib:string):{diagnostics:TypeDiagnostic[];javascript:string}{
- const options:ts.CompilerOptions={strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,noResolve:true,types:[],lib:[],noLib:true,skipLibCheck:true};
+ const options:ts.CompilerOptions={strict:true,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,noResolve:true,types:[],noLib:true,skipLibCheck:true};
  const file="student.ts",library="lib.d.ts";
  const host:ts.CompilerHost={
   getSourceFile:(name,version)=>name===file?ts.createSourceFile(name,source,version,true):name===library?ts.createSourceFile(name,lib,version,true):undefined,
