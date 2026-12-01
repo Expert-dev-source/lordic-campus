@@ -1,0 +1,31 @@
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {useStore} from "@/lib/store";
+import {accountRequest} from "@/lib/account-client";
+import {PageHeader,Badge} from "@/components/ui";
+type Review={id:string;author_id:string;reviewer_id:string;title:string;summary:string;evidence:string;status:"open"|"reviewed"|"declined";review:string;created_at:string};
+export default function PeerReview(){
+ const {ownerId}=useStore();
+ const [rows,setRows]=useState<Review[]>([]),[offset,setOffset]=useState(0),[busy,setBusy]=useState(false),[msg,setMsg]=useState("");
+ const [peer,setPeer]=useState(""),[title,setTitle]=useState(""),[summary,setSummary]=useState(""),[evidence,setEvidence]=useState("");
+ const [drafts,setDrafts]=useState<Record<string,string>>({});
+ const load=async(page:number)=>{const data=await accountRequest("reviews?offset="+page,"GET",undefined,ownerId!);setRows(data.reviews);setOffset(page);};
+ const run=async(fn:()=>Promise<void>)=>{setBusy(true);setMsg("");try{await fn();}catch(e){setMsg(e instanceof Error?e.message:"Request failed.");}finally{setBusy(false);}};
+ useEffect(()=>{if(ownerId)void run(()=>load(0));},[ownerId]);
+ const act=(body:unknown)=>run(async()=>{await accountRequest("reviews","POST",body,ownerId!);await load(0);setMsg("Review updated.");});
+ if(!ownerId)return <div><PageHeader title="Private project reviews"/><section className="card"><p>Sign in to exchange project feedback with a peer you know.</p><Link href="/account" className="btn btn-primary mt-3">Student account</Link></section></div>;
+ return <div className="space-y-5"><PageHeader title="Private project reviews" subtitle="Request feedback from a known student, using a campus ID they share with you."/>
+ <section className="card"><h2 className="h3">Your review ID</h2><p className="muted mt-2">Share only with a peer you trust. Requests and feedback are visible to the two participants, not a public community.</p><code className="mt-3 block break-all rounded-lg bg-ink-50 p-3 text-sm">{ownerId}</code><button className="btn mt-3" onClick={()=>void run(async()=>{await navigator.clipboard.writeText(ownerId);setMsg("ID copied.");})}>Copy ID</button></section>
+ <section className="card"><h2 className="h2">Request project feedback</h2><form className="mt-3 space-y-3" onSubmit={e=>{e.preventDefault();void run(async()=>{await accountRequest("reviews","POST",{action:"request",reviewer:peer.trim(),title,summary,evidence},ownerId);setPeer("");setTitle("");setSummary("");setEvidence("");await load(0);setMsg("Request sent.");});}}>
+ <div><label className="label" htmlFor="peer">Peer campus ID</label><input className="input" id="peer" required value={peer} maxLength={36} onChange={e=>setPeer(e.target.value)}/></div>
+ <div><label className="label" htmlFor="review-title">Project title</label><input className="input" id="review-title" required value={title} maxLength={120} onChange={e=>setTitle(e.target.value)}/></div>
+ <div><label className="label" htmlFor="review-summary">Problem, solution and feedback needed</label><textarea className="input" id="review-summary" rows={4} required value={summary} maxLength={2000} onChange={e=>setSummary(e.target.value)}/></div>
+ <div><label className="label" htmlFor="review-evidence">Evidence or public repository reference (optional)</label><textarea className="input" id="review-evidence" rows={2} value={evidence} maxLength={1000} onChange={e=>setEvidence(e.target.value)}/></div>
+ <p className="muted">Do not share passwords, private records or confidential code. One active or completed request per author/reviewer pair; remove an old request before creating another.</p><button disabled={busy} className="btn btn-gold" type="submit">Send review request</button></form></section>
+ <section className="card"><div className="flex justify-between gap-2"><h2 className="h2">Review inbox and sent requests</h2><button className="btn btn-sm" disabled={busy} onClick={()=>void run(()=>load(offset))}>Refresh</button></div>{!rows.length&&<p className="muted mt-4">No requests on this page.</p>}
+ {rows.map(r=><article key={r.id} className="mt-4 rounded-xl border border-ink-100 p-4"><div className="flex flex-wrap gap-2"><Badge>{r.author_id===ownerId?"Sent":"Received"}</Badge><Badge tone={r.status==="reviewed"?"green":"neutral"}>{r.status}</Badge></div><h3 className="h3 mt-2 break-words">{r.title}</h3><p className="mt-2 whitespace-pre-wrap break-words text-sm">{r.summary}</p>{r.evidence&&<p className="mt-2 whitespace-pre-wrap break-all text-sm">{r.evidence}</p>}{r.review&&<div className="mt-3 rounded-lg bg-ink-50 p-3"><p className="font-semibold text-sm">Peer feedback</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{r.review}</p></div>}
+ {r.reviewer_id===ownerId&&r.status==="open"&&<div className="mt-4"><label htmlFor={"review-"+r.id} className="label">Feedback: correctness, tests, maintainability and next steps</label><textarea id={"review-"+r.id} className="input" rows={4} maxLength={3000} value={drafts[r.id]??""} onChange={e=>setDrafts(d=>({...d,[r.id]:e.target.value}))}/><div className="mt-2 flex flex-wrap gap-2"><button className="btn btn-primary" disabled={busy||!drafts[r.id]?.trim()} onClick={()=>void act({action:"respond",id:r.id,status:"reviewed",review:drafts[r.id]})}>Submit feedback</button><button className="btn" disabled={busy} onClick={()=>void act({action:"respond",id:r.id,status:"declined",review:""})}>Decline</button></div></div>}
+ <button className="btn btn-sm mt-3 border-red-300 text-red-700" disabled={busy} onClick={()=>{if(window.confirm("Remove this review for both participants?"))void act({action:"remove",id:r.id});}}>Remove request</button></article>)}
+ <div className="mt-4 flex gap-2"><button className="btn" disabled={busy||offset===0} onClick={()=>void run(()=>load(Math.max(0,offset-25)))}>Previous page</button><button className="btn" disabled={busy||rows.length<25} onClick={()=>void run(()=>load(offset+25))}>Next page</button></div></section>{msg&&<p className="card text-sm" role="status">{msg}</p>}<p className="muted">Peer feedback is not verified grading. This private workflow does not include public discovery, messaging, notifications or moderation tools.</p></div>;
+}
