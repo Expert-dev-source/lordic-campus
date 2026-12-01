@@ -6,7 +6,7 @@ const nextConfig = {
       { key: "Content-Security-Policy", value: "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'" },
       { key: "Referrer-Policy", value: "no-referrer" },
       { key: "X-Content-Type-Options", value: "nosniff" }
-    ] }];
+    ] }, {source:"/pyodide/:path*",headers:[{key:"Access-Control-Allow-Origin",value:"*"}]}, {source:"/pyodide-worker.mjs",headers:[{key:"Access-Control-Allow-Origin",value:"*"}]}];
   }
 };
 export default nextConfig;
