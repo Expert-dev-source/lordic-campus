@@ -1237,5 +1237,295 @@ const DBMS_EXTRA: Question[] = [
   }
 ];
 for (const l of ACADEMIC_LESSONS) if (l.courseId==="dbms") l.questions.push(DBMS_EXTRA[l.module-1]);
+ACADEMIC_LESSONS.push(...[
+  {
+    "id": "data-structures-1",
+    "courseId": "data-structures",
+    "module": 1,
+    "title": "Arrays",
+    "outcome": "Use contiguous indexed sequences and distinguish access from insertion cost.",
+    "minutes": 35,
+    "lesson": "An array stores elements in an indexed sequence. With random-access arrays, reading an index is constant-time; inserting at the front generally requires shifting elements. Dynamic arrays can grow, with amortized constant-time append under a typical growth policy.",
+    "example": "For [10,20,30], index 1 contains 20. Inserting 5 at index 0 shifts three elements.",
+    "task": "Implement an array-based task list; test insertion at the beginning, end and an invalid index.",
+    "questions": [
+      {
+        "prompt": "What is typical random-access array lookup cost?",
+        "options": [
+          "O(n)",
+          "O(1)",
+          "O(n²)"
+        ],
+        "answer": 1,
+        "why": "An index directly identifies the element in a random-access array."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-2",
+    "courseId": "data-structures",
+    "module": 2,
+    "title": "Linked lists",
+    "outcome": "Explain links, traversal and insertion costs.",
+    "minutes": 35,
+    "lesson": "A linked list consists of nodes that refer to the next node, and sometimes the previous node. Access by position requires traversal. Insertion after a known node can be constant-time, but finding that node may require linear time. Every link must remain valid after an update.",
+    "example": "A → B → C. Insert D after A by setting D.next to B, then A.next to D.",
+    "task": "Implement singly linked insertion and deletion. Test empty lists, head deletion and absent keys.",
+    "questions": [
+      {
+        "prompt": "What is the cost of finding an arbitrary position in a singly linked list?",
+        "options": [
+          "O(n)",
+          "O(1) always",
+          "O(log n) always"
+        ],
+        "answer": 0,
+        "why": "Nodes must be followed sequentially."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-3",
+    "courseId": "data-structures",
+    "module": 3,
+    "title": "Stacks",
+    "outcome": "Apply last-in, first-out ordering.",
+    "minutes": 35,
+    "lesson": "A stack supports push, pop and peek at one end. Underflow occurs when attempting to remove from an empty stack. Function calls, undo histories and matching nested delimiters are examples. Suitable implementations provide constant-time endpoint operations.",
+    "example": "Push 1,2,3; pop returns 3, then 2, then 1.",
+    "task": "Implement balanced-parentheses checking using a stack. Test empty input, unmatched close and incorrect nesting.",
+    "questions": [
+      {
+        "prompt": "Which removal order is a stack?",
+        "options": [
+          "First in first out",
+          "Random",
+          "Last in first out"
+        ],
+        "answer": 2,
+        "why": "The most recently inserted item is removed first."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-4",
+    "courseId": "data-structures",
+    "module": 4,
+    "title": "Queues",
+    "outcome": "Apply first-in, first-out ordering.",
+    "minutes": 35,
+    "lesson": "A queue inserts at the rear and removes from the front. A circular buffer or linked queue avoids shifting every element on removal. A bounded queue must handle overflow; removing from an empty queue must handle underflow.",
+    "example": "Enqueue A, B, C; dequeue returns A, then B, then C.",
+    "task": "Implement a circular queue of capacity four and test wraparound, empty and full states.",
+    "questions": [
+      {
+        "prompt": "What is the purpose of a circular buffer?",
+        "options": [
+          "Avoid moving all remaining items on each dequeue",
+          "Sort every item",
+          "Force last-in first-out"
+        ],
+        "answer": 0,
+        "why": "Indices wrap around a fixed array without shifting stored values."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-5",
+    "courseId": "data-structures",
+    "module": 5,
+    "title": "Trees",
+    "outcome": "Represent parent-child relationships and traversals.",
+    "minutes": 35,
+    "lesson": "A tree is a connected acyclic structure. A rooted tree has a designated root; a child has one parent. Leaves have no children. Depth counts edges from the root; height measures the longest downward path. Trees model hierarchies and expression structure.",
+    "example": "Root A has children B and C; B has child D. D has depth 2.",
+    "task": "Draw a directory hierarchy. Label the root, leaves, depth and height; write a traversal.",
+    "questions": [
+      {
+        "prompt": "What is a leaf?",
+        "options": [
+          "A node with no children",
+          "Every root",
+          "A node with two parents"
+        ],
+        "answer": 0,
+        "why": "A leaf has no descendants through children."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-6",
+    "courseId": "data-structures",
+    "module": 6,
+    "title": "Binary search trees",
+    "outcome": "Maintain ordered keys and understand height.",
+    "minutes": 35,
+    "lesson": "A binary search tree orders keys so smaller keys belong to the left subtree and larger keys to the right, under a unique-key convention. Search and insertion follow comparisons. Time depends on height; an unbalanced tree can have linear height.",
+    "example": "Insert 8,3,10,1,6. Searching 6 visits 8,3,6.",
+    "task": "Implement insert and search; compare height after inserting sorted versus mixed-order keys.",
+    "questions": [
+      {
+        "prompt": "What can happen when keys are inserted in sorted order into an ordinary unbalanced BST?",
+        "options": [
+          "Height is always logarithmic",
+          "The tree may become a chain",
+          "All keys disappear"
+        ],
+        "answer": 1,
+        "why": "Each key may become the child of the previous one."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-7",
+    "courseId": "data-structures",
+    "module": 7,
+    "title": "Heaps",
+    "outcome": "Use priority ordering efficiently.",
+    "minutes": 35,
+    "lesson": "A binary min-heap maintains parent values no greater than their children and is usually represented as a complete binary tree in an array. The smallest value is at the root. Insertion and removal restore the heap property by moving values along a path.",
+    "example": "In [2,5,4,9], root 2 is the minimum. Remove it, move the last value to the root and sift down.",
+    "task": "Implement a min-heap priority queue; test duplicate priorities and empty removal.",
+    "questions": [
+      {
+        "prompt": "What is guaranteed at the root of a min-heap?",
+        "options": [
+          "The smallest value",
+          "The largest value",
+          "A fully sorted array"
+        ],
+        "answer": 0,
+        "why": "The heap property makes the root minimal without requiring full sorting."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-8",
+    "courseId": "data-structures",
+    "module": 8,
+    "title": "Hash tables",
+    "outcome": "Explain hashing, collisions and expected performance.",
+    "minutes": 35,
+    "lesson": "A hash table maps keys to buckets. Different keys can collide. Chaining and open addressing are ways to resolve collisions. With a suitable hash and controlled load, expected lookup can be constant-time; worst-case behavior may be linear.",
+    "example": "Keys hashing to bucket 3 can be stored in a list at bucket 3, with exact-key comparison on lookup.",
+    "task": "Implement a small separate-chaining map and force collisions to test correctness.",
+    "questions": [
+      {
+        "prompt": "Why compare actual keys after finding a hash bucket?",
+        "options": [
+          "Hashes uniquely identify every possible key",
+          "Different keys can collide",
+          "Keys must always be numeric"
+        ],
+        "answer": 1,
+        "why": "Hash collisions require exact-key comparison."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-9",
+    "courseId": "data-structures",
+    "module": 9,
+    "title": "Graphs",
+    "outcome": "Model connected entities with edges.",
+    "minutes": 35,
+    "lesson": "A graph has vertices and edges. Edges may be directed or undirected, weighted or unweighted. Adjacency lists use space proportional to vertices plus edges; a full adjacency matrix uses quadratic space and offers direct edge lookup.",
+    "example": "A campus map can use buildings as vertices and walking paths as weighted undirected edges.",
+    "task": "Represent a five-node graph with an adjacency list and matrix, then compare their storage.",
+    "questions": [
+      {
+        "prompt": "Which representation is often space-efficient for sparse graphs?",
+        "options": [
+          "Adjacency list",
+          "Always a full matrix",
+          "A single scalar"
+        ],
+        "answer": 0,
+        "why": "Sparse lists store only existing edges plus vertices."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-10",
+    "courseId": "data-structures",
+    "module": 10,
+    "title": "Traversal algorithms",
+    "outcome": "Compare breadth-first and depth-first traversal.",
+    "minutes": 35,
+    "lesson": "Breadth-first search uses a queue and visits layers outward from a start. It finds shortest paths measured by edge count in an unweighted graph. Depth-first search explores a branch before backtracking, using a stack or recursion. A visited set prevents cycles from causing endless revisits.",
+    "example": "For edges A-B, A-C, B-D, BFS from A visits A, then B and C, then D (with the stated neighbor order).",
+    "task": "Implement BFS and DFS with a visited set. Test a cyclic and disconnected graph.",
+    "questions": [
+      {
+        "prompt": "Which algorithm finds shortest unweighted paths?",
+        "options": [
+          "Breadth-first search",
+          "Every depth-first traversal",
+          "Bubble sort"
+        ],
+        "answer": 0,
+        "why": "BFS reaches vertices in nondecreasing edge distance."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-11",
+    "courseId": "data-structures",
+    "module": 11,
+    "title": "Data structure selection",
+    "outcome": "Choose structures according to workload and constraints.",
+    "minutes": 35,
+    "lesson": "Start with required operations and invariants. A list suits ordered traversal, a hash map suits key lookup, a heap suits repeated priority removal and a graph suits relationships. Consider memory, ordering, worst-case latency, update frequency and implementation complexity.",
+    "example": "A scheduler that repeatedly takes the earliest deadline can use a min-heap keyed by deadline instead of sorting every time.",
+    "task": "Choose structures for a browser undo history, hospital appointment queue, word-frequency counter and route network; justify each.",
+    "questions": [
+      {
+        "prompt": "Which structure suits repeated minimum-priority removal?",
+        "options": [
+          "A stack",
+          "A min-heap",
+          "An unsorted list with no search"
+        ],
+        "answer": 1,
+        "why": "A min-heap supports efficient minimum extraction."
+      }
+    ],
+    "terms": []
+  },
+  {
+    "id": "data-structures-12",
+    "courseId": "data-structures",
+    "module": 12,
+    "title": "Performance analysis",
+    "outcome": "Measure operations and distinguish bounds from observations.",
+    "minutes": 35,
+    "lesson": "Use asymptotic analysis to predict growth and benchmarks to examine specific implementations. Include representative input sizes and patterns, repeat runs, separate setup from the measured operation and report variability. Avoid comparing different contracts.",
+    "example": "Compare array membership by scanning and hash-set membership on the same values; include set construction cost for one-off use.",
+    "task": "Benchmark membership across growing input sizes and explain when building a set is worth the setup cost.",
+    "questions": [
+      {
+        "prompt": "Why include data structure construction cost?",
+        "options": [
+          "It can dominate one-off workloads",
+          "It never matters",
+          "It changes Big-O into exact seconds"
+        ],
+        "answer": 0,
+        "why": "The total task cost includes setup as well as lookup."
+      }
+    ],
+    "terms": []
+  }
+]);
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
