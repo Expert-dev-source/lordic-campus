@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "lordic-campus-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v4`;
-const PAGE_CACHE = `${CACHE_PREFIX}pages-v4`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v5`;
+const PAGE_CACHE = `${CACHE_PREFIX}pages-v5`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
 
@@ -9,6 +9,7 @@ const PRECACHE = [
   { url: "/", cacheName: PAGE_CACHE },
   { url: OFFLINE_URL, cacheName: STATIC_CACHE },
   { url: "/javascript-sandbox.html", cacheName: PAGE_CACHE },
+  { url: "/ide-sandbox.html", cacheName: PAGE_CACHE },
   { url: "/runner/python", cacheName: PAGE_CACHE },
   { url: "/manifest.webmanifest", cacheName: STATIC_CACHE },
   { url: "/favicon.svg", cacheName: STATIC_CACHE },
