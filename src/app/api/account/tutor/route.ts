@@ -1,7 +1,7 @@
 import {authenticatedUser,cloudFetch,config,isObject,readJson,reply,sameOrigin,tokenFrom} from "@/lib/campus-cloud";
 import {ACADEMIC_LESSONS} from "@/data/academic-lessons";
 export const dynamic="force-dynamic";
-function enabled(){return !!(process.env.CAMPUS_AI_ENABLED==="true"&&process.env.AI_GATEWAY_API_KEY&&process.env.CAMPUS_AI_MODEL&&config());}
+function enabled(){return false;} // Deliberately disabled until a separate AI release is approved.
 export async function GET(){return reply({enabled:enabled()});}
 export async function POST(req:Request){
  if(!enabled())return reply({error:"AI lecturer is not enabled. Use the offline study helper."},503);
