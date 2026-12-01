@@ -23,7 +23,7 @@ const fields:Record<string,(v:unknown)=>boolean>={
  exams:v=>list(v,x=>shape(x,{id:text,examId:text,at:num,durationSec:num,score:num,max:num,percent:num,passed:bool,byTopic:y=>map(y,score),byLesson:y=>map(y,score),results:y=>list(y,examResult)})),
  mistakes:v=>list(v,x=>shape(x,{id:text,kind:y=>typeof y==="string"&&["check","exam","classwork","exercise"].includes(y),question:text,submitted:text,at:num,resolved:bool,code:y=>optional(y,text),correct:y=>optional(y,text),explanation:y=>optional(y,text),lessonId:y=>optional(y,text)})),
  cards:v=>map(v,x=>shape(x,{box:y=>num(y)&&Number.isInteger(y)&&y<=5,due:num,seen:num})),
- plan:v=>list(v,x=>shape(x,{id:text,title:text,subject:text,minutes:num,date:text,done:bool,missed:y=>optional(y,bool),link:y=>optional(y,z=>typeof z==="string"&&/^\/(?![\/\\])[a-zA-Z0-9/_-]+$/.test(z))})),
+ plan:v=>list(v,x=>shape(x,{id:text,title:text,subject:text,minutes:y=>num(y)&&Number.isInteger(y)&&y>=1&&y<=1440,date:y=>typeof y==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(y)&&Number.isFinite(Date.parse(y+"T12:00:00Z")),done:bool,missed:y=>optional(y,bool),link:y=>optional(y,z=>typeof z==="string"&&/^\/(?![\/\\])[a-zA-Z0-9/_-]+$/.test(z))})),
  projects:v=>map(v,x=>map(x,bool)), reports:v=>list(v,x=>shape(x,{id:text,at:num,where:text,text:text})),enrolled:v=>map(v,bool),
  engineering:v=>map(v,x=>shape(x,{passed:bool,best:num,evidence:text,reviewed:bool,at:num})),
  javascript:v=>map(v,x=>shape(x,{code:text,attempts:num,best:num,passed:bool})),
