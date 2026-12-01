@@ -25,7 +25,7 @@ export async function POST(request:Request) {
       if(redirect.protocol!=="https:"||redirect.origin!==new URL(request.url).origin)return reply({error:"Use the official Campus address to recover your password."},400);
       const res=await cloudFetch("/auth/v1/recover?redirect_to="+encodeURIComponent(redirect.href),{method:"POST",body:JSON.stringify({email:email.trim()})});
       if(res.status===429)return reply({error:"Too many requests. Try again later."},429);
-      if(res.status>=500)return reply({error:"Email service unavailable."},502);
+      if(!res.ok&&res.status!==404&&res.status!==400)return reply({error:"Email service unavailable."},502);
       return reply({message:"If your account exists, check your email for the reset link."});
     }catch{return reply({error:"Recovery service unavailable."},502);}
   }
