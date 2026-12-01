@@ -8,6 +8,8 @@ export default function ExamCentre() {
   const { state } = useStore();
   return (
     <div>
+      <section className="card mb-6"><h2 className="h2">Guided engineering assessments</h2><p className="muted mt-2">Review software engineering, algorithms and DBMS concepts using formative knowledge checks.</p><Link href="/assessments" className="btn btn-gold mt-3">Start guided assessment</Link></section>
+      <section className="card mb-6"><h2 className="h2">Server-recorded foundation assessment</h2><p className="muted mt-2">Randomized questions, a database-enforced deadline and private score history.</p><Link href="/exams/foundation" className="btn btn-primary mt-3">Open assessment</Link></section>
       <PageHeader title="Examination Centre" subtitle="University-style timed assessments. Answers are marked on the server and never reach your browser before you submit." />
       <div className="card mb-6 border-amber-200 bg-amber-50 text-sm" role="note">All questions are <strong>practice questions written for Lordic Campus</strong>. They are not official university past questions. No webcam or screen monitoring is used.</div>
       <div className="grid gap-4 md:grid-cols-2">

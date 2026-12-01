@@ -25,7 +25,7 @@ export default function ServiceWorkerRegister() {
       if (!(target instanceof Element)) return;
 
       const anchor = target.closest<HTMLAnchorElement>("a[href]");
-      if (!anchor || anchor.hasAttribute("download")) return;
+      if (!anchor || anchor.hasAttribute("download") || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
       if (anchor.target && anchor.target.toLowerCase() !== "_self") return;
 
       const destination = new URL(anchor.href, window.location.href);

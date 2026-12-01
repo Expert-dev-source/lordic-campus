@@ -1,3 +1,4 @@
+import type { WebProject } from "./ide-project";
 export type Note = { id: string; title: string; body: string; courseId?: string; lessonId?: string; at: number };
 export type Bookmark = { id: string; kind: "lesson" | "code" | "formula"; ref: string; label: string; body?: string };
 export type ExState = { attempts: number; passed: boolean; bestPassed: number; total: number; code: string; hintsUsed: number; history: { at: number; passed: number; total: number }[] };
@@ -12,7 +13,20 @@ export type Mistake = { id: string; kind: "check" | "exam" | "classwork" | "exer
 export type PlanItem = { id: string; title: string; subject: string; minutes: number; date: string; done: boolean; missed?: boolean; link?: string };
 export type Report = { id: string; at: number; where: string; text: string };
 
+export type EngineeringProgress = { passed: boolean; best: number; evidence: string; reviewed: boolean; at: number };
+
+export type JsProgress = { code: string; attempts: number; best: number; passed: boolean };
+
+export type FrontendProgress = { html:string; css:string; reviewed:boolean; at:number };
+export type WorkshopProgress = { passed:boolean; evidence:string };
 export type State = {
+  ide: Record<string,WebProject>;
+  workshop: Record<string, WorkshopProgress>;
+  frontend: Record<string, FrontendProgress>;
+  javascript: Record<string, JsProgress>;
+  sql: Record<string, JsProgress>;
+  engineering: Record<string, EngineeringProgress>;
+  academic: Record<string, { best: number; attempts: number; evidence: string }>;
   version: 1;
   profile: { name: string; dailyMinutes: number; institution: string };
   opened: Record<string, number>;
@@ -34,6 +48,13 @@ export type State = {
 
 export const DEFAULT_STATE: State = {
   version: 1,
+  ide: {},
+  engineering: {},
+  academic: {},
+  javascript: {},
+  sql: {},
+  frontend: {},
+  workshop: {},
   profile: { name: "", dailyMinutes: 60, institution: "" },
   opened: {}, done: {}, checks: {}, notes: [], bookmarks: [], exercises: {}, classwork: {}, assignments: {}, exams: [], mistakes: [], cards: {}, plan: [], projects: {}, reports: [], enrolled: { prog1: true },
 };
@@ -45,7 +66,7 @@ export function uid(prefix = "id") {
 export function merge(raw: unknown): State {
   if (!raw || typeof raw !== "object") return DEFAULT_STATE;
   const r = raw as Partial<State>;
-  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, version: 1 };
+  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, sql: r.sql && typeof r.sql === "object" && !Array.isArray(r.sql) ? r.sql : {}, frontend: r.frontend && typeof r.frontend === "object" && !Array.isArray(r.frontend) ? r.frontend : {}, workshop: r.workshop && typeof r.workshop === "object" && !Array.isArray(r.workshop) ? r.workshop : {}, ide: r.ide && typeof r.ide === "object" && !Array.isArray(r.ide) ? r.ide : {}, version: 1 };
 }
 
 // ---------- action helpers (pure state transformers) ----------

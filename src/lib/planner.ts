@@ -1,50 +1,47 @@
-import { LESSONS } from "@/data/lessons";
-import { EXERCISES } from "@/data/exercises";
-import type { PlanItem, State } from "./state";
-import { uid } from "./state";
-
-export const isoDate = (d: Date) => {
-  const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-  return z.toISOString().slice(0, 10);
-};
-export const addDays = (iso: string, n: number) => {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + n);
-  return isoDate(d);
-};
-
-/** Suggests activities for a day that fit within the student's available minutes. */
-export function suggestPlan(s: State, date: string): PlanItem[] {
-  const budget = s.profile.dailyMinutes;
-  const items: PlanItem[] = [];
-  let used = 0;
-  const add = (title: string, subject: string, minutes: number, link?: string) => {
-    if (used + minutes > budget) return false;
-    if (s.plan.some((p) => p.date === date && p.title === title)) return false;
-    items.push({ id: uid("p"), title, subject, minutes, date, done: false, link });
-    used += minutes;
-    return true;
-  };
-  const open = s.mistakes.filter((m) => !m.resolved).length;
-  const nextLessons = LESSONS.filter((l) => !s.done[l.id]);
-  if (nextLessons[0]) add(`Learn: ${nextLessons[0].title}`, "Programming", Math.min(nextLessons[0].minutes, Math.max(15, budget - 20)), `/lessons/${nextLessons[0].id}`);
-  const ex = EXERCISES.find((e) => !s.exercises[e.id]?.passed);
-  if (ex) add(`Coding exercise: ${ex.title}`, "Programming", 20, `/coding-lab/${ex.id}`);
-  if (open > 0) add("Review mistakes from your notebook", "Revision", 15, "/revision");
-  add("Practise algebra or logic in the Mathematics Laboratory", "Mathematics", 25, "/math-lab");
-  if (nextLessons[1]) add(`Learn: ${nextLessons[1].title}`, "Programming", nextLessons[1].minutes, `/lessons/${nextLessons[1].id}`);
-  return items;
+import {LESSONS} from "@/data/lessons";
+import {EXERCISES} from "@/data/exercises";
+import {ACADEMIC_LESSONS} from "@/data/academic-lessons";
+import {UNITS} from "@/data/engineering-path";
+import type {PlanItem,State} from "./state";
+import {uid} from "./state";
+export const isoDate=(d:Date)=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+export const addDays=(iso:string,n:number)=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return isoDate(d);};
+export function suggestPlan(s:State,date:string):PlanItem[]{
+ const budget=Math.max(10,Math.min(600,s.profile.dailyMinutes));
+ const items:PlanItem[]=[];
+ let used=s.plan.filter(p=>p.date===date).reduce((n,p)=>n+p.minutes,0);
+ const add=(title:string,subject:string,desired:number,link:string)=>{
+  const remaining=budget-used;
+  if(remaining<10||s.plan.some(p=>p.date===date&&(p.title===title||p.link===link))||items.some(p=>p.link===link))return;
+  const minutes=Math.min(desired,remaining);
+  items.push({id:uid("p"),title,subject,minutes,date,done:false,link});used+=minutes;
+ };
+ const weak=ACADEMIC_LESSONS.find(l=>(s.academic[l.id]?.attempts??0)>0&&(s.academic[l.id]?.best??0)<l.questions.length);
+ if(s.mistakes.some(m=>!m.resolved))add("Correct mistakes from your notebook","Revision",15,"/revision");
+ if(weak)add("Review: "+weak.title,"Academic revision",25,"/academic/"+weak.id);
+ const next=LESSONS.find(l=>!s.done[l.id]);
+ if(next)add("Learn: "+next.title,"Programming",Math.max(10,next.minutes),"/lessons/"+next.id);
+ const exercise=EXERCISES.find(e=>!s.exercises[e.id]?.passed);
+ if(exercise)add("Code: "+exercise.title,"Programming",20,"/coding-lab/"+exercise.id);
+ const unit=UNITS.find(u=>!s.engineering[u.id]?.passed||!s.engineering[u.id]?.reviewed);
+ if(unit)add("Engineering journey: "+unit.title,"Engineering",30,"/engineering");
+ const academic=ACADEMIC_LESSONS.find(l=>s.academic[l.id]?.best!==l.questions.length);
+ if(academic)add("Study: "+academic.title,"Academic study",academic.minutes,"/academic/"+academic.id);
+ add("Build or improve a web project","Project",25,"/ide");
+ add("Practice mathematics and logic","Mathematics",20,"/math-lab");
+ return items;
 }
-
-/** Moves missed (past, not done) items forward without penalty. */
-export function reschedule(s: State, today: string): PlanItem[] {
-  let offset = 0;
-  return s.plan.map((p) => {
-    if (!p.done && p.date < today) {
-      const day = addDays(today, Math.floor(offset / 2));
-      offset++;
-      return { ...p, date: day, missed: false };
-    }
-    return p;
-  });
+export function reschedule(s:State,today:string):PlanItem[]{
+ const budget=Math.max(10,Math.min(600,s.profile.dailyMinutes));
+ const occupied=new Map<string,number>();
+ for(const p of s.plan)if(p.date>=today)occupied.set(p.date,(occupied.get(p.date)??0)+p.minutes);
+ return s.plan.map(p=>{
+  if(p.done||p.date>=today)return p;
+  // Oversized manual sessions remain intact and get their own day.
+  const capacity=Math.max(budget,p.minutes);
+  let offset=0,day=today;
+  while((occupied.get(day)??0)+p.minutes>capacity){day=addDays(today,++offset);}
+  occupied.set(day,(occupied.get(day)??0)+p.minutes);
+  return {...p,date:day,missed:false};
+ });
 }

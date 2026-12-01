@@ -4,17 +4,17 @@ import React from "react";
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="h1">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="h1 break-words">{title}</h1>
         {subtitle && <p className="mt-1 max-w-3xl text-ink-600">{subtitle}</p>}
       </div>
-      {actions && <div className="flex gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
 
 export function ProgressBar({ value, label }: { value: number; label?: string }) {
-  const v = Math.max(0, Math.min(100, value));
+  const v = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
   return (
     <div role="progressbar" aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100} aria-label={label ?? "Progress"} className="h-2 w-full overflow-hidden rounded-full bg-ink-100">
       <div className="h-full rounded-full bg-gold-400 transition-all" style={{ width: `${v}%` }} />

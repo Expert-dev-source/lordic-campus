@@ -16,22 +16,63 @@ npm start         # serves on http://localhost:3000
 
 Development: `npm run dev`. Tests: `npm test` (needs `python3` on PATH for the content tests). Type check: `npm run typecheck`.
 
-No database, accounts or environment variables are needed. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
+Guest learning requires no database, accounts or environment variables. Optional cloud backups use Supabase. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
+
+## Engineering Journey
+
+Open `/engineering` from the dashboard or navigation for a supplementary 12-unit path from problem solving and Python through Git, algorithms, web, SQL, APIs, testing, security, architecture, deployment and portfolio work. Each unit includes a concise lesson, worked example, three formative questions with explanations, a hands-on brief and self-review criteria. Progress and practice evidence are included in the existing local workspace export. The path is not a replacement for full university courses; some practical tasks require external development tools, and practice is self-reviewed rather than independently graded.
+
+## JavaScript laboratory
+
+Open `/coding-lab/javascript` for 10 guided labs and 37 test cases covering values, validation, loops, arrays, objects, pure functions, strings, searching, asynchronous functions and checkout logic. The runner uses an opaque-origin sandboxed iframe and a disposable browser worker, a restrictive Content Security Policy, a four-second execution limit and an eight-second parent watchdog. Student code never runs on a server. The browser-scored exercises are practice, not tamper-proof examination results. Drafts and progress are included in workspace exports. Browser compatibility and offline behavior should be checked on real devices before release.
+
+## Guided academic foundation lessons
+
+Six additional academic subjects now have a guided lesson for every mapped module: Introduction to Software Engineering (10), Algorithms (10) Database Management Systems (12), Data Structures (12), Programming II (10), and Operating Systems (12). These 66 lessons include worked examples, independent practice and 108 formative questions with explanations. Students can open them from Courses, Curriculum, Lessons or the dashboard. Progress and written practice are saved locally and included in backups. These are foundations, not complete graded university courses: dedicated classwork, practical assessments and examinations remain to be developed.
+
+## Student accounts and cloud backups
+
+The `/account` page provides optional email/password accounts, sign-in, manual cloud save, restore, deletion and optional automatic synchronization. Guest learning stays available without authentication. Set server-only `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (modern publishable key, not a service-role key). Apply the tracked Supabase migration to a fresh project; the Lordic Campus project already has it recorded. Configure the Supabase Auth site URL, email confirmation and custom SMTP before public registration. Login requires a confirmed email; sessions are tab-scoped and refresh automatically when account requests need a valid token; password recovery is implemented but requires a configured official auth site URL and working email delivery. The backup includes local progress, notes, answers and code drafts; students explicitly confirm save, restore or deletion. Guest and student workspaces are separated by account in browser storage; sign-out returns to guest mode. Local storage is not encrypted, so clear your current student workspace before signing out on shared devices. A revision check prevents accidental overwrite when another device changes the cloud copy. Maximum request size is 1 MiB; export JSON for larger workspaces. Opt-in auto-sync checks every 45–60 seconds while the app is visible and on reconnection; concurrent edits or remote deletion pause sync for manual resolution. It does not run when the app is closed. No certified grades are claimed.
+
+## SQL laboratory
+
+Open `/coding-lab/sql` for 12 read-only SQL challenges with a real SQLite engine, two sample datasets, schema inspection, result tables, hints, reference queries and draft/progress saving. SQLite runs in a dedicated browser worker using the bundled Pyodide runtime. The server and live Supabase database never execute student SQL. The SQLite authorizer restricts queries to sample tables and approved functions, and startup/execution, result-size and statement limits protect the UI. Practice is checked against ordered result values on both datasets, not query text; column aliases are flexible. Offline use depends on the runtime being cached. DDL/DML and transaction exercises are not included in this read-only lab.
+
+## Additional engineering studios and peer review
+
+- `/coding-lab/frontend`: seven static HTML/CSS challenges, restricted scriptless previews, three viewport sizes and self-review rubrics. JavaScript logic is practised separately; no live JavaScript DOM preview.
+- `/coding-lab/typescript`: eight TypeScript reasoning lessons with formative checks and saved practice. A local strict TypeScript checker uses a deliberately small teaching library and emits JavaScript without executing it.
+- `/coding-lab/algorithms`: four interactive searching/sorting traces with comparison and write counts. `/coding-lab/structures`: stack, queue and binary search tree operations.
+- `/coding-lab/design`: seven architecture decision scenarios and recorded design proposals.
+- `/assessments`: full and targeted formative practice using the 108 guided academic questions; not independent secure exams.
+- `/career`: six portfolio and interview preparation tasks. `/peer-review`: authenticated private review requests addressed to a known student ID. No public discovery or chat. The applied `private_project_peer_reviews` migration enables participant-only RLS, column-level permissions and final review constraints. Either participant can remove a request. Blocking, private abuse reports and a database-enforced ten-request daily quota are implemented. A staffed moderation process is still required.
+- `/tutor`: expanded offline curriculum retrieval. An optional generative lecturer is implemented but remains disabled without server configuration.
+
+Frontend, TypeScript, system design and career evidence are included in the existing workspace backup. No extra migration is needed for these JSON-backed fields.
+
+## Campus Code IDE, recorded assessments and recovery
+
+- `/ide`: mobile-first web project workspace, three editable files per project, automatic saving, interactive HTML/CSS/JS preview, console, device viewport controls, and self-contained HTML export. Up to eight projects with 20,000 characters per file; the existing 1 MiB cloud backup ceiling still applies. This is a browser IDE, not VS Code itself: no packages, native filesystem, or shell. The opaque-origin sandbox restricts network resources and parent access. DOM JavaScript may navigate its own frame or freeze the tab; execute trusted code only. Full mobile/browser validation is required.
+- `/exams/foundation`: private database-scored timed practice, eight questions drawn from a 12-question bank, three starts per UTC day, resumable open attempt, server-enforced expiry and idempotent scoring. Results are not proctored or certified.
+- `/account/reset`: recovery links and password update; set `CAMPUS_AUTH_SITE_URL` to the official HTTPS origin, allowlist `/account/reset` in Supabase Auth, configure SMTP and verify actual delivery before registration. Recovery links rely on Supabase's implicit fragment flow.
+- `/tutor`: optional AI lecturer using Vercel AI Gateway's compatible chat API. Disabled unless `CAMPUS_AI_ENABLED=true`, a server-only `AI_GATEWAY_API_KEY` and a verified `CAMPUS_AI_MODEL` are configured. Configure a provider spend ceiling before enabling. Database limits: five requests per student and 100 campus-wide per UTC day; failed upstream calls consume a reservation. The offline tutor remains available. Students explicitly submit their question; no private workspace data is sent.
+
+The two added migrations (recorded foundation assessments and bounded tutor usage) have been applied to the existing Campus project.
 
 ## Offline use
 
-In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
+In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. Cache version changes may require revisiting pages online to restore offline availability. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
 
 Progress remains in this browser's `localStorage`. Exam API requests and grading are intentionally not cached or queued, so starting or submitting an exam still requires a connection. Offline storage is best-effort and subject to browser storage limits; open the app online at least once before relying on it offline.
 
 ## What is in this release (Phase 1 to 5, plus the foundations of 7)
 
-One **complete learning journey: Computer Programming I (Introduction to Programming)**, plus the full programme outline.
+One full assessed learning journey (Computer Programming I), six additional guided academic subjects, and the programme outline.
 
 | Area | Status |
 |---|---|
-| Curriculum Explorer: 5 levels, **35 courses**, every module listed, verification status on each | Done (outlines for 34 courses; full content for 1) |
-| Lessons | **16 lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
+| Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (32 outline-only entries; guided lessons for 6; full content for 1) |
+| Lessons | 66 guided academic foundation lessons plus **16 Programming I lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
 | Coding Laboratory | **17 exercises** run in a sandboxed Python (Pyodide in a Web Worker, 10 s limit, never on the server), automated and hidden edge-case tests, 4 progressive hints then solution, attempt history, playground |
 | Classwork Centre | 8 sets (~100 marks): multiple choice, tracing, short answer and programming tasks, auto-marked, mistakes collected |
 | Assignment Centre | 3 assignments with full briefs and rubrics. Code assignments are auto-marked by tests for the criteria that can be; the other criteria are **self-assessed** and labelled as such |
@@ -45,9 +86,9 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 
 ### Not in this release (honest list)
 
-* Lessons, classwork and assessments for the other 34 courses (outlines only; they are marked as such, never counted as complete).
-* Languages other than Python; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
-* Accounts, cloud sync and multi-device progress (progress lives in your browser; use Settings > Export to back it up).
+* Teaching content for the remaining 32 outline-only curriculum entries, plus full graded assessments and deeper practical content for the six guided academic subjects.
+* Languages other than Python, JavaScript and SQL; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
+* Password recovery, persistent sessions across closed tabs, encrypted local storage and automatic field-level conflict merging. Manual and opt-in periodic cloud sync are available.
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
 
 ## Architecture
@@ -56,14 +97,15 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 * `src/data`: curriculum, lessons, exercises, classwork, assignments, projects (plain typed data).
 * `src/server`: exam answer keys and marking. Imported only by API routes; `server-only` makes the build fail if client code ever imports it.
 * `src/lib`: state, mastery, gradebook, planner, safe boolean-expression parser (no `eval`), maths tools, Python runner.
+* `public/javascript-sandbox.html`: JavaScript practice worker isolated from the application origin; no network access by design.
 * `public/pyodide`: Pyodide (MPL-2.0, unmodified) for in-browser Python. `public/pyodide-worker.mjs` runs it in a worker that is terminated on timeout.
 
 ## Security and privacy design
 
 * Exam answers and explanations are **never sent to the browser before submission**; marking happens at `/api/exams/[id]/grade`. A test checks the public question payload.
 * Submitted code runs only inside a browser Web Worker, with a hard time limit. It is never executed on the server.
-* No `eval`, no `dangerouslySetInnerHTML`; lesson content is rendered as text.
-* Data stays in this browser (`localStorage`). No tracking, no webcam or screen monitoring, no AI data sharing (none connected). Export and delete controls are in Settings.
+* Lesson content is rendered as text, without `dangerouslySetInnerHTML`. Dynamic JavaScript evaluation is confined to the opaque-origin practice worker; it is not used in the application UI or on the server.
+* Data stays in this browser by default. Explicit cloud backups are stored in Supabase with per-user RLS. Local export and deletion are in Settings; cloud deletion is in Student account. No AI service is connected.
 * Coding-exercise tests and classwork keys ship to the browser (they are formative practice). Only the examinations are server-protected.
 
 ## Known advisory
@@ -72,7 +114,7 @@ One **complete learning journey: Computer Programming I (Introduction to Program
 
 ## Quality checks
 
-`npm test` runs 100+ checks, including: every reference solution passes its tests while its starter code does not; every code sample in every lesson is executed with real Python and its documented output compared; every code-tracing exam answer is checked against real Python; rubrics total 100; exam public payloads contain no answers; grading, mastery and parser logic.
+`npm test` runs 100+ checks, including: Python reference solutions pass their tests while starter code does not; JavaScript reference solutions are checked against 37 cases including input preservation; Python lesson code samples are executed with real Python and its documented output compared; every code-tracing exam answer is checked against real Python; rubrics total 100; exam public payloads contain no answers; grading, mastery and parser logic.
 
 ## Editing content
 

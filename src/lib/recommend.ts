@@ -1,3 +1,4 @@
+import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
 import type { State } from "./state";
 import { LESSONS } from "@/data/lessons";
 import { lessonEvidence, lessonMastery } from "./mastery";
@@ -25,5 +26,7 @@ export function recommendations(s: State): Recommendation[] {
   const next = LESSONS.find((l) => !s.done[l.id]);
   if (next) recs.push({ text: `Next lesson: "${next.title}".`, href: `/lessons/${next.id}`, label: "Start lesson" });
   if (!s.exams.length && Object.keys(s.done).length >= 3) recs.push({ text: "You have completed several lessons. Try the Foundations Quiz to check your understanding.", href: "/exams", label: "See examinations" });
+  const weakAcademic = ACADEMIC_LESSONS.find(l=>s.academic[l.id]?.attempts>0 && s.academic[l.id].best<l.questions.length);
+  if (weakAcademic) recs.unshift({text:`Review the knowledge check for "${weakAcademic.title}" and try again.`,href:`/academic/${weakAcademic.id}`,label:"Review academic module"});
   return recs.slice(0, 4);
 }
