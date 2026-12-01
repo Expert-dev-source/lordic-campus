@@ -36,7 +36,7 @@ export const UNITS: Unit[] = [
  task:"Implement duplicate detection using a nested loop and a set. Compare results and discuss complexity and memory trade-offs.",
  criteria:["Both implementations agree on empty and repeated inputs","Time complexity is explained","Extra memory usage is explained"],
  questions:[q("One scan of n elements is usually?",["O(n²)","O(n)","O(1)"],1,"Work grows in proportion to input size."),q("Which structure is useful for membership checks?",["A set","A comment","A floating-point number"],0,"Sets support efficient membership testing on average."),q("Why compare space complexity?",["It determines the syntax","It proves an algorithm has no bugs","Faster algorithms may need more memory"],2,"Engineering decisions balance time and memory.")],
- links:[{label:"Coding laboratory",href:"/coding-lab"}]
+ links:[{label:"Algorithm visualizer",href:"/coding-lab/algorithms"},{label:"Data structures laboratory",href:"/coding-lab/structures"},{label:"Coding laboratory",href:"/coding-lab"}]
 },
 {
  id:"web",title:"Web foundations",minutes:90,outcome:"Build a semantic, responsive and accessible web page.",
@@ -45,7 +45,7 @@ export const UNITS: Unit[] = [
  task:"Build a responsive student resource page with navigation, a labelled form and visible keyboard focus. Test at narrow and wide viewport sizes.",
  criteria:["Keyboard users can reach and operate all controls","Layout does not overflow at 320 CSS pixels","Form labels and error messages are clear"],
  questions:[q("Which language describes document structure?",["CSS","SQL","HTML"],2,"HTML defines semantic structure."),q("A label should be associated with what?",["Its input","The browser tab","Every button"],0,"Associated labels improve usability and accessibility."),q("Is browser validation a security boundary?",["Always","No","Only on mobile"],1,"The server must enforce validation independently.")],
- links:[{label:"JavaScript laboratory",href:"/coding-lab/javascript"},{label:"MDN Learn Web Development",href:"https://developer.mozilla.org/en-US/docs/Learn_web_development"}]
+ links:[{label:"Frontend studio",href:"/coding-lab/frontend"},{label:"TypeScript workshop",href:"/coding-lab/typescript"},{label:"JavaScript laboratory",href:"/coding-lab/javascript"},{label:"MDN Learn Web Development",href:"https://developer.mozilla.org/en-US/docs/Learn_web_development"}]
 },
 {
  id:"database",title:"Databases and SQL",minutes:90,outcome:"Model related data and query it safely.",
