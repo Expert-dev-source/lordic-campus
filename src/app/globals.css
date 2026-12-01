@@ -32,3 +32,6 @@ pre.code { @apply my-3 overflow-x-auto rounded-xl bg-ink-950 p-4 font-mono text-
 pre.out { @apply my-0 overflow-x-auto whitespace-pre-wrap rounded-b-xl border-t border-ink-800 bg-ink-900 p-3 font-mono text-[13px] leading-6 text-gold-200; }
 textarea.editor { @apply block w-full resize-y bg-ink-950 p-3 font-mono text-[13px] leading-6 text-ink-50 outline-none; tab-size: 4; }
 @media print { .no-print { display: none !important; } }
+
+/* Keep interactive editors and forms usable on touch screens. */
+@media (max-width: 639px) { .card { padding: 1rem; } input.input, select.input, textarea.input, textarea.editor { font-size: 16px; } .btn { min-height: 40px; } }
