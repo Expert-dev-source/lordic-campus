@@ -143,7 +143,7 @@ async function cacheFirstAsset(request) {
 
 function isCacheableAsset(request, url) {
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/pyodide/")) return true;
-  if (["/pyodide-worker.mjs", "/sql-worker.mjs", "/sql-engine.py"].includes(url.pathname)) return true;
+  if (["/pyodide-worker.mjs", "/sql-worker.mjs", "/sql-engine.py", "/typescript-lib.d.ts"].includes(url.pathname)) return true;
   if ([
     "/manifest.webmanifest",
     "/favicon.svg",
