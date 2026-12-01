@@ -84,7 +84,8 @@ export function CloudSyncProvider({children}:{children:ReactNode}){
   if(!ownerId)return()=>{active.current=false;};
   try{const meta=JSON.parse(localStorage.getItem(key)??"null");if(meta?.base&&Number.isSafeInteger(meta.base.revision)&&typeof meta.base.snapshot==="string"){base.current=meta.base;auto.current=meta.enabled===true;setEnabled(auto.current);setStatus(auto.current?"ready":"paused");}}catch{}
   const initial=window.setTimeout(()=>{if(auto.current)void tickRef.current();else void refreshRef.current();},0);
-  const interval=window.setInterval(()=>{if(auto.current&&document.visibilityState==="visible")void tickRef.current();},30000);
+  // Stagger checks across clients to avoid synchronized bursts.
+  const interval=window.setInterval(()=>{if(auto.current&&document.visibilityState==="visible")void tickRef.current();},45000+Math.floor(Math.random()*15000));
   const online=()=>{if(auto.current)void tickRef.current();};
   window.addEventListener("online",online);
   return()=>{active.current=false;window.clearTimeout(initial);window.clearInterval(interval);window.removeEventListener("online",online);};
