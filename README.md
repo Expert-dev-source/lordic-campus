@@ -38,6 +38,18 @@ The `/account` page provides optional email/password accounts, sign-in, manual c
 
 Open `/coding-lab/sql` for 12 read-only SQL challenges with a real SQLite engine, two sample datasets, schema inspection, result tables, hints, reference queries and draft/progress saving. SQLite runs in a dedicated browser worker using the bundled Pyodide runtime. The server and live Supabase database never execute student SQL. The SQLite authorizer restricts queries to sample tables and approved functions, and startup/execution, result-size and statement limits protect the UI. Practice is checked against ordered result values on both datasets, not query text; column aliases are flexible. Offline use depends on the runtime being cached. DDL/DML and transaction exercises are not included in this read-only lab.
 
+## Additional engineering studios and peer review
+
+- `/coding-lab/frontend`: seven static HTML/CSS challenges, restricted scriptless previews, three viewport sizes and self-review rubrics. JavaScript logic is practised separately; no live JavaScript DOM preview.
+- `/coding-lab/typescript`: eight TypeScript reasoning lessons with formative checks and saved practice. No in-app TypeScript compiler.
+- `/coding-lab/algorithms`: four interactive searching/sorting traces with comparison and write counts. `/coding-lab/structures`: stack, queue and binary search tree operations.
+- `/coding-lab/design`: seven architecture decision scenarios and recorded design proposals.
+- `/assessments`: full and targeted formative practice using the 74 guided academic questions; not independent secure exams.
+- `/career`: six portfolio and interview preparation tasks. `/peer-review`: authenticated private review requests addressed to a known student ID. No public discovery or chat. The applied `private_project_peer_reviews` migration enables participant-only RLS, column-level permissions and final review constraints. Either participant can remove a request. Moderation, blocking and abuse rate limits need implementation before broad public release.
+- `/tutor`: expanded offline curriculum retrieval. A generative AI provider is not connected.
+
+Frontend, TypeScript, system design and career evidence are included in the existing workspace backup. No extra migration is needed for these JSON-backed fields.
+
 ## Offline use
 
 In production, the app registers a service worker on HTTPS (and on `localhost` for local testing). After the first online visit, it saves the app entry page, the offline fallback, the manifest and icons, and static app assets. Cache version changes may require revisiting pages online to restore offline availability. It also saves snapshots of pages as you visit them, up to 40 pages, and caches Pyodide assets the first time they are requested. When offline, previously saved pages are served from cache; a page not saved yet shows `offline.html`. The app switches internal links to full-page navigations while the browser reports itself offline so the service worker can serve those saved snapshots.
