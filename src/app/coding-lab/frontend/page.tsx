@@ -10,7 +10,7 @@ export default function FrontendStudio(){
  const [id,setId]=useState("");
  const lab=FRONTEND_LABS.find(x=>x.id===id)??FRONTEND_LABS.find(x=>!state.frontend[x.id]?.reviewed)??FRONTEND_LABS[0];
  const done=FRONTEND_LABS.filter(x=>state.frontend[x.id]?.reviewed).length;
- return <div className="space-y-5"><PageHeader title="Frontend engineering studio" subtitle="Build responsive pages from scratch and inspect them at different screen widths." actions={<Link href="/coding-lab" className="btn">All labs</Link>}/>
+ return <div className="space-y-5"><PageHeader title="Frontend engineering studio" subtitle="Build responsive pages from scratch and inspect them at different screen widths." actions={<Link href="/ide" className="btn btn-gold">Open full IDE</Link>}/>
  <section className="card"><div className="flex justify-between gap-3"><h2 className="h3">HTML and CSS learning path</h2><Badge tone="gold">{done}/{FRONTEND_LABS.length} self-reviewed</Badge></div><div className="mt-3"><ProgressBar value={done/FRONTEND_LABS.length*100}/></div><label className="label mt-4" htmlFor="frontend-lab">Choose a challenge</label><select id="frontend-lab" className="input" value={lab.id} onChange={e=>setId(e.target.value)}>{FRONTEND_LABS.map((x,i)=><option key={x.id} value={x.id}>{i+1}. {x.title}{state.frontend[x.id]?.reviewed?" (reviewed)":""}</option>)}</select></section>
  <Editor key={lab.id} lab={lab} saved={state.frontend[lab.id]} save={v=>{setId(lab.id);update(s=>({...s,frontend:{...s.frontend,[lab.id]:v}}));}} next={()=>{setId(FRONTEND_LABS[FRONTEND_LABS.indexOf(lab)+1]?.id??lab.id);window.scrollTo({top:0});}}/>
  </div>;
