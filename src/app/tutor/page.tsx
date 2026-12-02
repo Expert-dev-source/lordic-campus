@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import AILecturer from "@/components/AILecturer";
 import { useMemo, useState } from "react";
 import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
 import { UNITS } from "@/data/engineering-path";
@@ -58,8 +57,7 @@ export default function Tutor() {
 
   return (
     <div>
-      <PageHeader title="Academic Tutor" subtitle="Ask about a concept from the course. Modes: teaching, hint, practice, Socratic and error explanation." />
-      <AILecturer/>
+      <PageHeader title="Study helper" subtitle="Ask about a concept from the course. Modes: teaching, hint, practice, Socratic and error explanation." />
       <div className="card mb-6 border-sky-200 bg-sky-50 text-sm" role="note"><strong>Offline study helper.</strong> This is a curriculum-based search and teaching helper, not a generative AI. It retrieves authored lessons, examples and practice guidance across programming, databases, web development and system design. Core lessons and exercises do not depend on it.</div>
       <Tabs<Mode> value={mode} onChange={(m) => { setMode(m); setHintN(0); }} tabs={[{ id: "teach", label: "Teaching" }, { id: "hint", label: "Hint" }, { id: "practice", label: "Practice" }, { id: "socratic", label: "Socratic" }, { id: "errors", label: "Error explanation" }]} />
       <label className="label" htmlFor="tq">{mode === "errors" ? "Paste your error message" : "What would you like help with?"}</label>

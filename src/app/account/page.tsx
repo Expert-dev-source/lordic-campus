@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {useStore,GUEST_KEY} from "@/lib/store";
 import {useCloudSync} from "@/lib/cloud-sync";
@@ -16,6 +16,7 @@ export default function AccountPage(){
  const [mode,setMode]=useState<"login"|"signup"|"recover">("login");
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
+ const confirmDialog=useRef<HTMLDialogElement>(null);
  const [action,setAction]=useState<"save"|"restore"|"delete"|"guest"|"logout"|null>(null);
  useEffect(()=>{
   let live=true;
@@ -24,6 +25,7 @@ export default function AccountPage(){
   fetch("/api/account/session",{cache:"no-store"}).then(async r=>{const d=await r.json();if(live)setConfigured(d.configured===true);}).catch(()=>{if(live)setConfigured(false);});
   return()=>{live=false;};
  },[]);
+ useEffect(()=>{const d=confirmDialog.current;if(action&&!d?.open)d?.showModal();else if(!action&&d?.open)d.close();},[action]);
  async function submit(){
   setBusy(true);setMessage("");
   try{
@@ -50,7 +52,7 @@ export default function AccountPage(){
  }
  const disabled=busy||sync.busy;
  return <div className="mx-auto max-w-3xl space-y-5">
-  <PageHeader title="Student account" subtitle="Your own workspace, private backups and optional automatic synchronization."/>
+  <PageHeader title="Student account" subtitle="Manage your profile and saved progress."/>
   {!ownerId?<section className="card">
    {configured===false?<p className="text-sm">Account service unavailable. You can continue studying as a guest.</p>:<>
    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
@@ -61,19 +63,20 @@ export default function AccountPage(){
     <p className="muted">New accounts require email confirmation. Guest progress is kept separately and is never uploaded automatically.</p>
    </form></>}
   </section>:<>
-   <section className="card flex flex-wrap items-center justify-between gap-3"><div><p className="h3">Student workspace</p><p className="mt-1 break-all font-medium">{user?.email}</p></div><button className="btn" disabled={disabled} onClick={()=>setAction("logout")}>Sign out</button></section>
+   <section className="card flex items-center gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-base font-semibold text-white">{user?.email?.[0]?.toUpperCase()??"S"}</div><div className="min-w-0 flex-1"><p className="text-xs text-slate-500">Signed in as</p><p className="truncate text-sm font-semibold" title={user?.email}>{user?.email}</p></div><button className="btn btn-sm shrink-0" disabled={disabled} onClick={()=>setAction("logout")}>Sign out</button></section>
    <section className="card space-y-4">
-    <h2 className="h2">Cloud synchronization</h2>
-    <p className="text-sm">Save or restore a backup first, then enable automatic sync if desired. When this app is open and visible, it checks for changes every 45–60 seconds; offline edits remain local. A newer cloud copy or conflicting edits pause synchronization for review instead of replacing work in an open editor.</p>
-    <label className="flex items-center gap-3 rounded-xl border border-ink-100 p-4 text-sm font-medium"><input type="checkbox" checked={sync.enabled} disabled={disabled||!sync.loaded||!!storageWarning} onChange={e=>sync.toggle(e.target.checked)}/>Automatically synchronize learning progress</label>
-    <p className="muted" role="status">Status: {sync.status} · {!sync.loaded?"Checking cloud":sync.backup?"Revision "+sync.backup.revision+" · "+new Date(sync.backup.updated_at).toLocaleString():"No cloud backup"}</p>
-    {sync.message&&<p role="status" className="rounded-lg bg-ink-50 p-3 text-sm">{sync.message}</p>}
-    <div className="flex flex-wrap gap-2"><button className="btn" disabled={disabled} onClick={()=>void sync.refresh()}>Refresh</button><button className="btn btn-gold" disabled={disabled||!sync.loaded||!!storageWarning} onClick={()=>setAction("save")}>Save local to cloud</button><button className="btn" disabled={disabled||!sync.loaded||!sync.backup||!!storageWarning} onClick={()=>setAction("restore")}>Restore cloud copy</button><button className="btn border-red-300 text-red-700" disabled={disabled||!sync.loaded||!sync.backup} onClick={()=>setAction("delete")}>Delete cloud copy</button></div>
+    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="text-lg font-semibold tracking-tight">Cloud backup</h2><p className="mt-1 text-sm text-slate-500">Keep your progress across devices.</p></div><span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-medium "+(sync.status==="conflict"||sync.status==="error"?"bg-amber-100 text-amber-900":sync.enabled?"bg-emerald-50 text-emerald-800":"bg-slate-100 text-slate-600")}>{sync.status==="conflict"?"Review required":sync.status==="error"?"Needs attention":sync.enabled?"Auto-sync on":sync.backup?"Manual":"Not enabled"}</span></div>
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-ink-700"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-7.95A6 6 0 0 1 17 8a5 5 0 0 1 1 10h-1M12 20v-8m-3 3 3-3 3 3"/></svg></span><div className="min-w-0"><p className="text-sm font-semibold">{!sync.loaded?"Checking your backup…":sync.backup?"Backup available":"No backup yet"}</p><p className="mt-0.5 text-xs leading-5 text-slate-500">{sync.backup?"Last saved "+new Date(sync.backup.updated_at).toLocaleString():"Your work is still on this device."}</p></div></div>
+    {sync.backup&&<label className="flex cursor-pointer items-center gap-3 border-b border-slate-100 pb-3"><div className="min-w-0 flex-1"><span className="block text-sm font-medium">Automatic sync</span><span className="mt-0.5 block text-xs text-slate-500">Save progress while you study online.</span></div><input type="checkbox" role="switch" aria-label="Automatically synchronize learning progress" className="peer sr-only" checked={sync.enabled} disabled={disabled||!sync.loaded||!!storageWarning} onChange={e=>sync.toggle(e.target.checked)}/><span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:bg-emerald-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-ink-500 peer-disabled:opacity-40"/></label>}
+    {sync.message&&<p role="status" className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-700">{sync.message}</p>}
+    <div className="flex gap-2"><button className="btn btn-primary flex-1" disabled={disabled||!sync.loaded||!!storageWarning} onClick={()=>{if(sync.backup)setAction("save");else void sync.save();}}>{sync.busy?"Working…":sync.backup?"Back up now":"Create cloud backup"}</button><button className="btn shrink-0" aria-label="Refresh cloud backup" disabled={disabled} onClick={()=>void sync.refresh()}>Refresh</button></div>
+    {sync.backup&&<details className="rounded-lg border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-medium">Manage backup</summary><div className="mt-3 grid gap-2 sm:grid-cols-2"><button className="btn" disabled={disabled||!sync.loaded||!!storageWarning} onClick={()=>setAction("restore")}>Restore cloud copy</button><button className="btn border-red-200 text-red-700" disabled={disabled||!sync.loaded} onClick={()=>setAction("delete")}>Delete cloud copy</button></div></details>}
+    <details className="text-xs leading-5 text-slate-500"><summary className="cursor-pointer">How synchronization works</summary><p className="mt-2">After creating or restoring your first backup, you can enable automatic sync. While the app is open, it checks for changes every 45–60 seconds. Offline edits remain local. Conflicting changes pause sync instead of replacing your work.</p></details>
    </section>
-   <section className="card"><h2 className="h2">Import guest progress</h2><p className="muted mt-2">Copy the guest workspace on this device into your student workspace. Export existing student work first if you want to keep it.</p><button className="btn mt-3" disabled={disabled||!!storageWarning} onClick={()=>setAction("guest")}>Copy guest workspace</button></section>
+   <details className="card"><summary className="cursor-pointer text-sm font-semibold">Import guest progress</summary><p className="muted mt-2">Copy work from your guest workspace on this device. Export your student workspace first if you need to keep it.</p><button className="btn mt-3" disabled={disabled||!!storageWarning} onClick={()=>setAction("guest")}>Copy guest workspace</button></details>
   </>}
-  {action&&<section className="card border-amber-300 bg-amber-50" role="alert"><p className="text-sm">{action==="save"?"Replace your cloud backup with this student workspace?":action==="restore"?"Replace this student's local workspace with the cloud backup? Export current work first.":action==="delete"?"Delete the cloud backup and pause sync? Local work is retained.":action==="guest"?"Replace this student workspace with the guest workspace and pause sync?":"Sign out and return to the separate guest workspace? Unsynced student work remains stored on this device."}</p><div className="mt-3 flex gap-2"><button className="btn btn-primary" disabled={disabled} onClick={()=>void confirm()}>Confirm</button><button className="btn" disabled={disabled} onClick={()=>setAction(null)}>Cancel</button></div></section>}
+  <dialog ref={confirmDialog} aria-label="Confirm account action" onCancel={e=>{if(disabled)e.preventDefault();else setAction(null);}} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-black/50"><h2 className="mb-3 text-lg font-semibold">Confirm action</h2><p className="text-sm leading-6">{action==="save"?"Replace your cloud backup with this student workspace?":action==="restore"?"Replace this student's local workspace with the cloud backup? Export current work first.":action==="delete"?"Delete the cloud backup and pause sync? Local work is retained.":action==="guest"?"Replace this student workspace with the guest workspace and pause sync?":"Sign out and return to the separate guest workspace? Unsynced student work remains stored on this device."}</p><div className="mt-3 flex gap-2"><button className="btn btn-primary" disabled={disabled} onClick={()=>void confirm()}>Confirm</button><button className="btn" disabled={disabled} onClick={()=>setAction(null)}>Cancel</button></div></dialog>
   {message&&<p className="card text-sm" role="status">{message}</p>}
-  <section className="card"><h2 className="h2">Privacy and shared devices</h2><p className="mt-2 text-sm">Guest and student workspaces are separated in the app. Local browser storage is not encrypted; anyone with access to the browser profile or developer tools may still access stored files. Export and clear local student data before using a public device, and sign out when finished. Cloud grades are practice records, not independently verified qualifications.</p><Link className="btn mt-3" href="/settings">Manage local data</Link></section>
+  <details className="card"><summary className="cursor-pointer text-sm font-semibold">Privacy and shared devices</summary><p className="mt-2 text-sm leading-6">Guest and student workspaces are separated in the app. Local browser storage is not encrypted; anyone with access to the browser profile or developer tools may still access stored files. Export and clear local student data before using a public device, and sign out when finished. Cloud grades are practice records, not independently verified qualifications.</p><Link className="btn mt-3" href="/settings">Manage local data</Link></details>
  </div>;
 }
