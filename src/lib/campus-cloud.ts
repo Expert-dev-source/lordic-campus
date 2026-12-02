@@ -1,9 +1,12 @@
+import {ACCESS_COOKIE} from "./access-policy";
 import "server-only";
 import { NextResponse } from "next/server";
 
 export function config() {
   const url=process.env.SUPABASE_URL?.replace(/\/$/,"");
   const key=process.env.SUPABASE_PUBLISHABLE_KEY;
+  // Browser integration fixture runs only in GitHub Actions against a loopback HTTP service.
+  if(process.env.GITHUB_ACTIONS==="true"&&!process.env.VERCEL&&url==="http://127.0.0.1:3101"&&key==="sb_publishable_campus_ci_fixture")return {url,key};
   if (!url || !key || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !key.startsWith("sb_publishable_")) return null;
   return {url,key};
 }
@@ -16,7 +19,11 @@ export function sameOrigin(request:Request) {
 }
 export function tokenFrom(request:Request) {
   const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._-]{20,6000})$/)?.[1];
-  return token??null;
+  if(token)return token;
+  const cookie=request.headers.get("cookie")?.split(";").map(v=>v.trim()).find(v=>v.startsWith(ACCESS_COOKIE+"="))?.slice(ACCESS_COOKIE.length+1);
+  if(!cookie||!/^[A-Za-z0-9._-]{20,6000}$/.test(cookie))return null;
+  // Cookie sessions are bound to the expected workspace in account APIs.
+  return cookie;
 }
 export async function cloudFetch(path:string, options:RequestInit={}, token?:string) {
   const cfg=config();
@@ -37,6 +44,7 @@ export async function readJson(request:Request,maxBytes:number) {
 export const isObject=(v:unknown):v is Record<string,unknown> => !!v && typeof v==="object" && !Array.isArray(v);
 export async function authenticatedUser(token:string) {
   const res=await cloudFetch("/auth/v1/user",{},token);
+  if(res.status>=500||res.status===429)throw new Error("Identity service unavailable");
   if(!res.ok)return null;
   const user=await res.json();
   if(!user||typeof user.id!=="string"||user.is_anonymous===true||!user.email_confirmed_at)return null;

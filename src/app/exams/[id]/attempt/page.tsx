@@ -8,13 +8,13 @@ import { actions, uid, useStore, type ExamAttempt } from "@/lib/store";
 
 type Answer = number | number[] | boolean | string;
 type Session = { startedAt: number; answers: Record<string, Answer>; flagged: string[] };
-const skey = (id: string) => `lc-exam-session-${id}`;
+const skey = (owner:string|null,id: string) => `lc-exam-session-${owner??"none"}-${id}`;
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, s % 60)).padStart(2, "0")}`;
 
 export default function AttemptPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { update, ready } = useStore();
+  const { update, ready,ownerId } = useStore();
   const [data, setData] = useState<{ meta: ExamMeta; questions: PublicQuestion[]; totalMarks: number } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -27,14 +27,14 @@ export default function AttemptPage() {
 
   useEffect(() => {
     fetch(`/api/exams/${id}`).then(async (r) => { if (!r.ok) throw new Error("Exam not found"); return r.json(); }).then(setData).catch((e) => setErr(String(e.message || e)));
-    try { const raw = localStorage.getItem(skey(id)); if (raw) setSession(JSON.parse(raw)); } catch { /* ignore */ }
-  }, [id]);
+    try { const raw = localStorage.getItem(skey(ownerId,id)); if (raw) setSession(JSON.parse(raw)); } catch { /* ignore */ }
+  }, [id,ownerId]);
 
   const persist = useCallback((s: Session | null) => {
     setSaved("saving");
-    try { if (s) localStorage.setItem(skey(id), JSON.stringify(s)); else localStorage.removeItem(skey(id)); } catch { /* ignore */ }
+    try { if (s) localStorage.setItem(skey(ownerId,id), JSON.stringify(s)); else localStorage.removeItem(skey(ownerId,id)); } catch { /* ignore */ }
     setTimeout(() => setSaved("saved"), 250);
-  }, [id]);
+  }, [id,ownerId]);
 
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 

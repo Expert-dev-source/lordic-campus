@@ -2,7 +2,7 @@
 import React,{createContext,useCallback,useContext,useEffect,useMemo,useRef,useState} from "react";
 import {validateWorkspace} from "./workspace-validation";
 import {DEFAULT_STATE,merge,type State} from "./state";
-import {getSession,subscribeSession} from "./account-client";
+import {getSession,subscribeSession,resumeSession} from "./account-client";
 export * from "./state";
 export const GUEST_KEY="lordic-campus-v1";
 export const workspaceKey=(id:string|null)=>id?GUEST_KEY+":student:"+id:GUEST_KEY;
@@ -10,7 +10,7 @@ type Ctx={state:State;ready:boolean;ownerId:string|null;storageWarning:string|nu
 const StoreCtx=createContext<Ctx|null>(null);
 export function StoreProvider({children}:{children:React.ReactNode}){
  const [owner,setOwner]=useState<string|null|undefined>(undefined);
- useEffect(()=>{const read=()=>setOwner(getSession()?.user.id??null);const unsubscribe=subscribeSession(read);read();return unsubscribe;},[]);
+ useEffect(()=>{let live=true;const read=()=>{if(live)setOwner(getSession()?.user.id??null);};const unsubscribe=subscribeSession(read);void resumeSession().catch(()=>{}).finally(read);return()=>{live=false;unsubscribe();};},[]);
  if(owner===undefined)return <div className="p-8 text-center text-ink-500" role="status">Opening your workspace…</div>;
  return <ScopedStore key={owner??"guest"} ownerId={owner}>{children}</ScopedStore>;
 }

@@ -4,7 +4,7 @@ const table="/rest/v1/project_peer_reviews";
 const fields="id,author_id,reviewer_id,title,summary,evidence,status,review,created_at";
 const uuid=(v:unknown):v is string=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const str=(v:unknown,max:number,min=0):v is string=>typeof v==="string"&&v.length<=max&&v.trim().length>=min;
-async function identity(req:Request){const token=tokenFrom(req);if(!token)return null;const user=await authenticatedUser(token);return user?{token,user}:null;}
+async function identity(req:Request){const token=tokenFrom(req);if(!token)return null;const user=await authenticatedUser(token);if(user&&req.headers.get("x-campus-user")!==user.id)return null;return user?{token,user}:null;}
 export async function GET(req:Request){
  if(!config())return reply({error:"Cloud unavailable."},503);
  try{const a=await identity(req);if(!a)return reply({error:"Sign in first."},401);

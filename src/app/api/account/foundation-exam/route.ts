@@ -4,7 +4,7 @@ async function handle(req:Request,action:string,body?:unknown){
  if(!config())return reply({error:"Cloud unavailable."},503);
  const token=tokenFrom(req);if(!token)return reply({error:"Sign in first."},401);
  try{
-  if(!await authenticatedUser(token))return reply({error:"Sign in again."},401);
+  const user=await authenticatedUser(token);if(!user||req.headers.get("x-campus-user")!==user.id)return reply({error:"Sign in again."},401);
   const res=await cloudFetch("/rest/v1/rpc/campus_foundation_exam_"+action,{method:"POST",body:JSON.stringify(body??{})},token);
   const data=await res.json();
   if(!res.ok)return reply({error:data.code==="P0001"?"Daily assessment limit reached.":data.code==="42501"?"Attempt not available.":"Assessment operation failed."},data.code==="P0001"?429:data.code==="42501"?403:400);

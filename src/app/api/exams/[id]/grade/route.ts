@@ -1,3 +1,4 @@
+import {readJson,sameOrigin} from "@/lib/campus-cloud";
 import { NextResponse } from "next/server";
 import { EXAM_BY_ID } from "@/data/exams-meta";
 import { BANK_BY_ID } from "@/server/exam-bank";
@@ -7,12 +8,13 @@ export const dynamic = "force-dynamic";
 
 // Marks an attempt on the server so answer keys never reach the browser before submission.
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  if(!sameOrigin(req))return NextResponse.json({error:"Invalid origin"},{status:403});
   const { id } = await ctx.params;
   const meta = EXAM_BY_ID[id];
   if (!meta) return NextResponse.json({ error: "Exam not found" }, { status: 404 });
   let body: unknown;
   try {
-    body = await req.json();
+    body = await readJson(req,65536);
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }

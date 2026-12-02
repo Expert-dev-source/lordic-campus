@@ -5,7 +5,7 @@ const table="/rest/v1/student_workspaces";
 async function identity(req:Request) {
   const token=tokenFrom(req);
   if(!token)return null;
-  const user=await authenticatedUser(token);
+  const user=await authenticatedUser(token);if(user&&req.headers.get("x-campus-user")!==user.id)return null;
   return user?{token,user}:null;
 }
 export async function GET(req:Request) {

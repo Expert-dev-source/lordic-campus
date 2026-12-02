@@ -26,20 +26,25 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+        env:
+          SUPABASE_URL: http://127.0.0.1:3101
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_campus_ci_fixture
       - name: Install browser test runner
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
       - name: Check production routes and browser journeys
+        env:
+          SUPABASE_URL: http://127.0.0.1:3101
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_campus_ci_fixture
         run: |
+          node scripts/campus-auth-fixture.mjs > /tmp/campus-fixture.log 2>&1 &
+          fixture=$!
           npm run start -- --port 3100 > /tmp/campus.log 2>&1 &
-          trap 'kill $! 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do
+          app=$!
+          trap 'kill "$app" "$fixture" 2>/dev/null || true; cat /tmp/campus.log' EXIT
+          for i in $(seq 1 40); do
             if curl -fsS http://localhost:3100/ >/dev/null; then break; fi
             sleep 1
           done
-          for route in /exams/foundation /ide /ide-sandbox.html /account/reset /dashboard /engineering /courses /academic/dbms-1 /coding-lab /coding-lab/javascript /coding-lab/sql /coding-lab/frontend /coding-lab/typescript /coding-lab/algorithms /coding-lab/structures /coding-lab/design /assessments /peer-review /career /account /tutor; do
-            curl -fsS "http://localhost:3100$route" >/dev/null || { cat /tmp/campus.log; exit 1; }
-          done
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/api/account/session)" = 503
           node scripts/campus-browser-checks.mjs

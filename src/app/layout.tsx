@@ -3,6 +3,7 @@ import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { CloudSyncProvider } from "@/lib/cloud-sync";
 import Shell from "@/components/Shell";
+import CampusWidgets from "@/components/CampusWidgets";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Skip to content</a>
         <StoreProvider>
-          <CloudSyncProvider><Shell>{children}</Shell></CloudSyncProvider>
+          <CloudSyncProvider><Shell>{children}</Shell><CampusWidgets/></CloudSyncProvider>
         </StoreProvider>
         <ServiceWorkerRegister />
       </body>
