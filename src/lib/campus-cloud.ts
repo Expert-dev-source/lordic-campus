@@ -5,6 +5,8 @@ import { NextResponse } from "next/server";
 export function config() {
   const url=process.env.SUPABASE_URL?.replace(/\/$/,"");
   const key=process.env.SUPABASE_PUBLISHABLE_KEY;
+  // Browser integration fixture runs only in GitHub Actions against a loopback HTTP service.
+  if(process.env.GITHUB_ACTIONS==="true"&&!process.env.VERCEL&&url==="http://127.0.0.1:3101"&&key==="sb_publishable_campus_ci_fixture")return {url,key};
   if (!url || !key || !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) || !key.startsWith("sb_publishable_")) return null;
   return {url,key};
 }

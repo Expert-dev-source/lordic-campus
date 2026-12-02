@@ -4,7 +4,7 @@ import Link from "next/link";
 import {safeReturn} from "@/lib/access-policy";
 import {useStore,GUEST_KEY} from "@/lib/store";
 import {useCloudSync} from "@/lib/cloud-sync";
-import {getSession,rawAccount,signIn,signOut} from "@/lib/account-client";
+import {getSession,rawAccount,signIn,signOut,resumeSession} from "@/lib/account-client";
 import {PageHeader} from "@/components/ui";
 
 export default function AccountPage(){
@@ -22,7 +22,7 @@ export default function AccountPage(){
  useEffect(()=>{
   let live=true;
   const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setMode("signup");if(params.get("confirmed")==="1")setMessage("Email confirmation complete. Sign in to continue.");
-  if(ownerId&&params.has("next")){window.location.replace(safeReturn(params.get("next")));return;}
+  if(ownerId&&params.has("next")){void resumeSession().then(s=>{if(live&&s)window.location.replace(safeReturn(params.get("next")));}).catch(()=>{if(live)setMessage("Unable to refresh your session. Try signing in again.");});return()=>{live=false;};}
   if(new URLSearchParams(window.location.search).get("reset")==="success"){setMessage("Password updated. Sign in with your new password.");window.history.replaceState(null,"",window.location.pathname);}
   if(window.location.hash.includes("access_token=")||window.location.hash.includes("error="))window.history.replaceState(null,"",window.location.pathname);
   fetch("/api/account/session",{cache:"no-store"}).then(async r=>{const d=await r.json();if(live)setConfigured(d.configured===true);}).catch(()=>{if(live)setConfigured(false);});

@@ -40,11 +40,11 @@ function decode(d:Record<string,unknown>):Session {
  return s;
 }
 export async function signIn(email:string,password:string){
- const d=await rawAccount("session","POST",{action:"login",email,password});
+ const d=await locked(()=>rawAccount("session","POST",{action:"login",email,password}));
  generation++;publish(decode(d));authChannel()?.postMessage("changed");
 }
 export async function signOut(){
- const s=getSession();await rawAccount("session","POST",{action:"logout"},s?.token);generation++;publish(null);authChannel()?.postMessage("changed");
+ const s=getSession();await locked(()=>rawAccount("session","POST",{action:"logout"},s?.token));generation++;publish(null);authChannel()?.postMessage("changed");
 }
 let boot:Promise<Session|null>|null=null;
 async function locked<T>(fn:()=>Promise<T>):Promise<T>{return typeof navigator!=="undefined"&&navigator.locks? navigator.locks.request("campus-auth-v3",fn):fn();}
