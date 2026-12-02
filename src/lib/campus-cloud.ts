@@ -37,6 +37,7 @@ export async function readJson(request:Request,maxBytes:number) {
 export const isObject=(v:unknown):v is Record<string,unknown> => !!v && typeof v==="object" && !Array.isArray(v);
 export async function authenticatedUser(token:string) {
   const res=await cloudFetch("/auth/v1/user",{},token);
+  if(res.status>=500||res.status===429)throw new Error("Identity service unavailable");
   if(!res.ok)return null;
   const user=await res.json();
   if(!user||typeof user.id!=="string"||user.is_anonymous===true||!user.email_confirmed_at)return null;

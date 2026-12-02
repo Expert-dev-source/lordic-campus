@@ -1,8 +1,9 @@
 const CACHE_PREFIX = "lordic-campus-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v6`;
-const PAGE_CACHE = `${CACHE_PREFIX}pages-v6`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v7`;
+const PAGE_CACHE = `${CACHE_PREFIX}pages-v7`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
+const publicNavigation=path=>["/","/courses","/preview","/javascript-sandbox.html","/ide-sandbox.html","/runner/python"].includes(path);
 
 // Bump these cache versions when the cache format or offline shell changes.
 const PRECACHE = [
@@ -34,7 +35,7 @@ self.addEventListener("install", (event) => {
           }
         }),
       );
-      // Let open tabs finish using the assets from their current release.
+      await self.skipWaiting(); // Remove legacy protected-page snapshots promptly.
     })(),
   );
 });
@@ -69,7 +70,7 @@ async function savePageSnapshot(path) {
   } catch {
     return;
   }
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/account/") || url.pathname === "/account") return;
+  if (url.origin !== self.location.origin || !publicNavigation(url.pathname)) return;
 
   try {
     const request = new Request(url.href, {
@@ -165,6 +166,7 @@ self.addEventListener("fetch", (event) => {
   if (request.headers.has("RSC") || request.headers.has("Next-Router-Prefetch") || url.searchParams.has("_rsc")) return;
 
   if (request.mode === "navigate") {
+    if(!publicNavigation(url.pathname)){event.respondWith(fetch(request).catch(()=>caches.match(OFFLINE_URL).then(r=>r||new Response("Reconnect to sign in.",{status:503}))));return;}
     event.respondWith(networkFirstNavigation(request));
     return;
   }
