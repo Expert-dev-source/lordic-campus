@@ -1,3 +1,4 @@
+import {ACCESS_COOKIE} from "./access-policy";
 import "server-only";
 import { NextResponse } from "next/server";
 
@@ -16,7 +17,11 @@ export function sameOrigin(request:Request) {
 }
 export function tokenFrom(request:Request) {
   const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._-]{20,6000})$/)?.[1];
-  return token??null;
+  if(token)return token;
+  const cookie=request.headers.get("cookie")?.split(";").map(v=>v.trim()).find(v=>v.startsWith(ACCESS_COOKIE+"="))?.slice(ACCESS_COOKIE.length+1);
+  if(!cookie||!/^[A-Za-z0-9._-]{20,6000}$/.test(cookie))return null;
+  // Cookie sessions are bound to the expected workspace in account APIs.
+  return cookie;
 }
 export async function cloudFetch(path:string, options:RequestInit={}, token?:string) {
   const cfg=config();

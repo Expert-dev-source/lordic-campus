@@ -5,7 +5,7 @@ export const dynamic="force-dynamic";
 const cookieOptions={httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax" as const,path:"/"};
 function clearSession(){const r=reply({ok:true});r.cookies.set(ACCESS_COOKIE,"",{...cookieOptions,maxAge:0});r.cookies.set(REFRESH_COOKIE,"",{...cookieOptions,maxAge:0});return r;}
 function sessionReply(data:{access_token:string;refresh_token:string;expires_in:number},user:{id:string;email:string}){
- const r=reply({token:data.access_token,refreshToken:"",expiresIn:data.expires_in,user});
+ const r=reply({token:"",refreshToken:"",expiresIn:data.expires_in,user});
  r.cookies.set(ACCESS_COOKIE,data.access_token,{...cookieOptions,maxAge:Math.max(1,Math.floor(data.expires_in))});
  r.cookies.set(REFRESH_COOKIE,data.refresh_token,{...cookieOptions,maxAge:60*60*24*30});
  return r;
@@ -42,7 +42,7 @@ export async function POST(request:NextRequest) {
     }catch{return reply({error:"Recovery service unavailable."},502);}
   }
   if(action==="reset"){
-    const token=tokenFrom(request);
+    const token=request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._-]{20,6000})$/)?.[1];
     if(!token||typeof password!=="string"||password.length<10||password.length>128)return reply({error:"Enter a new password of 10–128 characters."},400);
     try{
       const user=await authenticatedUser(token);
@@ -50,13 +50,13 @@ export async function POST(request:NextRequest) {
       const res=await cloudFetch("/auth/v1/user",{method:"PUT",body:JSON.stringify({password})},token);
       if(!res.ok)return reply({error:"Password could not be updated. Request a new link or choose a stronger password."},400);
       try{await cloudFetch("/auth/v1/logout?scope=global",{method:"POST"},token);}catch{}
-      return reply({ok:true});
+      return clearSession();
     }catch{return reply({error:"Recovery service unavailable."},502);}
   }
   if(action==="resume"||action==="refresh"){
     const access=request.cookies.get(ACCESS_COOKIE)?.value;
     if(action==="resume"&&access&&remaining(access)>60){
-      try{const user=await authenticatedUser(access);if(user)return reply({token:access,refreshToken:"",expiresIn:remaining(access),user});}catch{return reply({error:"Account service unavailable."},502);}
+      try{const user=await authenticatedUser(access);if(user)return reply({token:"",refreshToken:"",expiresIn:remaining(access),user});}catch{return reply({error:"Account service unavailable."},502);}
     }
     const refresh=request.cookies.get(REFRESH_COOKIE)?.value||(typeof body.refreshToken==="string"?body.refreshToken:"");
     if(!refresh||refresh.length>4096)return reply({error:"Sign in again."},401);

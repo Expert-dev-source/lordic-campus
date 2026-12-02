@@ -4,7 +4,7 @@ async function call(req:Request,fn:string,payload:Record<string,unknown>={}){
  if(!config())return reply({error:"Cloud service unavailable."},503);
  const token=tokenFrom(req);if(!token)return reply({error:"Sign in first."},401);
  try{
-  if(!await authenticatedUser(token))return reply({error:"Sign in again."},401);
+  const user=await authenticatedUser(token);if(!user||req.headers.get("x-campus-user")!==user.id)return reply({error:"Sign in again."},401);
   const res=await cloudFetch("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(payload)},token);
   const data=await res.json();
   if(!res.ok)return reply({error:data.code==="42501"?"Access denied.":data.code==="P0001"?"Daily report limit reached.":"Operation failed."},data.code==="42501"?403:data.code==="P0001"?429:400);
