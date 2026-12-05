@@ -39,9 +39,12 @@ function decode(d:Record<string,unknown>):Session {
  if(!valid(s)||s.expiresAt<=Date.now())throw new Error("Invalid session received.");
  return s;
 }
+export function acceptSession(d:Record<string,unknown>){
+ generation++;publish(decode(d));authChannel()?.postMessage("changed");
+}
 export async function signIn(email:string,password:string){
  const d=await locked(()=>rawAccount("session","POST",{action:"login",email,password}));
- generation++;publish(decode(d));authChannel()?.postMessage("changed");
+ acceptSession(d);
 }
 export async function signOut(){
  const s=getSession();await locked(()=>rawAccount("session","POST",{action:"logout"},s?.token));generation++;publish(null);authChannel()?.postMessage("changed");

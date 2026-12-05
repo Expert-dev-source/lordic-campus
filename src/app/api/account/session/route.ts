@@ -78,15 +78,21 @@ export async function POST(request:NextRequest) {
   if((action!=="signup"&&action!=="login")||typeof email!=="string"||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=="string"||password.length>128||password.length<(action==="signup"?10:1))return reply({error:"Enter a valid email and password (10+ characters for a new account)."},400);
   try{
     const site=process.env.CAMPUS_AUTH_SITE_URL;
-    const path=action==="signup"?"/auth/v1/signup"+(site?"?redirect_to="+encodeURIComponent(new URL("/account?confirmed=1",site).href):""):"/auth/v1/token?grant_type=password";
+    const path=action==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
     const res=await cloudFetch(path,{method:"POST",body:JSON.stringify({email:email.trim(),password})});
     if(res.status===429)return reply({error:"Too many attempts. Try again later."},429);
-    if(!res.ok)return reply({error:action==="login"?"Unable to sign in. Check your email confirmation and credentials.":"Unable to register. Try signing in or check your email."},400);
+    if(!res.ok)return reply({error:action==="login"?"Unable to sign in. Check your email and password.":"Unable to register. Try signing in or use a different email."},400);
     const data=await res.json();
-    if(action==="signup")return reply({message:"If registration is available, check your email for confirmation, then sign in."});
-    if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"No valid session returned."},502);
+    if(action==="signup"){
+      if(typeof data.access_token==="string"&&typeof data.refresh_token==="string"&&typeof data.expires_in==="number"){
+        const user=await authenticatedUser(data.access_token);
+        if(user)return sessionReply(data,user);
+      }
+      return reply({message:"Account created. You can now sign in."});
+    }
+    if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"Unable to sign in. Check your email and password."},401);
     const user=await authenticatedUser(data.access_token);
-    if(!user)return reply({error:"Confirm your email before signing in."},401);
+    if(!user)return reply({error:"Unable to sign in. Check your email and password."},401);
     return sessionReply(data,user);
   }catch{return reply({error:"Account service unavailable. Try again later."},502);}
 }
