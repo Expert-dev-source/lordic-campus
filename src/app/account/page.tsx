@@ -21,7 +21,7 @@ export default function AccountPage(){
  const [action,setAction]=useState<"save"|"restore"|"delete"|"guest"|"logout"|null>(null);
  useEffect(()=>{
   let live=true;
-  const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setMode("signup");if(params.get("confirmed")==="1")setMessage("Email confirmation complete. Sign in to continue.");
+  const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setMode("signup");
   if(ownerId&&params.has("next")){void resumeSession().then(s=>{if(live&&s)window.location.replace(safeReturn(params.get("next")));}).catch(()=>{if(live)setMessage("Unable to refresh your session. Try signing in again.");});return()=>{live=false;};}
   if(new URLSearchParams(window.location.search).get("reset")==="success"){setMessage("Password updated. Sign in with your new password.");window.history.replaceState(null,"",window.location.pathname);}
   if(window.location.hash.includes("access_token=")||window.location.hash.includes("error="))window.history.replaceState(null,"",window.location.pathname);
