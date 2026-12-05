@@ -4,7 +4,7 @@ import Link from "next/link";
 import {safeReturn} from "@/lib/access-policy";
 import {useStore,GUEST_KEY} from "@/lib/store";
 import {useCloudSync} from "@/lib/cloud-sync";
-import {getSession,rawAccount,signIn,signOut,resumeSession} from "@/lib/account-client";
+import {acceptSession,getSession,rawAccount,signIn,signOut,resumeSession} from "@/lib/account-client";
 import {PageHeader} from "@/components/ui";
 
 export default function AccountPage(){
@@ -33,7 +33,13 @@ export default function AccountPage(){
   setBusy(true);setMessage("");
   try{
    if(mode==="recover"){const d=await rawAccount("session","POST",{action:"recover",email:email.trim()});setMessage(d.message);return;}
-   if(mode==="signup"){const d=await rawAccount("session","POST",{action:"signup",email:email.trim(),password});setMessage(d.message);setMode("login");setPassword("");}
+   if(mode==="signup"){
+    const d=await rawAccount("session","POST",{action:"signup",email:email.trim(),password});
+    if(d.user&&typeof d.expiresIn==="number"){
+     acceptSession(d);window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")));return;
+    }
+    setMessage(d.message??"Account created. You can now sign in.");setMode("login");setPassword("");
+   }
    else{await signIn(email.trim(),password);setPassword("");window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")));}
   }catch(e){setMessage(e instanceof Error?e.message:"Account operation failed.");}finally{setBusy(false);}
  }
@@ -63,7 +69,7 @@ export default function AccountPage(){
     <div><label className="label" htmlFor="account-email">Email</label><input id="account-email" className="input" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
     {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)}/></div>}
     <button type="submit" className="btn btn-gold" disabled={busy||configured!==true}>{busy?"Working…":mode==="recover"?"Send recovery link":mode==="signup"?"Register":"Sign in"}</button>
-    <p className="muted">New accounts require email confirmation. Guest progress is kept separately and is never uploaded automatically.</p>
+    <p className="muted">Guest progress is kept separately and is never uploaded automatically.</p>
    </form></>}
   </section>:<>
    <section className="card flex items-center gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-base font-semibold text-white">{user?.email?.[0]?.toUpperCase()??"S"}</div><div className="min-w-0 flex-1"><p className="text-xs text-slate-500">Signed in as</p><p className="truncate text-sm font-semibold" title={user?.email}>{user?.email}</p></div><button className="btn btn-sm shrink-0" disabled={disabled} onClick={()=>setAction("logout")}>Sign out</button></section>

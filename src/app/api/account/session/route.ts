@@ -83,7 +83,13 @@ export async function POST(request:NextRequest) {
     if(res.status===429)return reply({error:"Too many attempts. Try again later."},429);
     if(!res.ok)return reply({error:action==="login"?"Unable to sign in. Check your email confirmation and credentials.":"Unable to register. Try signing in or check your email."},400);
     const data=await res.json();
-    if(action==="signup")return reply({message:"If registration is available, check your email for confirmation, then sign in."});
+    if(action==="signup"){
+      if(typeof data.access_token==="string"&&typeof data.refresh_token==="string"&&typeof data.expires_in==="number"){
+        const user=await authenticatedUser(data.access_token);
+        if(user)return sessionReply(data,user);
+      }
+      return reply({message:"Account created. You can now sign in."});
+    }
     if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"No valid session returned."},502);
     const user=await authenticatedUser(data.access_token);
     if(!user)return reply({error:"Confirm your email before signing in."},401);
