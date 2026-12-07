@@ -1,7 +1,9 @@
 import { PROFESSIONAL_EXPANSION } from "./professional-expansion";
 import { CORE_EXPANSION } from "./core-expansion";
 import type { Question } from "./engineering-path";
-export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[] };
+import type { DeepLesson } from "./deep-lessons";
+import { DEEP_LESSONS } from "./deep-lessons";
+export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[]; deep?: DeepLesson };
 export const ACADEMIC_LESSONS: AcademicLesson[] = [
   {
     "id": "intro-se-1",
@@ -2061,5 +2063,6 @@ ACADEMIC_LESSONS.push(...[
 ]);
 ACADEMIC_LESSONS.push(...CORE_EXPANSION);
 ACADEMIC_LESSONS.push(...PROFESSIONAL_EXPANSION);
+for (const lesson of ACADEMIC_LESSONS) lesson.deep = DEEP_LESSONS[lesson.id];
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }
