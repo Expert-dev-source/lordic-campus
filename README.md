@@ -67,12 +67,12 @@ Progress remains in this browser's `localStorage`. Exam API requests and grading
 
 ## What is in this release (Phase 1 to 5, plus the foundations of 7)
 
-One full assessed learning journey (Computer Programming I), six additional guided academic subjects, and the programme outline.
+One full Computer Programming I course, 13 additional guided subjects, and the 39-entry programme outline. Guided lesson knowledge checks are formative; they are not independently graded university courses.
 
 | Area | Status |
 |---|---|
-| Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (32 outline-only entries; guided lessons for 6; full content for 1) |
-| Lessons | 66 guided academic foundation lessons plus **16 Programming I lessons** covering all 12 modules: overview, explanation, worked examples, live demonstration, guided and independent practice, knowledge check, summary and terms, personal notes |
+| Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (15 provisional outlines, 4 supplementary outlines, 6 institution-dependent entries, 13 guided subjects, 1 full course) |
+| Lessons | **152 guided lessons** across 13 subjects, plus **16 Programming I lessons** covering all 12 modules. Guided lessons include explanations, worked examples, tasks and 194 formative knowledge-check questions; this content is not independently graded or institutionally validated. |
 | Coding Laboratory | **17 exercises** run in a sandboxed Python (Pyodide in a Web Worker, 10 s limit, never on the server), automated and hidden edge-case tests, 4 progressive hints then solution, attempt history, playground |
 | Classwork Centre | 8 sets (~100 marks): multiple choice, tracing, short answer and programming tasks, auto-marked, mistakes collected |
 | Assignment Centre | 3 assignments with full briefs and rubrics. Code assignments are auto-marked by tests for the criteria that can be; the other criteria are **self-assessed** and labelled as such |
@@ -86,7 +86,7 @@ One full assessed learning journey (Computer Programming I), six additional guid
 
 ### Not in this release (honest list)
 
-* Teaching content for the remaining 32 outline-only curriculum entries, plus full graded assessments and deeper practical content for the six guided academic subjects.
+* Teaching content for 15 provisional outlines. Six institution-dependent entries must first be checked against the learner's university; four supplementary outlines are optional and are not required for the baseline Software Engineering pathway. The 13 guided subjects still need independent grading, reviewed course-level assessments and deeper practical feedback.
 * Languages other than Python, JavaScript and SQL; Monaco editor (a plain textarea editor is used to keep the bundle small and dependable).
 * Password recovery, persistent sessions across closed tabs, encrypted local storage and automatic field-level conflict merging. Manual and opt-in periodic cloud sync are available.
 * A visual admin editor, AI tutor, written-response marking by AI, and the practical coding examination type.
