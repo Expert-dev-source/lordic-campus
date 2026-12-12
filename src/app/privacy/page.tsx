@@ -26,7 +26,7 @@ export default function Privacy() {
         {
           heading: "Your account",
           body: (
-            <p>Creating an account stores your email address and a protected password record with our account provider, Supabase. Sign-in requires a confirmed email address. Session cookies keep you signed in and are used only for authentication. We do not sell account data.</p>
+            <p>Creating an account stores your email address and a protected password record with our account provider, Supabase. Registration does not verify that the email address belongs to you, so use an address you control if you want password recovery to reach you. Session cookies keep you signed in and are used only for authentication. We do not sell account data.</p>
           ),
         },
         {

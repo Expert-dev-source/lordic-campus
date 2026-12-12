@@ -47,6 +47,6 @@ export async function authenticatedUser(token:string) {
   if(res.status>=500||res.status===429)throw new Error("Identity service unavailable");
   if(!res.ok)return null;
   const user=await res.json();
-  if(!user||typeof user.id!=="string"||user.is_anonymous===true||!user.email_confirmed_at)return null;
+  if(!user||typeof user.id!=="string"||user.is_anonymous===true)return null;
   return {id:user.id,email:typeof user.email==="string"?user.email:""};
 }

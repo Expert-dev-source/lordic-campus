@@ -7,12 +7,12 @@ import CampusLoading from "@/components/CampusLoading";
 const CARDS = [
   { title: "Learn", href: "/courses", cta: "Browse the course library", text: "Guided computing, programming, databases and engineering lessons, organised from 100 to 500 level. Read every syllabus before you sign up." },
   { title: "Build", href: "/preview", cta: "Try the sample lesson", text: "Practise in a browser IDE and Python, JavaScript, SQL and TypeScript labs, then turn lessons into projects you can explain and show." },
-  { title: "Connect", href: "/about", cta: "How the community works", text: "A student community for confirmed email accounts: ask questions, share projects and study together. Verified means a confirmed email, not an institution check." },
+  { title: "Connect", href: "/about", cta: "How the community works", text: "A student community for account holders: ask questions, share projects and study together. An account is an email and password, not an institution check." },
 ];
 
 const STEPS = [
   ["Browse free", "Explore the catalogue, read full syllabuses and try a sample lesson. No account and no card."],
-  ["Create your account", "Register with an email and password, confirm your email, and your study workspace opens."],
+  ["Create your account", "Register with an email and password and your study workspace opens straight away."],
   ["Study and build", "Work through lessons, run code in your browser, complete projects and track your progress."],
   ["Back up when ready", "Your work saves on your device by default. Turn on cloud backup to continue across devices."],
 ];

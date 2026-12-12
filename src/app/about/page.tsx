@@ -35,7 +35,7 @@ export default function About() {
         {
           heading: "The student community",
           body: (
-            <p>The community is open to students with a confirmed email account. That confirmation is what verified means here: it proves the account holder controls the email address, not that Lordic has checked enrolment at any institution. Members can ask questions, share projects and join study discussions. Community guidelines apply, posts can be reported, and operators can moderate.</p>
+            <p>The community is open to students with a Lordic Campus account. An account is only an email and password: Lordic does not verify email ownership and has not checked enrolment at any institution. Members can ask questions, share projects and join study discussions. Community guidelines apply, posts can be reported, and operators can moderate.</p>
           ),
         },
         {

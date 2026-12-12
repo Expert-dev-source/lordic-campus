@@ -22,7 +22,7 @@ export default function Pricing() {
               <li>The public sample lesson</li>
               <li>A student account with the full lesson workspace, Campus Code IDE and coding labs</li>
               <li>Classwork, assignments, examination practice, projects and progress records</li>
-              <li>The student community for confirmed email accounts</li>
+              <li>The student community for account holders</li>
               <li>Optional cloud backup and automatic sync across your devices</li>
             </ul>
           ),
@@ -30,7 +30,7 @@ export default function Pricing() {
         {
           heading: "Why an account is still needed to study",
           body: (
-            <p>Browsing is open to everyone. Studying needs a free account so your progress, notes, code drafts and community access belong to you and can be backed up. Creating an account only asks for an email address and a password, and you confirm the email before signing in.</p>
+            <p>Browsing is open to everyone. Studying needs a free account so your progress, notes, code drafts and community access belong to you and can be backed up. Creating an account only asks for an email address and a password, and you are signed in straight away. There is no confirmation email and no code.</p>
           ),
         },
         {

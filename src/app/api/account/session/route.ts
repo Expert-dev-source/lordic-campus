@@ -1,6 +1,7 @@
 import {NextRequest} from "next/server";
 import {ACCESS_COOKIE,REFRESH_COOKIE} from "@/lib/access-policy";
 import { authenticatedUser, cloudFetch, config, isObject, readJson, reply, sameOrigin, tokenFrom } from "@/lib/campus-cloud";
+import {authFailure} from "@/lib/auth-errors";
 export const dynamic="force-dynamic";
 const cookieOptions={httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax" as const,path:"/"};
 function clearSession(){const r=reply({ok:true});r.cookies.set(ACCESS_COOKIE,"",{...cookieOptions,maxAge:0});r.cookies.set(REFRESH_COOKIE,"",{...cookieOptions,maxAge:0});return r;}
@@ -77,18 +78,28 @@ export async function POST(request:NextRequest) {
   }
   if((action!=="signup"&&action!=="login")||typeof email!=="string"||email.length>254||!/^\S+@\S+\.\S+$/.test(email)||typeof password!=="string"||password.length>128||password.length<(action==="signup"?10:1))return reply({error:"Enter a valid email and password (10+ characters for a new account)."},400);
   try{
-    const site=process.env.CAMPUS_AUTH_SITE_URL;
-    const path=action==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+    let path=action==="signup"?"/auth/v1/signup":"/auth/v1/token?grant_type=password";
+    if(action==="signup"){
+      const site=process.env.CAMPUS_AUTH_SITE_URL;
+      try{
+        const redirect=site?new URL("/account",site):null;
+        if(redirect&&redirect.protocol==="https:"&&redirect.origin===new URL(request.url).origin)path+="?redirect_to="+encodeURIComponent(redirect.href);
+      }catch{}
+    }
     const res=await cloudFetch(path,{method:"POST",body:JSON.stringify({email:email.trim(),password})});
-    if(res.status===429)return reply({error:"Too many attempts. Try again later."},429);
-    if(!res.ok)return reply({error:action==="login"?"Unable to sign in. Check your email and password.":"Unable to register. Try signing in or use a different email."},400);
+    if(!res.ok){
+      const failure=authFailure(action,res.status,await res.json().catch(()=>null));
+      console.error("Campus auth "+action+" failed",{status:res.status,code:failure.code});
+      return reply({error:failure.error},failure.status);
+    }
     const data=await res.json();
     if(action==="signup"){
       if(typeof data.access_token==="string"&&typeof data.refresh_token==="string"&&typeof data.expires_in==="number"){
         const user=await authenticatedUser(data.access_token);
         if(user)return sessionReply(data,user);
       }
-      return reply({message:"Account created. Check your email to confirm your address, then sign in."});
+      console.error("Campus auth signup returned no session",{status:res.status,code:"no_session"});
+      return reply({error:"Registration is not finishing setup right now. Try signing in with the email and password you just used, or contact us through Help and support if that fails."},502);
     }
     if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"Unable to sign in. Check your email and password."},401);
     const user=await authenticatedUser(data.access_token);

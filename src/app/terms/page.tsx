@@ -23,7 +23,7 @@ export default function Terms() {
         {
           heading: "Your account",
           body: (
-            <p>You need a confirmed email account to study, join the community and use cloud backup. Keep your password private and do not share your account. You are responsible for activity under your account. Tell us through <Link href="/help" className="underline">Help and support</Link> if you believe someone else is using it.</p>
+            <p>You need an account to study, join the community and use cloud backup. Keep your password private and do not share your account. You are responsible for activity under your account. Tell us through <Link href="/help" className="underline">Help and support</Link> if you believe someone else is using it.</p>
           ),
         },
         {
