@@ -1,0 +1,99 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import Link from "next/link";
+import {safeReturn} from "@/lib/access-policy";
+import {useStore,GUEST_KEY} from "@/lib/store";
+import {useCloudSync} from "@/lib/cloud-sync";
+import {acceptSession,getSession,rawAccount,signIn,signOut,resumeSession} from "@/lib/account-client";
+import {PageHeader} from "@/components/ui";
+import {COURSE_BY_ID} from "@/data/courses";
+
+export default function AccountPage(){
+ const {ownerId,importJson,storageWarning}=useStore();
+ const sync=useCloudSync();
+ const user=getSession()?.user;
+ const [configured,setConfigured]=useState<boolean|null>(null);
+ const [email,setEmail]=useState("");
+ const [password,setPassword]=useState("");
+ const [mode,setMode]=useState<"login"|"signup"|"recover">("login");
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState("");
+ const [consent,setConsent]=useState(false);
+ const [nextCourse,setNextCourse]=useState<string|null>(null);
+ const confirmDialog=useRef<HTMLDialogElement>(null);
+ const [action,setAction]=useState<"save"|"restore"|"delete"|"guest"|"logout"|null>(null);
+ useEffect(()=>{
+  let live=true;
+  const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setMode("signup");
+  const next=params.get("next")??"";const courseMatch=next.match(/^\/courses\/([^/?#]+)/);const academicMatch=next.match(/^\/academic\/([^/?#]+)/);
+  if(courseMatch&&COURSE_BY_ID[courseMatch[1]])setNextCourse(COURSE_BY_ID[courseMatch[1]].title);
+  else if(academicMatch)setNextCourse("your lesson");
+  if(ownerId&&params.has("next")){void resumeSession().then(s=>{if(live&&s)window.location.replace(safeReturn(params.get("next")));}).catch(()=>{if(live)setMessage("Unable to refresh your session. Try signing in again.");});return()=>{live=false;};}
+  if(new URLSearchParams(window.location.search).get("reset")==="success"){setMessage("Password updated. Sign in with your new password.");window.history.replaceState(null,"",window.location.pathname);}
+  if(window.location.hash.includes("access_token=")||window.location.hash.includes("error="))window.history.replaceState(null,"",window.location.pathname);
+  fetch("/api/account/session",{cache:"no-store"}).then(async r=>{const d=await r.json();if(live)setConfigured(d.configured===true);}).catch(()=>{if(live)setConfigured(false);});
+  return()=>{live=false;};
+ },[ownerId]);
+ useEffect(()=>{const d=confirmDialog.current;if(action&&!d?.open)d?.showModal();else if(!action&&d?.open)d.close();},[action]);
+ async function submit(){
+  setBusy(true);setMessage("");
+  try{
+   if(mode==="recover"){const d=await rawAccount("session","POST",{action:"recover",email:email.trim()});setMessage(d.message);return;}
+   if(mode==="signup"){
+    const d=await rawAccount("session","POST",{action:"signup",email:email.trim(),password});
+    if(d.user&&typeof d.expiresIn==="number"){
+     acceptSession(d);window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")));return;
+    }
+    setMessage(d.message??"Account created. You can now sign in.");setMode("login");setPassword("");
+   }
+   else{await signIn(email.trim(),password);setPassword("");window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")));}
+  }catch(e){setMessage(e instanceof Error?e.message:"Account operation failed.");}finally{setBusy(false);}
+ }
+ async function confirm(){
+  setBusy(true);setMessage("");
+  try{
+   if(action==="save")await sync.save();
+   if(action==="restore")await sync.restore();
+   if(action==="delete")await sync.remove();
+   if(action==="logout"){await signOut();window.location.replace("/");}
+   if(action==="guest"){
+    const raw=localStorage.getItem(GUEST_KEY);
+    if(!raw)throw new Error("No guest workspace on this browser.");
+    const error=importJson(raw);if(error)throw new Error(error);
+    sync.forgetLocal();
+    setMessage("Guest work copied to your account workspace. The original guest workspace is unchanged.");
+   }
+  }catch(e){setMessage(e instanceof Error?e.message:"Account operation failed.");}finally{setBusy(false);setAction(null);}
+ }
+ const disabled=busy||sync.busy;
+ return <div className="mx-auto max-w-3xl space-y-5">
+  <PageHeader title={ownerId?"Student account":nextCourse?"Sign in to study "+nextCourse:"Student account"} subtitle={ownerId?"Manage your profile and saved progress.":nextCourse?"A free account opens the lessons, practice and progress tracking. The syllabus stays free to read without one.":"Free to use. Browse courses and syllabuses without an account; sign in to study."}/>
+  {!ownerId?<section className="card">
+   {configured===false?<div className="text-sm leading-6"><p>Account service is unavailable right now, so sign-in and registration are paused.</p><p className="mt-2">You can still browse the <Link href="/courses" className="underline">course catalogue</Link>, read syllabuses and try the <Link href="/preview" className="underline">sample lesson</Link>. If this keeps happening, tell us through <Link href="/help" className="underline">Help and support</Link>.</p></div>:<>
+   <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
+   <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();void submit();}}>
+    <div><label className="label" htmlFor="account-email">Email</label><input id="account-email" className="input" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
+    {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} aria-describedby={mode==="signup"?"password-rules":undefined} value={password} onChange={e=>setPassword(e.target.value)}/>{mode==="signup"&&<p id="password-rules" className="muted mt-1">At least 10 characters. A short phrase you can remember works well. Your account opens straight away, no email confirmation step.</p>}</div>}
+    {mode==="recover"&&<p className="muted">Enter the email on your account and we will send a password reset link to that inbox. There is no recovery code to find. The link expires, so use it soon after it arrives and check spam if you cannot see it.</p>}
+    {mode==="signup"&&<label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={consent} onChange={e=>setConsent(e.target.checked)} required/><span>I agree to the <Link href="/terms" className="underline">terms of use</Link> and have read the <Link href="/privacy" className="underline">privacy notice</Link>.</span></label>}
+    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true||!/^\S+@\S+\.\S+$/.test(email.trim())||(mode==="signup"&&(password.length<10||!consent))||(mode==="login"&&!password)}>{busy?"Working…":mode==="recover"?"Send reset link":mode==="signup"?"Create free account":"Sign in"}</button>
+    <p className="muted">Your workspace saves on this device by default. Cloud backup is optional and only starts when you create one. <Link href="/privacy" className="underline">How your data is handled</Link></p>
+   </form></>}
+  </section>:<>
+   <section className="card flex items-center gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-base font-semibold text-white">{user?.email?.[0]?.toUpperCase()??"S"}</div><div className="min-w-0 flex-1"><p className="text-xs text-slate-500">Signed in as</p><p className="truncate text-sm font-semibold" title={user?.email}>{user?.email}</p></div><button className="btn btn-sm shrink-0" disabled={disabled} onClick={()=>setAction("logout")}>Sign out</button></section>
+   <section className="card space-y-4">
+    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h2 className="text-lg font-semibold tracking-tight">Cloud backup</h2><p className="mt-1 text-sm text-slate-500">Keep your progress across devices.</p></div><span className={"shrink-0 rounded-full px-2.5 py-1 text-xs font-medium "+(sync.status==="conflict"||sync.status==="error"?"bg-amber-100 text-amber-900":sync.enabled?"bg-emerald-50 text-emerald-800":"bg-slate-100 text-slate-600")}>{sync.status==="conflict"?"Review required":sync.status==="error"?"Needs attention":sync.enabled?"Auto-sync on":sync.backup?"Manual":"Not enabled"}</span></div>
+    <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white text-ink-700"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-7.95A6 6 0 0 1 17 8a5 5 0 0 1 1 10h-1M12 20v-8m-3 3 3-3 3 3"/></svg></span><div className="min-w-0"><p className="text-sm font-semibold">{!sync.loaded?"Checking your backup…":sync.backup?"Backup available":"No backup yet"}</p><p className="mt-0.5 text-xs leading-5 text-slate-500">{sync.backup?"Last saved "+new Date(sync.backup.updated_at).toLocaleString():"Your work is still on this device."}</p></div></div>
+    {sync.backup&&<label className="flex cursor-pointer items-center gap-3 border-b border-slate-100 pb-3"><div className="min-w-0 flex-1"><span className="block text-sm font-medium">Automatic sync</span><span className="mt-0.5 block text-xs text-slate-500">Save progress while you study online.</span></div><input type="checkbox" role="switch" aria-label="Automatically synchronize learning progress" className="peer sr-only" checked={sync.enabled} disabled={disabled||!sync.loaded||!!storageWarning} onChange={e=>sync.toggle(e.target.checked)}/><span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition peer-checked:bg-emerald-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-ink-500 peer-disabled:opacity-40"/></label>}
+    {sync.message&&<p role="status" className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-700">{sync.message}</p>}
+    <div className="flex gap-2"><button className="btn btn-primary flex-1" disabled={disabled||!sync.loaded||!!storageWarning} onClick={()=>{if(sync.backup)setAction("save");else void sync.save();}}>{sync.busy?"Working…":sync.backup?"Back up now":"Create cloud backup"}</button><button className="btn shrink-0" aria-label="Refresh cloud backup" disabled={disabled} onClick={()=>void sync.refresh()}>Refresh</button></div>
+    {sync.backup&&<details className="rounded-lg border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-medium">Manage backup</summary><div className="mt-3 grid gap-2 sm:grid-cols-2"><button className="btn" disabled={disabled||!sync.loaded||!!storageWarning} onClick={()=>setAction("restore")}>Restore cloud copy</button><button className="btn border-red-200 text-red-700" disabled={disabled||!sync.loaded} onClick={()=>setAction("delete")}>Delete cloud copy</button></div></details>}
+    <details className="text-xs leading-5 text-slate-500"><summary className="cursor-pointer">How synchronization works</summary><p className="mt-2">After creating or restoring your first backup, you can enable automatic sync. While the app is open, it checks for changes every 45–60 seconds. Offline edits remain local. Conflicting changes pause sync instead of replacing your work.</p></details>
+   </section>
+   <details className="card"><summary className="cursor-pointer text-sm font-semibold">Import guest progress</summary><p className="muted mt-2">Copy work from your guest workspace on this device. Export your student workspace first if you need to keep it.</p><button className="btn mt-3" disabled={disabled||!!storageWarning} onClick={()=>setAction("guest")}>Copy guest workspace</button></details>
+  </>}
+  <dialog ref={confirmDialog} aria-label="Confirm account action" onCancel={e=>{if(disabled)e.preventDefault();else setAction(null);}} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-black/50"><h2 className="mb-3 text-lg font-semibold">Confirm action</h2><p className="text-sm leading-6">{action==="save"?"Replace your cloud backup with this student workspace?":action==="restore"?"Replace this student's local workspace with the cloud backup? Export current work first.":action==="delete"?"Delete the cloud backup and pause sync? Local work is retained.":action==="guest"?"Replace this student workspace with the guest workspace and pause sync?":"Sign out and return to the public homepage? Unsynced student work remains stored on this device."}</p><div className="mt-3 flex gap-2"><button className="btn btn-primary" disabled={disabled} onClick={()=>void confirm()}>Confirm</button><button className="btn" disabled={disabled} onClick={()=>setAction(null)}>Cancel</button></div></dialog>
+  {message&&<p className="card text-sm" role="status">{message}</p>}
+  <details className="card"><summary className="cursor-pointer text-sm font-semibold">Privacy and shared devices</summary><p className="mt-2 text-sm leading-6">Guest and student workspaces are separated in the app. Local browser storage is not encrypted; anyone with access to the browser profile or developer tools may still access stored files. Export and clear local student data before using a public device, and sign out when finished. Cloud grades are practice records, not independently verified qualifications.</p><span className="mt-3 flex flex-wrap gap-2"><Link className="btn" href="/privacy">Read the privacy notice</Link>{ownerId&&<Link className="btn" href="/settings">Manage local data</Link>}</span></details>
+ </div>;
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Lordic JavaScript practice sandbox</title>
+</head>
+<body>
+<script>
+"use strict";
+const workerSource = String.raw`
+"use strict";
+const send = self.postMessage.bind(self);
+const stringify = JSON.stringify.bind(JSON);
+const parse = JSON.parse.bind(JSON);
+const keys = Object.keys.bind(Object);
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value !== null && typeof value === "object") return Object.fromEntries(keys(value).sort().map(k => [k, canonical(value[k])]));
+  return value;
+}
+function equal(a,b) {
+  if (a === undefined || typeof a === "function" || typeof a === "symbol") return false;
+  if (typeof a === "number" && !Number.isFinite(a)) return false;
+  if (typeof a !== typeof b || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (a === null || b === null) return a === b;
+  if (typeof a === "object") {
+    const ak=keys(a).sort(), bk=keys(b).sort();
+    return ak.length===bk.length && ak.every((k,i)=>k===bk[i] && equal(a[k],b[k]));
+  }
+  return a===b;
+}
+function display(value) {
+  try { const s=stringify(canonical(value)); return (s===undefined ? String(value) : s).slice(0,500); }
+  catch { return "[non-serializable result]"; }
+}
+self.onmessage = async ({data}) => {
+  const {code,fn,tests}=data;
+  const rows=[];
+  for (const test of tests) {
+    const args=parse(stringify(test.args));
+    const original=parse(stringify(args));
+    try {
+      const f=Function('"use strict";\n'+code+'\n;return typeof '+fn+' === "function" ? '+fn+' : null;')();
+      if (!f) throw new Error("Declare the requested function: "+fn);
+      const actual=await f(...args);
+      const unchanged=equal(args,original);
+      rows.push({passed:equal(actual,test.expected)&&unchanged,actual:test.hidden?"":display(actual),error:unchanged?"":"Input arguments were modified."});
+    } catch (e) {
+      rows.push({passed:false,actual:"",error:test.hidden?"A private practice case failed.":String(e && e.message || e).slice(0,500)});
+    }
+  }
+  send({rows});
+};
+`;
+let started=false;
+addEventListener("message", ({source,data})=>{
+  if(source!==parent || started || !data || data.kind!=="lordic-js-run") return;
+  started=true;
+  const {id,code,fn,tests}=data;
+  const reply = payload => parent.postMessage({kind:"lordic-js-result",id,...payload},"*");
+  if(typeof code!=="string" || code.length>20000 || !/^[A-Za-z_$][\w$]*$/.test(fn) || !Array.isArray(tests) || tests.length>20){
+    reply({error:"Invalid practice request."}); return;
+  }
+  let worker, url, timer;
+  const finish = payload => { clearTimeout(timer); if(worker) worker.terminate(); if(url) URL.revokeObjectURL(url); reply(payload); };
+  try {
+    url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+    worker=new Worker(url);
+    timer=setTimeout(()=>finish({error:"Execution exceeded the 4-second limit."}),4000);
+    worker.onmessage=({data:result})=>finish(result);
+    worker.onerror=()=>finish({error:"JavaScript execution failed."});
+    worker.postMessage({code,fn,tests});
+  } catch(e) { finish({error:"This browser could not start the isolated worker."}); }
+});
+</script>
+</body>
+</html>

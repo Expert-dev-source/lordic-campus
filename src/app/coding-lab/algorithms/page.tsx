@@ -1,0 +1,30 @@
+"use client";
+import {useEffect,useMemo,useState} from "react";
+import Link from "next/link";
+import {trace,parseValues,type Algorithm} from "@/lib/algorithm-trace";
+import {PageHeader,Badge} from "@/components/ui";
+const INFO:Record<Algorithm,{title:string;time:string;space:string;description:string}>={
+ bubble:{title:"Bubble sort",time:"Best O(n), worst O(n²)",space:"O(1) algorithm auxiliary space",description:"Compare adjacent items and swap when out of order. Each completed pass fixes the largest remaining item. Stop early if no swaps occur."},
+ insertion:{title:"Insertion sort",time:"Best O(n), worst O(n²)",space:"O(1) algorithm auxiliary space",description:"Grow a sorted prefix by moving each next item left until it reaches the correct position."},
+ linear:{title:"Linear search",time:"Worst O(n)",space:"O(1) algorithm auxiliary space",description:"Visit each value in order until the target is found. The input need not be sorted."},
+ binary:{title:"Binary search",time:"Worst O(log n) on sorted input",space:"O(1) iterative algorithm auxiliary space",description:"On sorted data, compare the middle item and eliminate half of the remaining interval. The visualizer sorts a copy before searching; this preparation is not free in real programs."}
+};
+export default function AlgorithmsLab(){
+ const [raw,setRaw]=useState("8, 3, 6, 2, 9, 1, 5");
+ const [values,setValues]=useState([8,3,6,2,9,1,5]);
+ const [algorithm,setAlgorithm]=useState<Algorithm>("bubble");
+ const [target,setTarget]=useState("6");
+ const [committedTarget,setCommittedTarget]=useState(6);
+ const [index,setIndex]=useState(0);
+ const [playing,setPlaying]=useState(false);
+ const [error,setError]=useState("");
+ const frames=useMemo(()=>trace(values,algorithm,committedTarget),[values,algorithm,committedTarget]);
+ const frame=frames[Math.min(index,frames.length-1)];
+ useEffect(()=>{if(!playing)return;if(index>=frames.length-1){setPlaying(false);return;}const t=setTimeout(()=>setIndex(i=>Math.min(i+1,frames.length-1)),650);return()=>clearTimeout(t);},[playing,index,frames.length]);
+ const apply=()=>{const parsed=parseValues(raw);if(!parsed||!/^[-+]?\d+$/.test(target.trim())||!Number.isInteger(Number(target))||Math.abs(Number(target))>99){setError("Enter 1–16 comma-separated integers and a target between -99 and 99.");return;}setError("");setPlaying(false);setIndex(0);setValues(parsed);setCommittedTarget(Number(target));};
+ const max=Math.max(1,...frame.values.map(Math.abs));
+ return <div className="space-y-5"><PageHeader title="Algorithm visualizer" subtitle="Trace algorithms one operation at a time and compare their actual work." actions={<Link href="/coding-lab" className="btn">All labs</Link>}/>
+ <section className="card"><div className="grid gap-3 sm:grid-cols-2"><div><label className="label" htmlFor="algorithm">Algorithm</label><select id="algorithm" className="input" value={algorithm} onChange={e=>{setPlaying(false);setIndex(0);setAlgorithm(e.target.value as Algorithm);}}>{Object.entries(INFO).map(([id,v])=><option key={id} value={id}>{v.title}</option>)}</select></div><div><label className="label" htmlFor="values">Input values</label><input id="values" className="input" maxLength={100} value={raw} onChange={e=>setRaw(e.target.value)}/></div><div><label className="label" htmlFor="target">Search target</label><input id="target" className="input" value={target} maxLength={4} onChange={e=>setTarget(e.target.value)}/></div></div><button className="btn btn-primary mt-3" onClick={apply}>Load input</button>{error&&<p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}<p className="mt-4 leading-7">{INFO[algorithm].description}</p><div className="mt-3 flex flex-wrap gap-2"><Badge>{INFO[algorithm].time}</Badge><Badge>{INFO[algorithm].space}</Badge></div><p className="muted mt-2">The recorded visualization itself uses extra memory to store snapshots.</p></section>
+ <section className="card"><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="h3">Step {index+1}/{frames.length}</h2><div className="flex gap-2"><Badge tone="gold">{frame.comparisons} comparisons</Badge><Badge>{frame.writes} array writes</Badge></div></div><div className="mt-4 overflow-x-auto"><div className="flex min-w-max items-end gap-2" aria-label="Array values">{frame.values.map((v,i)=><div key={i} className="flex w-12 flex-col items-center"><span className="font-mono text-sm">{v}</span><div className={`mt-1 w-10 rounded-t ${frame.active.includes(i)?"bg-gold-400":frame.sorted.includes(i)?"bg-emerald-500":"bg-sky-600"}`} style={{height:Math.max(12,Math.abs(v)/max*140)}}/><span className="mt-1 text-xs text-ink-500">{i}</span></div>)}</div></div><p className="muted mt-2">Gold = current comparison; green = fixed or found; blue = other. Bar height represents absolute magnitude; signed values are shown above.</p><p role="status" className="mt-4 rounded-lg bg-ink-50 p-3 text-sm">{frame.note}</p><label className="label mt-3" htmlFor="step">Jump to step</label><input id="step" type="range" min={0} max={frames.length-1} value={index} onChange={e=>{setPlaying(false);setIndex(Number(e.target.value));}} className="w-full"/><div className="mt-3 flex flex-wrap gap-2"><button className="btn" onClick={()=>{setPlaying(false);setIndex(0);}}>Restart</button><button className="btn" disabled={index===0} onClick={()=>{setPlaying(false);setIndex(i=>i-1);}}>Previous</button><button className="btn btn-gold" disabled={index===frames.length-1} onClick={()=>setPlaying(x=>!x)}>{playing?"Pause":"Play"}</button><button className="btn" disabled={index===frames.length-1} onClick={()=>{setPlaying(false);setIndex(i=>i+1);}}>Next step</button></div></section>
+ <section className="card"><h2 className="h3">Compare and explain</h2><p className="mt-2 text-sm">Try sorted, reverse-sorted and duplicate values. Compare bubble and insertion sort, then search for a missing target using linear and binary search. Explain the counts and the cost of sorting before binary search.</p><Link href="/courses/algorithms" className="btn mt-3">Study the algorithms course</Link></section></div>;
+}
