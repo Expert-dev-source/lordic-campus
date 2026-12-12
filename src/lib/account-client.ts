@@ -47,7 +47,7 @@ export async function signIn(email:string,password:string){
  acceptSession(d);
 }
 export async function signOut(){
- const s=getSession();await locked(()=>rawAccount("session","POST",{action:"logout"},s?.token));generation++;publish(null);authChannel()?.postMessage("changed");
+ await locked(()=>rawAccount("session","POST",{action:"logout"}));generation++;publish(null);authChannel()?.postMessage("changed");
 }
 let boot:Promise<Session|null>|null=null;
 async function locked<T>(fn:()=>Promise<T>):Promise<T>{return typeof navigator!=="undefined"&&navigator.locks? navigator.locks.request("campus-auth-v3",fn):fn();}
@@ -55,7 +55,7 @@ export function resumeSession():Promise<Session|null>{
  if(boot)return boot;
  const old=getSession();const start=generation;
  boot=locked(async()=>{
-  try{const d=await rawAccount("session","POST",{action:"resume",refreshToken:old?.refreshToken??""});if(start!==generation)return getSession();const next=decode(d);publish(next);return next;}
+  try{const d=await rawAccount("session","POST",{action:"resume"});if(start!==generation)return getSession();const next=decode(d);publish(next);return next;}
   catch(e){if(start===generation)publish(null);if(e instanceof AccountError&&(e.status===401||e.status===503))return null;throw e;}
  }).finally(()=>{boot=null;});
  return boot;
@@ -67,7 +67,7 @@ export async function freshSession(force=false):Promise<Session|null>{
  const start=generation;
  pending=locked(async()=>{
   try{
-   const d=await rawAccount("session","POST",{action:force?"refresh":"resume",refreshToken:s.refreshToken});
+   const d=await rawAccount("session","POST",{action:"resume"});
    if(start!==generation)return null;
    const next=decode(d);if(next.user.id!==s.user.id)throw new AccountError("Account changed.",401);
    publish(next);return next;

@@ -41,5 +41,4 @@ export function safeReturn(value: string | null | undefined) {
     return u.pathname + u.search + u.hash;
   } catch { return "/dashboard"; }
 }
-export const ACCESS_COOKIE = "campus_access_v3";
-export const REFRESH_COOKIE = "campus_refresh_v3";
+export const SESSION_COOKIE = "campus_session_v1";

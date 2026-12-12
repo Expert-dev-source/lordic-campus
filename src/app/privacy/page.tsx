@@ -26,13 +26,13 @@ export default function Privacy() {
         {
           heading: "Your account",
           body: (
-            <p>Creating an account stores your email address and a protected password record with our account provider, Supabase. Registration does not verify that the email address belongs to you, so use an address you control if you want password recovery to reach you. Session cookies keep you signed in and are used only for authentication. We do not sell account data.</p>
+            <p>Creating an account stores your email address, a hashed password record and a hashed recovery code record in the Lordic Campus database. Lordic does not send email and registration does not verify that the email address belongs to you. Your recovery code is shown once when you register and after each password change; we store only its hash and cannot show it again. Session cookies keep you signed in and are used only for authentication. We do not sell account data.</p>
           ),
         },
         {
           heading: "Cloud backup and sync",
           body: (
-            <p>Nothing from your workspace is uploaded automatically. If you create a cloud backup, a copy of your workspace is stored in Supabase under your account, protected by per-user access rules. Automatic sync only runs after you turn it on, and conflicting changes pause sync instead of overwriting your work. You can restore or delete the cloud copy from the <Link href="/account" className="underline">student account</Link> page at any time. Deleting the cloud copy does not delete work stored in your browser.</p>
+            <p>Nothing from your workspace is uploaded automatically. If you create a cloud backup, a copy of your workspace is stored in the Lordic Campus database under your account, and the server only returns it to your signed-in account. Automatic sync only runs after you turn it on, and conflicting changes pause sync instead of overwriting your work. You can restore or delete the cloud copy from the <Link href="/account" className="underline">student account</Link> page at any time. Deleting the cloud copy does not delete work stored in your browser.</p>
           ),
         },
         {
