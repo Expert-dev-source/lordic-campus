@@ -16,7 +16,7 @@ npm start         # serves on http://localhost:3000
 
 Development: `npm run dev`. Tests: `npm test` (needs `python3` on PATH for the content tests). Type check: `npm run typecheck`.
 
-Guest learning requires no database, accounts or environment variables. Optional cloud backups use Supabase. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
+The catalogue, course syllabuses, sample lesson, about, pricing, privacy, terms and help pages are public. Lordic Campus is currently free to use; studying needs a free confirmed-email account. Copy `.env.example` to `.env.local` for account features. Optional cloud backups use Supabase. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
 
 ## Engineering Journey
 

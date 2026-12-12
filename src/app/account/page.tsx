@@ -6,6 +6,7 @@ import {useStore,GUEST_KEY} from "@/lib/store";
 import {useCloudSync} from "@/lib/cloud-sync";
 import {acceptSession,getSession,rawAccount,signIn,signOut,resumeSession} from "@/lib/account-client";
 import {PageHeader} from "@/components/ui";
+import {COURSE_BY_ID} from "@/data/courses";
 
 export default function AccountPage(){
  const {ownerId,importJson,storageWarning}=useStore();
@@ -17,11 +18,16 @@ export default function AccountPage(){
  const [mode,setMode]=useState<"login"|"signup"|"recover">("login");
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
+ const [consent,setConsent]=useState(false);
+ const [nextCourse,setNextCourse]=useState<string|null>(null);
  const confirmDialog=useRef<HTMLDialogElement>(null);
  const [action,setAction]=useState<"save"|"restore"|"delete"|"guest"|"logout"|null>(null);
  useEffect(()=>{
   let live=true;
   const params=new URLSearchParams(window.location.search);if(params.get("mode")==="signup")setMode("signup");
+  const next=params.get("next")??"";const courseMatch=next.match(/^\/courses\/([^/?#]+)/);const academicMatch=next.match(/^\/academic\/([^/?#]+)/);
+  if(courseMatch&&COURSE_BY_ID[courseMatch[1]])setNextCourse(COURSE_BY_ID[courseMatch[1]].title);
+  else if(academicMatch)setNextCourse("your lesson");
   if(ownerId&&params.has("next")){void resumeSession().then(s=>{if(live&&s)window.location.replace(safeReturn(params.get("next")));}).catch(()=>{if(live)setMessage("Unable to refresh your session. Try signing in again.");});return()=>{live=false;};}
   if(new URLSearchParams(window.location.search).get("reset")==="success"){setMessage("Password updated. Sign in with your new password.");window.history.replaceState(null,"",window.location.pathname);}
   if(window.location.hash.includes("access_token=")||window.location.hash.includes("error="))window.history.replaceState(null,"",window.location.pathname);
@@ -61,15 +67,17 @@ export default function AccountPage(){
  }
  const disabled=busy||sync.busy;
  return <div className="mx-auto max-w-3xl space-y-5">
-  <PageHeader title="Student account" subtitle="Manage your profile and saved progress."/>
+  <PageHeader title={ownerId?"Student account":nextCourse?"Sign in to study "+nextCourse:"Student account"} subtitle={ownerId?"Manage your profile and saved progress.":nextCourse?"A free account opens the lessons, practice and progress tracking. The syllabus stays free to read without one.":"Free to use. Browse courses and syllabuses without an account; sign in to study."}/>
   {!ownerId?<section className="card">
-   {configured===false?<p className="text-sm">Account service unavailable. You can still browse the public course catalogue.</p>:<>
+   {configured===false?<div className="text-sm leading-6"><p>Account service is unavailable right now, so sign-in and registration are paused.</p><p className="mt-2">You can still browse the <Link href="/courses" className="underline">course catalogue</Link>, read syllabuses and try the <Link href="/preview" className="underline">sample lesson</Link>. If this keeps happening, tell us through <Link href="/help" className="underline">Help and support</Link>.</p></div>:<>
    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
    <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();void submit();}}>
     <div><label className="label" htmlFor="account-email">Email</label><input id="account-email" className="input" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
-    {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)}/></div>}
-    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true}>{busy?"Working…":mode==="recover"?"Send recovery link":mode==="signup"?"Register":"Sign in"}</button>
-    <p className="muted">Guest progress is kept separately and is never uploaded automatically.</p>
+    {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} aria-describedby={mode==="signup"?"password-rules":undefined} value={password} onChange={e=>setPassword(e.target.value)}/>{mode==="signup"&&<p id="password-rules" className="muted mt-1">At least 10 characters. A short phrase you can remember works well. You will confirm your email before signing in.</p>}</div>}
+    {mode==="recover"&&<p className="muted">Enter the email on your account and we will send a password reset link to that inbox. There is no recovery code to find. The link expires, so use it soon after it arrives and check spam if you cannot see it.</p>}
+    {mode==="signup"&&<label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={consent} onChange={e=>setConsent(e.target.checked)} required/><span>I agree to the <Link href="/terms" className="underline">terms of use</Link> and have read the <Link href="/privacy" className="underline">privacy notice</Link>.</span></label>}
+    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true||!/^\S+@\S+\.\S+$/.test(email.trim())||(mode==="signup"&&(password.length<10||!consent))||(mode==="login"&&!password)}>{busy?"Working…":mode==="recover"?"Send reset link":mode==="signup"?"Create free account":"Sign in"}</button>
+    <p className="muted">Your workspace saves on this device by default. Cloud backup is optional and only starts when you create one. <Link href="/privacy" className="underline">How your data is handled</Link></p>
    </form></>}
   </section>:<>
    <section className="card flex items-center gap-3"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-base font-semibold text-white">{user?.email?.[0]?.toUpperCase()??"S"}</div><div className="min-w-0 flex-1"><p className="text-xs text-slate-500">Signed in as</p><p className="truncate text-sm font-semibold" title={user?.email}>{user?.email}</p></div><button className="btn btn-sm shrink-0" disabled={disabled} onClick={()=>setAction("logout")}>Sign out</button></section>
@@ -86,6 +94,6 @@ export default function AccountPage(){
   </>}
   <dialog ref={confirmDialog} aria-label="Confirm account action" onCancel={e=>{if(disabled)e.preventDefault();else setAction(null);}} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-black/50"><h2 className="mb-3 text-lg font-semibold">Confirm action</h2><p className="text-sm leading-6">{action==="save"?"Replace your cloud backup with this student workspace?":action==="restore"?"Replace this student's local workspace with the cloud backup? Export current work first.":action==="delete"?"Delete the cloud backup and pause sync? Local work is retained.":action==="guest"?"Replace this student workspace with the guest workspace and pause sync?":"Sign out and return to the public homepage? Unsynced student work remains stored on this device."}</p><div className="mt-3 flex gap-2"><button className="btn btn-primary" disabled={disabled} onClick={()=>void confirm()}>Confirm</button><button className="btn" disabled={disabled} onClick={()=>setAction(null)}>Cancel</button></div></dialog>
   {message&&<p className="card text-sm" role="status">{message}</p>}
-  <details className="card"><summary className="cursor-pointer text-sm font-semibold">Privacy and shared devices</summary><p className="mt-2 text-sm leading-6">Guest and student workspaces are separated in the app. Local browser storage is not encrypted; anyone with access to the browser profile or developer tools may still access stored files. Export and clear local student data before using a public device, and sign out when finished. Cloud grades are practice records, not independently verified qualifications.</p><Link className="btn mt-3" href="/settings">Manage local data</Link></details>
+  <details className="card"><summary className="cursor-pointer text-sm font-semibold">Privacy and shared devices</summary><p className="mt-2 text-sm leading-6">Guest and student workspaces are separated in the app. Local browser storage is not encrypted; anyone with access to the browser profile or developer tools may still access stored files. Export and clear local student data before using a public device, and sign out when finished. Cloud grades are practice records, not independently verified qualifications.</p><span className="mt-3 flex flex-wrap gap-2"><Link className="btn" href="/privacy">Read the privacy notice</Link>{ownerId&&<Link className="btn" href="/settings">Manage local data</Link>}</span></details>
  </div>;
 }

@@ -4,9 +4,8 @@ import {usePathname} from "next/navigation";
 import {useStore} from "@/lib/store";
 import {widgetsFor} from "@/lib/widget-placement";
 const SRC="https://widgetflow.co/widget.min.js";
-// WidgetFlow's script installs document-wide listeners. Removing the script tag
-// alone is not a teardown. Use a document navigation when leaving an embedded
-// page, rather than allowing old widget instances to leak to other routes.
+// The embed installs document-wide listeners, so leaving an embedded page uses
+// a document navigation instead of letting instances leak to other routes.
 export default function CampusWidgets(){
  const path=usePathname(),{ownerId}=useStore();
  const mounted=useRef<{path:string;owner:string|null}|null>(null);

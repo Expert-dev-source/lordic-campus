@@ -88,7 +88,7 @@ export async function POST(request:NextRequest) {
         const user=await authenticatedUser(data.access_token);
         if(user)return sessionReply(data,user);
       }
-      return reply({message:"Account created. You can now sign in."});
+      return reply({message:"Account created. Check your email to confirm your address, then sign in."});
     }
     if(typeof data.access_token!=="string"||typeof data.refresh_token!=="string"||typeof data.expires_in!=="number")return reply({error:"Unable to sign in. Check your email and password."},401);
     const user=await authenticatedUser(data.access_token);

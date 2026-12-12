@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {publicPage} from "@/lib/access-policy";
+import {knownPage,publicPage} from "@/lib/access-policy";
 import {usePathname} from "next/navigation";
 import {useEffect,useRef,useState} from "react";
 import {useStore} from "@/lib/store";
@@ -19,6 +19,15 @@ function NavLink({item,path,onNavigate}:{item:NavItem;path:string;onNavigate?:()
 function Navigation({path,onNavigate}:{path:string;onNavigate?:()=>void}){
  return <nav aria-label="Primary navigation" className="space-y-5">{NAV_GROUPS.map(g=><section key={g.label} aria-label={g.label}><p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-ink-400">{g.label}</p><div className="space-y-0.5">{g.items.map(n=><NavLink key={n.href} item={n} path={path} onNavigate={onNavigate}/>)}</div></section>)}</nav>;
 }
+function Footer({slim=false}:{slim?:boolean}){
+ const year=new Date().getFullYear();
+ if(slim)return <footer className="no-print mt-10 border-t border-slate-200 pt-4 text-xs text-ink-500"><nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-2"><Link href="/about" className="underline">About</Link><Link href="/pricing" className="underline">Pricing</Link><Link href="/privacy" className="underline">Privacy</Link><Link href="/terms" className="underline">Terms</Link><Link href="/help" className="underline">Help</Link><span>© {year} Lordic. Lordic Campus is a learning platform, not an accredited university.</span></nav></footer>;
+ return <footer className="no-print mt-14 border-t border-slate-200 bg-white"><div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-3">
+  <div><p className="flex items-center gap-2 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-lg bg-gold-400 text-ink-950">L</span>Lordic Campus</p><p className="muted mt-3 leading-6">A software engineering learning platform by Lordic, founded by Obadasa Kayode Benjamin. Free to use. Not an accredited university.</p></div>
+  <nav aria-label="Explore"><p className="h3">Explore</p><ul className="mt-3 space-y-2 text-sm"><li><Link href="/courses" className="underline">Course library</Link></li><li><Link href="/preview" className="underline">Sample lesson</Link></li><li><Link href="/getting-started" className="underline">Getting started</Link></li><li><Link href="/upcoming-courses" className="underline">Upcoming courses</Link></li><li><Link href="/pricing" className="underline">Pricing</Link></li></ul></nav>
+  <nav aria-label="Company"><p className="h3">Lordic</p><ul className="mt-3 space-y-2 text-sm"><li><Link href="/about" className="underline">About Lordic Campus</Link></li><li><Link href="/help" className="underline">Help and support</Link></li><li><Link href="/privacy" className="underline">Privacy notice</Link></li><li><Link href="/terms" className="underline">Terms of use</Link></li><li><Link href="/account" className="underline">Student account</Link></li></ul></nav>
+ </div><div className="border-t border-slate-100"><p className="mx-auto max-w-6xl px-4 py-4 text-xs text-ink-500">© {year} Lordic. Course codes, credit units and semester placements must be confirmed with your own institution.</p></div></footer>;
+}
 export default function Shell({children}:{children:React.ReactNode}){
  const path=usePathname(),isIde=path==="/ide";
  const {ownerId,state,storageWarning}=useStore();
@@ -30,10 +39,10 @@ export default function Shell({children}:{children:React.ReactNode}){
  const openMenu=()=>{if(menu.current&&!menu.current.open)menu.current.showModal();};
  useEffect(()=>{menu.current?.close();search.current?.close();},[path]);
  useEffect(()=>{const handler=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();menu.current?.close();openSearch();}};window.addEventListener("keydown",handler);return()=>window.removeEventListener("keydown",handler);},[]);
- useEffect(()=>{if(!ownerId&&!publicPage(path)){window.location.replace("/account?next="+encodeURIComponent(window.location.pathname+window.location.search));}},[ownerId,path]);
+ useEffect(()=>{if(!ownerId&&knownPage(path)&&!publicPage(path)){window.location.replace("/account?next="+encodeURIComponent(window.location.pathname+window.location.search));}},[ownerId,path]);
  if(!ownerId){
-  if(!publicPage(path))return <main id="main" className="p-6 text-center" role="status">Opening sign-in…</main>;
-  return <div className="min-h-dvh bg-paper"><header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3"><Link href="/" className="flex items-center gap-2 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-lg bg-gold-400 text-ink-950">L</span>Lordic Campus</Link><nav aria-label="Public navigation" className="flex items-center gap-3 text-sm"><Link href="/courses">Courses</Link><Link href="/help">Help</Link><Link href="/account" className="btn btn-sm btn-primary">Sign in</Link></nav></div></header><main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:py-10">{children}</main></div>;
+  if(knownPage(path)&&!publicPage(path))return <main id="main" className="mx-auto max-w-6xl px-4 py-16 text-center" role="status"><span className="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-gold-400 font-semibold text-ink-950">L</span><p className="mt-4 text-sm text-ink-500">Taking you to sign in…</p></main>;
+  return <div className="flex min-h-dvh flex-col bg-paper"><header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3"><Link href="/" className="flex items-center gap-2 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-lg bg-gold-400 text-ink-950">L</span>Lordic Campus</Link><nav aria-label="Public navigation" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"><Link href="/courses">Courses</Link><Link href="/pricing">Pricing</Link><Link href="/about">About</Link><Link href="/help">Help</Link><Link href="/account" className="btn btn-sm btn-primary">Sign in</Link></nav></div></header><main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-10">{children}</main><Footer/></div>;
  }
  const status=ownerId?(sync.enabled?"Cloud sync · "+sync.status:sync.status==="conflict"?"Sync conflict":"Local student workspace"):"Guest workspace";
  return <div className={"min-h-screen bg-paper lg:grid "+(isIde?"lg:grid-cols-[64px_minmax(0,1fr)]":"lg:grid-cols-[248px_minmax(0,1fr)]")}>
@@ -51,7 +60,7 @@ export default function Shell({children}:{children:React.ReactNode}){
    <main id="main" className={"min-w-0 "+(isIde?"px-2 pb-5 pt-3 sm:px-4":"px-3 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-6 lg:pb-10 lg:pt-7")}><div className={isIde?"mx-auto max-w-[1800px]":"mx-auto max-w-6xl"}>
     {storageWarning&&<p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{storageWarning} <Link href="/settings" className="underline">Export data</Link></p>}
     {ownerId&&sync.status==="conflict"&&<p role="alert" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">Cloud sync needs your attention. <Link href="/account" className="underline">Review both copies</Link></p>}
-    {children}</div></main>
+    {children}{!isIde&&<Footer slim/>}</div></main>
   </div>
   {!isIde&&<nav aria-label="Quick navigation" className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200 bg-white px-2 pt-1 lg:hidden" style={{paddingBottom:"env(safe-area-inset-bottom, 0px)"}}>{MOBILE_NAV.map(n=><Link key={n.href} href={n.href} aria-current={activeRoute(path,n.href)?"page":undefined} className={"flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md text-[10px] "+(activeRoute(path,n.href)?"font-semibold text-ink-950 bg-gold-50":"text-ink-500")}><Icon name={n.icon}/>{n.short??n.label}</Link>)}<button type="button" onClick={openMenu} className="flex min-h-12 flex-col items-center justify-center gap-0.5 text-[10px] text-ink-500"><Icon name="menu"/>More</button></nav>}
   <dialog ref={menu} aria-label="Campus navigation" className="fixed inset-y-0 left-0 right-auto m-0 h-[100dvh] max-h-none w-[min(320px,90vw)] max-w-none bg-ink-950 p-4 text-white backdrop:bg-black/55"><div className="mb-5 flex items-center justify-between gap-2"><Logo/><button type="button" aria-label="Close navigation" className="min-h-10 px-2 text-sm" onClick={()=>menu.current?.close()}>Close</button></div><button className="mb-5 flex w-full items-center gap-2 rounded-lg border border-ink-700 px-3 py-3 text-sm" onClick={()=>{menu.current?.close();openSearch();}}><Icon name="search"/>Find a page</button><Navigation path={path} onNavigate={()=>menu.current?.close()}/></dialog>

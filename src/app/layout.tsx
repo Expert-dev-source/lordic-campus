@@ -6,11 +6,26 @@ import Shell from "@/components/Shell";
 import CampusWidgets from "@/components/CampusWidgets";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
+const DESCRIPTION = "Lordic Campus is a free software engineering learning platform for students: guided lessons from 100 to 500 level, browser coding practice, projects and a student community.";
 export const metadata: Metadata = {
-  title: { default: "Lordic Campus", template: "%s · Lordic Campus" },
-  description: "Lordic Campus: a personal interactive university for Software Engineering. Learn, practise, examine and build.",
+  metadataBase: new URL("https://lordic-campus.vercel.app"),
+  title: { default: "Lordic Campus · Software engineering learning platform", template: "%s · Lordic Campus" },
+  description: DESCRIPTION,
   applicationName: "Lordic Campus",
-  appleWebApp: { capable: true, title: "Lordic", statusBarStyle: "default" },
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "Lordic Campus",
+    title: "Lordic Campus · Learn engineering by building real software",
+    description: DESCRIPTION,
+    url: "https://lordic-campus.vercel.app",
+  },
+  twitter: {
+    card: "summary",
+    title: "Lordic Campus · Learn engineering by building real software",
+    description: DESCRIPTION,
+  },
+  appleWebApp: { capable: true, title: "Lordic Campus", statusBarStyle: "default" },
   icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#111827" };

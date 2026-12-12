@@ -86,7 +86,7 @@ export const COURSES: Course[] = [
     "HCI fundamentals|User research|Usability principles|Accessibility|Interaction design|Wireframes|Prototypes|Usability testing|Interface evaluation|Design iteration", "provisional", { practical: "Design and evaluate the interface for an educational application." }),
   c(200, "web-db", "Web Technologies and Databases", "HTML, CSS, JavaScript, HTTP and relational database foundations (where included in the programme).",
     "HTML|CSS|JavaScript|HTTP|Browser and server fundamentals|Forms and validation|APIs|Client-server applications|Data and information|Relational database concepts|Tables and relationships|Primary and foreign keys|Introductory SQL|Database modelling", "supplementary"),
-  c(200, "l200-additional", "Additional Level 200 Areas", "University-dependent areas: confirm with your institution.",
+  c(200, "l200-additional", "Level 200 Institution-Dependent Areas", "Areas some universities require at this level. Confirm with your institution which of these apply to you.",
     "Mathematical methods|Differential equations|Statistical computing|Entrepreneurship|Innovation|Practical computing laboratories|Industrial training or SIWES (where required)|University-required general studies", "confirm"),
   // ---------- LEVEL 300
   c(300, "data-structures", "Data Structures", "Core structures and how to choose between them.",
@@ -105,7 +105,7 @@ export const COURSES: Course[] = [
     "AI problem formulation|Search strategies|Knowledge representation|Reasoning|Machine learning foundations|Evaluation|Limitations and bias|Responsible AI", "provisional"),
   c(300, "cybersecurity", "Cybersecurity Foundations", "Defensive security principles. All practical work must use authorised environments.",
     "Security principles|Threat modelling|Authentication|Authorisation|Password security|Secure coding|Common web vulnerabilities|Data privacy|Security testing|Defensive incident response", "provisional"),
-  c(300, "l300-additional", "Additional Level 300 Areas", "Programme-dependent areas: confirm with your institution.",
+  c(300, "l300-additional", "Level 300 Institution-Dependent Areas", "Areas some programmes require at this level. Confirm with your institution which of these apply to you.",
     "Formal languages and automata|Systems programming|Programming paradigms|Machine learning|Numerical analysis|Practical laboratories|Industrial training", "confirm"),
   // ---------- LEVEL 400
   c(400, "testing-qa", "Software Testing and Quality Assurance", "Plan, design, automate and report testing.",
@@ -118,7 +118,7 @@ export const COURSES: Course[] = [
     "Cost estimation|Feasibility|Risk analysis|Cost-benefit analysis|Maintenance costs|Resource planning|Engineering trade-offs", "supplementary"),
   c(400, "compilers", "Compiler Construction", "How source code becomes executable (where included).",
     "Lexical analysis|Parsing|Syntax trees|Semantic analysis|Intermediate representations|Code generation|Optimisation concepts", "supplementary"),
-  c(400, "l400-additional", "Additional Level 400 Areas", "University-dependent areas: confirm with your institution.",
+  c(400, "l400-additional", "Level 400 Institution-Dependent Areas", "Areas some universities require at this level. Confirm with your institution which of these apply to you.",
     "Computer graphics|Content management systems|E-business systems|Industrial training|Advanced electives", "confirm"),
   // ---------- LEVEL 500
   c(500, "maintenance-cm", "Software Maintenance and Configuration Management", "Keeping software healthy over time.",
@@ -133,7 +133,7 @@ export const COURSES: Course[] = [
     "Threads and tasks|Race conditions|Locks and synchronisation|Deadlocks|Concurrent algorithms|Distributed systems concepts|Testing concurrent applications", "supplementary"),
   c(500, "fyp", "Final-Year Project", "A guided capstone from problem selection to defence.",
     "Problem selection|Proposal|Literature review|Requirements|System design|Implementation plan|Development|Testing|Evaluation|Documentation|Demonstration|Final presentation and defence", "provisional"),
-  c(500, "l500-additional", "Other Potential Level 500 Requirements", "University-dependent: confirm with your institution.",
+  c(500, "l500-additional", "Level 500 Institution-Dependent Areas", "Areas some universities require at this level. Confirm with your institution which of these apply to you.",
     "Ethics and legal issues in computing|Mobile application development|Formal methods|Programming language semantics|Internet of Things|AI for social good|Additional electives and general studies", "confirm"),
 ];
 
