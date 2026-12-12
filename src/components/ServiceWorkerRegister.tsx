@@ -3,15 +3,20 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+function worker() {
+  try { return "serviceWorker" in navigator ? navigator.serviceWorker : null; }
+  catch { return null; }
+}
+
 export default function ServiceWorkerRegister() {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
   pathnameRef.current = pathname;
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-
-    const serviceWorker = navigator.serviceWorker;
+    if (process.env.NODE_ENV !== "production") return;
+    const serviceWorker = worker();
+    if (!serviceWorker) return;
     const cacheCurrentPage = () => {
       serviceWorker.controller?.postMessage({
         type: "CACHE_PAGE",
@@ -58,8 +63,8 @@ export default function ServiceWorkerRegister() {
   }, []);
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.controller?.postMessage({
+    if (process.env.NODE_ENV === "production") {
+      worker()?.controller?.postMessage({
         type: "CACHE_PAGE",
         path: pathname,
       });

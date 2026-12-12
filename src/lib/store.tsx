@@ -3,6 +3,7 @@ import React,{createContext,useCallback,useContext,useEffect,useMemo,useRef,useS
 import {validateWorkspace} from "./workspace-validation";
 import {DEFAULT_STATE,merge,type State} from "./state";
 import {getSession,subscribeSession,resumeSession} from "./account-client";
+import CampusLoading from "@/components/CampusLoading";
 export * from "./state";
 export const GUEST_KEY="lordic-campus-v1";
 export const workspaceKey=(id:string|null)=>id?GUEST_KEY+":student:"+id:GUEST_KEY;
@@ -11,7 +12,7 @@ const StoreCtx=createContext<Ctx|null>(null);
 export function StoreProvider({children}:{children:React.ReactNode}){
  const [owner,setOwner]=useState<string|null|undefined>(undefined);
  useEffect(()=>{let live=true;const read=()=>{if(live)setOwner(getSession()?.user.id??null);};const unsubscribe=subscribeSession(read);void resumeSession().catch(()=>{}).finally(read);return()=>{live=false;unsubscribe();};},[]);
- if(owner===undefined)return <div className="p-8 text-center text-ink-500" role="status">Opening your workspace…</div>;
+ if(owner===undefined)return <CampusLoading/>;
  return <ScopedStore key={owner??"guest"} ownerId={owner}>{children}</ScopedStore>;
 }
 function ScopedStore({children,ownerId}:{children:React.ReactNode;ownerId:string|null}){
@@ -59,6 +60,6 @@ function ScopedStore({children,ownerId}:{children:React.ReactNode;ownerId:string
   try{const v=JSON.parse(json);if(!validateWorkspace(v))return "This file is not a supported Lordic Campus export.";if(blocked.current)return "Local storage is blocked. Export the original data and clear or reload this workspace before importing.";setState(merge(v));return null;}catch{return "The file could not be read.";}
  },[]);
  const value=useMemo(()=>({state,ready,ownerId,storageWarning,update,reset,exportJson,importJson,recoverRaw}),[state,ready,ownerId,storageWarning,update,reset,exportJson,importJson,recoverRaw]);
- return <StoreCtx.Provider value={value}>{ready?children:<div className="p-8 text-center text-ink-500" role="status">Loading your workspace…</div>}</StoreCtx.Provider>;
+ return <StoreCtx.Provider value={value}>{ready?children:<CampusLoading/>}</StoreCtx.Provider>;
 }
 export function useStore(){const c=useContext(StoreCtx);if(!c)throw new Error("useStore must be used inside StoreProvider");return c;}
