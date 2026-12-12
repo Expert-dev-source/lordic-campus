@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 const STEPS = [
   ["01", "Browse before you join", "Read course syllabuses and try the sample lesson. Everything is free, and no account is needed to look around.", "/courses", "Explore courses"],
-  ["02", "Create your free account", "Register with an email and a password of at least 10 characters and your study workspace opens straight away. No confirmation email, no codes.", "/account?mode=signup", "Create account"],
+  ["02", "Create your free account", "Register with an email and a password of at least 10 characters and your study workspace opens straight away. No email is sent. Save the recovery code shown once, because it is the only way to reset a forgotten password.", "/account?mode=signup", "Create account"],
   ["03", "Choose your starting point", "Beginners start with computing foundations and Computer Programming I. Further along, pick the guided subject that matches your current level.", "/courses", "Find your subject"],
   ["04", "Build your first website", "Use the counter starter in Campus Code and test the phone, tablet and desktop views.", "/ide", "Open Campus Code"],
   ["05", "Back up your work", "Your workspace saves on this device. Create a cloud backup on the account page to continue across devices.", "/account", "Student account"],

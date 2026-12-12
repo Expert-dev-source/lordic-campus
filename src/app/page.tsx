@@ -12,7 +12,7 @@ const CARDS = [
 
 const STEPS = [
   ["Browse free", "Explore the catalogue, read full syllabuses and try a sample lesson. No account and no card."],
-  ["Create your account", "Register with an email and password and your study workspace opens straight away."],
+  ["Create your account", "Register with an email and password and your study workspace opens straight away. No email is sent; save the recovery code shown once."],
   ["Study and build", "Work through lessons, run code in your browser, complete projects and track your progress."],
   ["Back up when ready", "Your work saves on your device by default. Turn on cloud backup to continue across devices."],
 ];

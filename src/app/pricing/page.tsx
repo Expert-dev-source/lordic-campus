@@ -30,7 +30,7 @@ export default function Pricing() {
         {
           heading: "Why an account is still needed to study",
           body: (
-            <p>Browsing is open to everyone. Studying needs a free account so your progress, notes, code drafts and community access belong to you and can be backed up. Creating an account only asks for an email address and a password, and you are signed in straight away. There is no confirmation email and no code.</p>
+            <p>Browsing is open to everyone. Studying needs a free account so your progress, notes, code drafts and community access belong to you and can be backed up. Creating an account only asks for an email address and a password, and you are signed in straight away. No email is sent. You are shown a recovery code once to save for password resets.</p>
           ),
         },
         {

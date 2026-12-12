@@ -19,6 +19,11 @@ export default function AccountPage(){
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState("");
  const [consent,setConsent]=useState(false);
+ const [recoveryCode,setRecoveryCode]=useState("");
+ const [savedCode,setSavedCode]=useState(false);
+ const [codeInput,setCodeInput]=useState("");
+ const [currentPassword,setCurrentPassword]=useState("");
+ const [newPassword,setNewPassword]=useState("");
  const [nextCourse,setNextCourse]=useState<string|null>(null);
  const confirmDialog=useRef<HTMLDialogElement>(null);
  const [action,setAction]=useState<"save"|"restore"|"delete"|"guest"|"logout"|null>(null);
@@ -29,8 +34,6 @@ export default function AccountPage(){
   if(courseMatch&&COURSE_BY_ID[courseMatch[1]])setNextCourse(COURSE_BY_ID[courseMatch[1]].title);
   else if(academicMatch)setNextCourse("your lesson");
   if(ownerId&&params.has("next")){void resumeSession().then(s=>{if(live&&s)window.location.replace(safeReturn(params.get("next")));}).catch(()=>{if(live)setMessage("Unable to refresh your session. Try signing in again.");});return()=>{live=false;};}
-  if(new URLSearchParams(window.location.search).get("reset")==="success"){setMessage("Password updated. Sign in with your new password.");window.history.replaceState(null,"",window.location.pathname);}
-  if(window.location.hash.includes("access_token=")||window.location.hash.includes("error="))window.history.replaceState(null,"",window.location.pathname);
   fetch("/api/account/session",{cache:"no-store"}).then(async r=>{const d=await r.json();if(live)setConfigured(d.configured===true);}).catch(()=>{if(live)setConfigured(false);});
   return()=>{live=false;};
  },[ownerId]);
@@ -38,16 +41,28 @@ export default function AccountPage(){
  async function submit(){
   setBusy(true);setMessage("");
   try{
-   if(mode==="recover"){const d=await rawAccount("session","POST",{action:"recover",email:email.trim()});setMessage(d.message);return;}
+   if(mode==="recover"){
+    const d=await rawAccount("session","POST",{action:"recover",email:email.trim(),recoveryCode:codeInput.trim(),password});
+    acceptSession(d);setRecoveryCode(d.recoveryCode);setSavedCode(false);setPassword("");setCodeInput("");
+    setMessage("Password updated and you are signed in. Save your new recovery code below. Your old code no longer works.");
+    return;
+   }
    if(mode==="signup"){
     const d=await rawAccount("session","POST",{action:"signup",email:email.trim(),password});
-    if(d.user&&typeof d.expiresIn==="number"){
-     acceptSession(d);window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")));return;
-    }
-    setMessage(d.message??"Account created. You can now sign in.");setMode("login");setPassword("");
+    acceptSession(d);setRecoveryCode(d.recoveryCode);setSavedCode(false);setPassword("");
+    setMessage("Account created and you are signed in. Save your recovery code below before you continue.");
+    return;
    }
    else{await signIn(email.trim(),password);setPassword("");window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")));}
   }catch(e){setMessage(e instanceof Error?e.message:"Account operation failed.");}finally{setBusy(false);}
+ }
+ async function changePassword(){
+  setBusy(true);setMessage("");
+  try{
+   const d=await rawAccount("session","POST",{action:"change",currentPassword,password:newPassword});
+   setRecoveryCode(d.recoveryCode);setSavedCode(false);setCurrentPassword("");setNewPassword("");
+   setMessage("Password changed. Other sessions were signed out. Save your new recovery code below.");
+  }catch(e){setMessage(e instanceof Error?e.message:"Password change failed.");}finally{setBusy(false);}
  }
  async function confirm(){
   setBusy(true);setMessage("");
@@ -68,15 +83,26 @@ export default function AccountPage(){
  const disabled=busy||sync.busy;
  return <div className="mx-auto max-w-3xl space-y-5">
   <PageHeader title={ownerId?"Student account":nextCourse?"Sign in to study "+nextCourse:"Student account"} subtitle={ownerId?"Manage your profile and saved progress.":nextCourse?"A free account opens the lessons, practice and progress tracking. The syllabus stays free to read without one.":"Free to use. Browse courses and syllabuses without an account; sign in to study."}/>
-  {!ownerId?<section className="card">
+  {recoveryCode&&<section className="card border-amber-300 bg-amber-50">
+   <h2 className="text-lg font-semibold tracking-tight">Save your recovery code</h2>
+   <p className="mt-1 text-sm leading-6">This code is shown once and is never sent to you. It is the only way to reset your password if you forget it, because Lordic Campus does not send email. Write it down or save it in a password manager. Anyone with this code can reset your password, so keep it private.</p>
+   <p className="mt-3 select-all break-all rounded-lg bg-white p-3 text-center font-mono text-lg font-semibold tracking-wider">{recoveryCode}</p>
+   <div className="mt-3 flex flex-wrap items-center gap-3">
+    <button type="button" className="btn" onClick={()=>{void navigator.clipboard?.writeText(recoveryCode).then(()=>setMessage("Recovery code copied.")).catch(()=>setMessage("Copy failed. Write the code down instead."));}}>Copy code</button>
+    <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4" checked={savedCode} onChange={e=>setSavedCode(e.target.checked)}/>I have saved this code</label>
+    <button type="button" className="btn btn-gold" disabled={!savedCode} onClick={()=>window.location.replace(safeReturn(new URLSearchParams(window.location.search).get("next")))}>Continue</button>
+   </div>
+  </section>}
+  {!ownerId&&!recoveryCode?<section className="card">
    {configured===false?<div className="text-sm leading-6"><p>Account service is unavailable right now, so sign-in and registration are paused.</p><p className="mt-2">You can still browse the <Link href="/courses" className="underline">course catalogue</Link>, read syllabuses and try the <Link href="/preview" className="underline">sample lesson</Link>. If this keeps happening, tell us through <Link href="/help" className="underline">Help and support</Link>.</p></div>:<>
-   <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");}}>Forgot password</button></div>
+   <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className={mode==="login"?"btn btn-primary":"btn"} onClick={()=>setMode("login")}>Sign in</button><button type="button" disabled={busy} className={mode==="signup"?"btn btn-primary":"btn"} onClick={()=>setMode("signup")}>Create account</button><button type="button" disabled={busy} className={mode==="recover"?"btn btn-primary":"btn"} onClick={()=>{setMode("recover");setPassword("");setCodeInput("");}}>Forgot password</button></div>
    <form className="mt-5 space-y-4" onSubmit={e=>{e.preventDefault();void submit();}}>
     <div><label className="label" htmlFor="account-email">Email</label><input id="account-email" className="input" type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></div>
-    {mode!=="recover"&&<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="signup"?10:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} aria-describedby={mode==="signup"?"password-rules":undefined} value={password} onChange={e=>setPassword(e.target.value)}/>{mode==="signup"&&<p id="password-rules" className="muted mt-1">At least 10 characters. A short phrase you can remember works well. Your account opens straight away, no email confirmation step.</p>}</div>}
-    {mode==="recover"&&<p className="muted">Enter the email on your account and we will send a password reset link to that inbox. There is no recovery code to find. The link expires, so use it soon after it arrives and check spam if you cannot see it.</p>}
+    {<div><label className="label" htmlFor="account-password">Password</label><input id="account-password" className="input" type="password" required minLength={mode==="login"?1:10} maxLength={128} autoComplete={mode==="login"?"current-password":"new-password"} aria-describedby={mode!=="login"?"password-rules":undefined} value={password} onChange={e=>setPassword(e.target.value)}/>{mode!=="login"&&<p id="password-rules" className="muted mt-1">At least 10 characters. A short phrase you can remember works well.{mode==="signup"?" Your account opens straight away. No email is sent and there is no confirmation step.":""}</p>}</div>}
+    {mode==="recover"&&<><div><label className="label" htmlFor="account-recovery">Recovery code</label><input id="account-recovery" className="input font-mono" required maxLength={64} autoComplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" value={codeInput} onChange={e=>setCodeInput(e.target.value)}/></div>
+    <p className="muted">Enter the recovery code shown when you created your account, then choose a new password. Lordic Campus does not send email, so there is no reset link. Without the code, the password cannot be reset.</p></>}
     {mode==="signup"&&<label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" className="mt-1 h-4 w-4 shrink-0" checked={consent} onChange={e=>setConsent(e.target.checked)} required/><span>I agree to the <Link href="/terms" className="underline">terms of use</Link> and have read the <Link href="/privacy" className="underline">privacy notice</Link>.</span></label>}
-    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true||!/^\S+@\S+\.\S+$/.test(email.trim())||(mode==="signup"&&(password.length<10||!consent))||(mode==="login"&&!password)}>{busy?"Working…":mode==="recover"?"Send reset link":mode==="signup"?"Create free account":"Sign in"}</button>
+    <button type="submit" className="btn btn-gold" disabled={busy||configured!==true||!/^\S+@\S+\.\S+$/.test(email.trim())||(mode==="signup"&&(password.length<10||!consent))||(mode==="login"&&!password)||(mode==="recover"&&(password.length<10||!codeInput.trim()))}>{busy?"Working…":mode==="recover"?"Reset password":mode==="signup"?"Create free account":"Sign in"}</button>
     <p className="muted">Your workspace saves on this device by default. Cloud backup is optional and only starts when you create one. <Link href="/privacy" className="underline">How your data is handled</Link></p>
    </form></>}
   </section>:<>
@@ -90,6 +116,13 @@ export default function AccountPage(){
     {sync.backup&&<details className="rounded-lg border border-slate-200 p-3"><summary className="cursor-pointer text-sm font-medium">Manage backup</summary><div className="mt-3 grid gap-2 sm:grid-cols-2"><button className="btn" disabled={disabled||!sync.loaded||!!storageWarning} onClick={()=>setAction("restore")}>Restore cloud copy</button><button className="btn border-red-200 text-red-700" disabled={disabled||!sync.loaded} onClick={()=>setAction("delete")}>Delete cloud copy</button></div></details>}
     <details className="text-xs leading-5 text-slate-500"><summary className="cursor-pointer">How synchronization works</summary><p className="mt-2">After creating or restoring your first backup, you can enable automatic sync. While the app is open, it checks for changes every 45–60 seconds. Offline edits remain local. Conflicting changes pause sync instead of replacing your work.</p></details>
    </section>
+   <details className="card"><summary className="cursor-pointer text-sm font-semibold">Change password</summary>
+    <form className="mt-3 space-y-3" onSubmit={e=>{e.preventDefault();void changePassword();}}>
+     <div><label className="label" htmlFor="current-password">Current password</label><input id="current-password" className="input" type="password" required maxLength={128} autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}/></div>
+     <div><label className="label" htmlFor="new-password">New password</label><input id="new-password" className="input" type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/><p className="muted mt-1">At least 10 characters. Changing it signs out your other sessions and gives you a new recovery code.</p></div>
+     <button type="submit" className="btn btn-primary" disabled={disabled||!currentPassword||newPassword.length<10}>Change password</button>
+    </form>
+   </details>
    <details className="card"><summary className="cursor-pointer text-sm font-semibold">Import guest progress</summary><p className="muted mt-2">Copy work from your guest workspace on this device. Export your student workspace first if you need to keep it.</p><button className="btn mt-3" disabled={disabled||!!storageWarning} onClick={()=>setAction("guest")}>Copy guest workspace</button></details>
   </>}
   <dialog ref={confirmDialog} aria-label="Confirm account action" onCancel={e=>{if(disabled)e.preventDefault();else setAction(null);}} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-black/50"><h2 className="mb-3 text-lg font-semibold">Confirm action</h2><p className="text-sm leading-6">{action==="save"?"Replace your cloud backup with this student workspace?":action==="restore"?"Replace this student's local workspace with the cloud backup? Export current work first.":action==="delete"?"Delete the cloud backup and pause sync? Local work is retained.":action==="guest"?"Replace this student workspace with the guest workspace and pause sync?":"Sign out and return to the public homepage? Unsynced student work remains stored on this device."}</p><div className="mt-3 flex gap-2"><button className="btn btn-primary" disabled={disabled} onClick={()=>void confirm()}>Confirm</button><button className="btn" disabled={disabled} onClick={()=>setAction(null)}>Cancel</button></div></dialog>

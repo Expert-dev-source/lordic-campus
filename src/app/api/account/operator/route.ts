@@ -1,15 +1,17 @@
-import {authenticatedUser,cloudFetch,config,isObject,readJson,reply,sameOrigin,tokenFrom} from "@/lib/campus-cloud";
+import {isObject,readJson,reply,sameOrigin} from "@/lib/campus-cloud";
+import {operatorCall} from "@/lib/campus-data";
+import {dbErrorCode} from "@/lib/campus-db";
+import {configured,requireUser} from "@/lib/campus-session";
 export const dynamic="force-dynamic";
 async function call(req:Request,fn:string,payload:Record<string,unknown>={}){
- if(!config())return reply({error:"Cloud service unavailable."},503);
- const token=tokenFrom(req);if(!token)return reply({error:"Sign in first."},401);
+ if(!configured())return reply({error:"Cloud service unavailable."},503);
  try{
-  const user=await authenticatedUser(token);if(!user||req.headers.get("x-campus-user")!==user.id)return reply({error:"Sign in again."},401);
-  const res=await cloudFetch("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(payload)},token);
-  const data=await res.json();
-  if(!res.ok)return reply({error:data.code==="42501"?"Access denied.":data.code==="P0001"?"Daily report limit reached.":"Operation failed."},data.code==="42501"?403:data.code==="P0001"?429:400);
-  return reply({data});
- }catch{return reply({error:"Service temporarily unavailable."},502);}
+  const user=await requireUser(req);if(!user)return reply({error:"Sign in again."},401);
+  return reply({data:await operatorCall(user.id,fn,payload)});
+ }catch(e){
+  const code=dbErrorCode(e);
+  return reply({error:code==="42501"?"Access denied.":code==="P0001"?"Daily report limit reached.":"Operation failed."},code==="42501"?403:code==="P0001"?429:400);
+ }
 }
 export async function GET(req:Request){return call(req,"campus_operator_overview");}
 export async function POST(req:Request){
