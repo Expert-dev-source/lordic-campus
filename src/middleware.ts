@@ -23,7 +23,10 @@ export async function middleware(req:NextRequest){
  };
  if(!token||!/^[A-Za-z0-9_-]{40,64}$/.test(token))return deny(401);
  if(fixtureMode()){
-  if(path==="/admin"||path.startsWith("/admin/"))return deny(403);
+  if(path==="/admin"||path.startsWith("/admin/")){
+   const fixtureUser=await sessionUser(hashToken(token));
+   if(!fixtureUser||!await isOperator(fixtureUser.id))return deny(403);
+  }
   const res=NextResponse.next();
   res.headers.set("Cache-Control","private, no-store");
   return res;
@@ -31,6 +34,11 @@ export async function middleware(req:NextRequest){
  try{
   const user=await sessionUser(hashToken(token));
   if(!user)return deny(401);
+  if(user.mustChangePassword&&path!=="/account"){
+   if(examApi)return NextResponse.json({error:"Change your temporary password first."},{status:403,headers:{"Cache-Control":"no-store"}});
+   const url=req.nextUrl.clone();url.pathname="/account";url.search="";url.searchParams.set("change","1");
+   const res=NextResponse.redirect(url);res.headers.set("Cache-Control","private, no-store");return res;
+  }
   if((path==="/admin"||path.startsWith("/admin/"))&&!await isOperator(user.id))return deny(403);
   const res=NextResponse.next();
   res.headers.set("Cache-Control","private, no-store");

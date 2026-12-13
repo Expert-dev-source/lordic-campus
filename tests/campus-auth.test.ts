@@ -125,3 +125,64 @@ describe("campus account routes on the fixture",()=>{
   expect(forged.status).toBe(401);
  });
 });
+
+describe("pre-fix cohort and operator recovery",()=>{
+ it("flags only accounts created before the recovery code fix",async()=>{
+  const {registeredBeforeRecoveryFix}=await import("@/lib/campus-auth-core");
+  expect(registeredBeforeRecoveryFix("2026-12-13T00:24:00.000Z")).toBe(true);
+  expect(registeredBeforeRecoveryFix("2026-12-13T00:36:00.000Z")).toBe(false);
+  expect(registeredBeforeRecoveryFix("2026-12-13T01:32:00.000Z")).toBe(false);
+  expect(registeredBeforeRecoveryFix(undefined)).toBe(false);
+  expect(registeredBeforeRecoveryFix("not-a-date")).toBe(false);
+ });
+ it("only operators can reset, temporary password forces a change",async()=>{
+  process.env.DATABASE_URL="fixture";
+  delete process.env.VERCEL;
+  const origin="http://localhost:3100";
+  const session=(await import("@/app/api/account/session/route")).POST as unknown as (req:Request)=>Promise<Response>;
+  const operator=(await import("@/app/api/account/operator/route")).POST as unknown as (req:Request)=>Promise<Response>;
+  const call=(fn:(req:Request)=>Promise<Response>,path:string,body:unknown,cookie="")=>fn(new Request(origin+path,{
+   method:"POST",headers:{"Content-Type":"application/json",origin,...(cookie?{cookie}:{})},
+   body:JSON.stringify(body),
+  }));
+  const cookieOf=(res:Response)=>res.headers.get("set-cookie")?.split(";")[0]??"";
+  const target="locked-"+Date.now()+"@example.test";
+  const signup=await call(session,"/api/account/session",{action:"signup",email:target,password:"original long phrase"});
+  expect(signup.status).toBe(200);
+  const targetCookie=cookieOf(signup);
+  // A normal signed-in student is not an operator.
+  const denied=await call(operator,"/api/account/operator",{action:"reset-password",email:target},targetCookie);
+  expect(denied.status).toBe(403);
+  const anonymous=await call(operator,"/api/account/operator",{action:"reset-password",email:target});
+  expect(anonymous.status).toBe(401);
+  // Fixture operator account resets the locked-out student.
+  const opLogin=await call(session,"/api/account/session",{action:"login",email:"student@example.test",password:"fixture-password"});
+  expect(opLogin.status).toBe(200);
+  const opData=await opLogin.clone().json();
+  expect(opData.user.createdAt).toBe("2026-12-13T00:24:00.000Z");
+  const opCookie=cookieOf(opLogin);
+  const missing=await call(operator,"/api/account/operator",{action:"reset-password",email:"ghost-"+Date.now()+"@example.test"},opCookie);
+  expect(missing.status).toBe(404);
+  const reset=await call(operator,"/api/account/operator",{action:"reset-password",email:target},opCookie);
+  expect(reset.status).toBe(200);
+  const {data}=await reset.json();
+  expect(data.email).toBe(target);
+  expect(data.temporaryPassword).toMatch(/^[A-Z0-9]{4}(-[A-Z0-9]{4}){3}$/);
+  expect(data.recoveryCode).toMatch(/^[A-Z0-9]{4}(-[A-Z0-9]{4}){4}$/);
+  // Old session and old password are dead.
+  expect((await call(session,"/api/account/session",{action:"resume"},targetCookie)).status).toBe(401);
+  expect((await call(session,"/api/account/session",{action:"login",email:target,password:"original long phrase"})).status).toBe(401);
+  // Temporary password signs in but flags a forced change.
+  const tempLogin=await call(session,"/api/account/session",{action:"login",email:target,password:data.temporaryPassword});
+  expect(tempLogin.status).toBe(200);
+  const tempData=await tempLogin.clone().json();
+  expect(tempData.user.mustChangePassword).toBe(true);
+  const tempCookie=cookieOf(tempLogin);
+  const changed=await call(session,"/api/account/session",{action:"change",currentPassword:data.temporaryPassword,password:"my own long phrase"},tempCookie);
+  expect(changed.status).toBe(200);
+  const relogin=await call(session,"/api/account/session",{action:"login",email:target,password:"my own long phrase"});
+  expect(relogin.status).toBe(200);
+  expect((await relogin.json()).user.mustChangePassword).toBe(false);
+  expect((await call(session,"/api/account/session",{action:"login",email:target,password:data.temporaryPassword})).status).toBe(401);
+ });
+});

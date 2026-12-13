@@ -29,7 +29,7 @@ export async function GET(request:NextRequest){
  if(!configured())return reply({configured:false},503);
  try{
   const user=await currentUser(request);
-  return reply({configured:true,user:user?{id:user.id,email:user.email}:null});
+  return reply({configured:true,user:user?{id:user.id,email:user.email,createdAt:user.createdAt,mustChangePassword:user.mustChangePassword===true}:null});
  }catch{return reply({error:"Account service unavailable."},502);}
 }
 
@@ -52,7 +52,7 @@ export async function POST(request:NextRequest){
   if(action==="resume"||action==="refresh"){
    const user=await currentUser(request);
    if(!user)return reply({error:"Sign in again."},401);
-   return reply({token:"",refreshToken:"",expiresIn:Math.max(1,Math.floor((user.expiresAt.getTime()-Date.now())/1000)),user:{id:user.id,email:user.email}});
+   return reply({token:"",refreshToken:"",expiresIn:Math.max(1,Math.floor((user.expiresAt.getTime()-Date.now())/1000)),user:{id:user.id,email:user.email,createdAt:user.createdAt,mustChangePassword:user.mustChangePassword===true}});
   }
   if(action==="change"){
    const user=await currentUser(request);
@@ -105,7 +105,7 @@ export async function POST(request:NextRequest){
     await noteFailure(attemptLimits);
     return reply({error:"Unable to sign in. Check your email and password."},401);
    }
-   return signedIn({id:record.id,email:record.email});
+   return signedIn({id:record.id,email:record.email,createdAt:record.createdAt,mustChangePassword:record.mustChangePassword===true});
   }
   if(action==="recover"){
    const code=typeof body.recoveryCode==="string"?body.recoveryCode:"";
@@ -122,7 +122,7 @@ export async function POST(request:NextRequest){
    const recoveryCode=newRecoveryCode();
    await updateCredentials(record.id,await hashPassword(password),hashRecoveryCode(recoveryCode));
    await revokeAllSessions(record.id);
-   return signedIn({id:record.id,email:record.email},{recoveryCode});
+   return signedIn({id:record.id,email:record.email,createdAt:record.createdAt,mustChangePassword:false},{recoveryCode});
   }
   return reply({error:"Invalid request."},400);
  }catch(e){
