@@ -13,4 +13,6 @@ export const CATALOGUE_COUNTS = {
   sqlLabs: 12,
   frontendLabs: 7,
   projects: 20,
+  examPracticeItems: 615,
+  examPracticeSubjects: 27,
 } as const;
