@@ -5,6 +5,8 @@ import { PROGRAMMING_EXAM_ITEMS } from "./exam-banks/programming";
 import { DATA_WEB_EXAM_ITEMS } from "./exam-banks/data-web";
 import { STARTER_A_EXAM_ITEMS } from "./exam-banks/starter-a";
 import { STARTER_B_EXAM_ITEMS } from "./exam-banks/starter-b";
+import { PHYSICS_EXAM_ITEMS } from "./exam-banks/physics";
+import { COMMUNICATION_GST_EXAM_ITEMS } from "./exam-banks/communication-gst";
 
 export type { ExamItem, ExamKind } from "./exam-practice-types";
 
@@ -15,12 +17,15 @@ export const EXAM_PRACTICE_ITEMS: ExamItem[] = [
   ...DATA_WEB_EXAM_ITEMS,
   ...STARTER_A_EXAM_ITEMS,
   ...STARTER_B_EXAM_ITEMS,
+  ...PHYSICS_EXAM_ITEMS,
+  ...COMMUNICATION_GST_EXAM_ITEMS,
 ];
 
 export const CORE_EXAM_COURSES = [
   "intro-computing", "problem-solving", "elementary-maths", "calculus",
   "stats-probability", "html", "css", "javascript", "prog1", "prog2",
   "data-structures", "algorithms", "dbms", "web-db",
+  "general-physics", "communication-gs",
 ] as const;
 
 export function examItemsFor(courseId: string): ExamItem[] {
