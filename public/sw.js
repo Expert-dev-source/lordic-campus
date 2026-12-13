@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "lordic-campus-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v8`;
-const PAGE_CACHE = `${CACHE_PREFIX}pages-v8`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v9`;
+const PAGE_CACHE = `${CACHE_PREFIX}pages-v9`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
 const publicNavigation=path=>["/","/courses","/preview","/javascript-sandbox.html","/ide-sandbox.html","/runner/python"].includes(path);
@@ -14,9 +14,9 @@ const PRECACHE = [
   { url: "/runner/python", cacheName: PAGE_CACHE },
   { url: "/manifest.webmanifest", cacheName: STATIC_CACHE },
   { url: "/favicon.svg", cacheName: STATIC_CACHE },
-  { url: "/pwa-192x192.png", cacheName: STATIC_CACHE },
-  { url: "/pwa-512x512.png", cacheName: STATIC_CACHE },
-  { url: "/apple-touch-icon.png", cacheName: STATIC_CACHE },
+  { url: "/pwa-icon/192", cacheName: STATIC_CACHE },
+  { url: "/pwa-icon/512", cacheName: STATIC_CACHE },
+  { url: "/apple-icon", cacheName: STATIC_CACHE },
 ];
 
 self.addEventListener("install", (event) => {
@@ -150,9 +150,9 @@ function isCacheableAsset(request, url) {
   if ([
     "/manifest.webmanifest",
     "/favicon.svg",
-    "/pwa-192x192.png",
-    "/pwa-512x512.png",
-    "/apple-touch-icon.png",
+    "/pwa-icon/192",
+    "/pwa-icon/512",
+    "/apple-icon",
   ].includes(url.pathname)) return true;
   return ["script", "style", "image", "font", "worker"].includes(request.destination);
 }
