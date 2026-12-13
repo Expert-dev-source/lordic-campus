@@ -4,8 +4,8 @@ import { DEFAULT_STATE, merge } from "../lib/state";
 
 describe("JavaScript labs", () => {
   it("has ten unique labs with visible and additional cases", () => {
-    expect(JS_LABS).toHaveLength(10);
-    expect(new Set(JS_LABS.map(l=>l.id)).size).toBe(10);
+    expect(JS_LABS).toHaveLength(16);
+    expect(new Set(JS_LABS.map(l=>l.id)).size).toBe(16);
     for(const lab of JS_LABS){
       expect(lab.tests.some(t=>!t.hidden)).toBe(true);
       expect(lab.tests.some(t=>t.hidden)).toBe(true);

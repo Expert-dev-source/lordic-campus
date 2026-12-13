@@ -70,7 +70,16 @@ export const COURSES: Course[] = [
   c(100, "communication-gs", "Communication and General Studies", "Communication, technical and academic writing, and university-required general studies.",
     "Communication in English|Technical writing|Academic writing|Nigerian Peoples and Culture or equivalent university requirements|Professional presentations|Research and referencing",
     "confirm"),
-  // ---------- LEVEL 200
+    c(200, "website-building", "Website Building and Publishing", "Build real websites for clients and publish them: brief, design, forms, deployment, domain and handover. Search website, publish, deploy, client.",
+    "Client brief and sitemap|Wireframe and content|Portfolio build|Business landing page|Restaurant and shop site|Forms and lead capture|API app: weather and currency|Accessibility, performance and SEO|Git and GitHub workflow|Deploy: GitHub Pages, Vercel and Netlify|Custom domain, DNS and HTTPS|Client handover, pricing and maintenance",
+    "supplementary", { prerequisites: ["HTML, CSS and JavaScript basics."], practical: "Build portfolio, business and shop sites in the Campus Code IDE, then publish and hand over with a checklist.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+  c(200, "game-development", "Game Development", "Build playable games with JavaScript canvas and Python: loop, input, collision, snake, breakout, quiz and text adventures. Search games, snake, pygame, canvas.",
+    "Game design, loop and state|Canvas drawing and animation|Input: keyboard and touch|Collision, score and lives|Reaction game|Snake|Breakout|Quiz game|Python text adventure|Python guessing and word games|Pygame concepts and local setup|Publish, polish, sound and accessibility",
+    "supplementary", { prerequisites: ["JavaScript basics and Programming I Python."], practical: "Playable IDE templates for snake, reaction, quiz and breakout, plus Python game exercises with tests.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+  c(200, "git-github", "Git and GitHub Collaboration", "Version control and teamwork: commits, branches, conflicts, pull requests, reviews and releases. Search git, github, version control.",
+    "Why version control|Init, status, add and commit|History, diff and restore|Branches|Merge conflicts|GitHub remotes: push and pull|Pull requests and reviews|Issues and projects|Releases, tags and changelog|Collaboration etiquette and portfolio",
+    "supplementary", { prerequisites: ["Basic computer use and a code editor."], practical: "Version a real project, branch, resolve a conflict and open a pull request.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+// ---------- LEVEL 200
   c(200, "prog1", "Computer Programming I (Introduction to Programming)", "Learn to write, run, test and debug programs in Python. This is the first complete course in this release.",
     "How Programs Work|Variables and Data Types|Operators|Conditions|Loops|Functions|Strings and Collections|Files and Errors|Algorithms|Object-Oriented Programming|Testing and Debugging|Final Programming Project",
     "provisional", {
@@ -116,7 +125,13 @@ export const COURSES: Course[] = [
     "Security principles|Threat modelling|Authentication|Authorisation|Password security|Secure coding|Common web vulnerabilities|Data privacy|Security testing|Defensive incident response", "provisional"),
   c(300, "l300-additional", "Level 300 Institution-Dependent Areas", "Areas some programmes require at this level. Confirm with your institution which of these apply to you.",
     "Formal languages and automata|Systems programming|Programming paradigms|Machine learning|Numerical analysis|Practical laboratories|Industrial training", "confirm"),
-  // ---------- LEVEL 400
+    c(300, "backend-apis", "Backend APIs with Node and Express", "Build server APIs: HTTP, Node, Express, REST, databases, auth, security, testing and deployment. Search backend, api, node, express, server.",
+    "Client, server and HTTP|Node runtime and npm|Express routes|Middleware, validation and errors|REST CRUD and status codes|Databases in real apps|Auth: sessions and tokens|API security, CORS and rate limits|Testing, logging and deployment|Capstone API project",
+    "supplementary", { prerequisites: ["JavaScript and basic SQL."], practical: "Design and test a capstone API locally; Campus sandbox limits are stated honestly.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+  c(300, "react", "React Fundamentals", "Build modern interfaces with components, props, state, effects, forms, routing and TypeScript. Search react, frontend, components.",
+    "Why components|JSX and props|State and events|Lists, keys and forms|Effects and fetch|Routing concepts|Styling and responsive design|TypeScript in React|Testing and debugging|Project, deploy and portfolio",
+    "supplementary", { prerequisites: ["HTML, CSS and JavaScript."], practical: "Build a React project locally with Vite and deploy it; IDE limits stated honestly.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+// ---------- LEVEL 400
   c(400, "testing-qa", "Software Testing and Quality Assurance", "Plan, design, automate and report testing.",
     "Testing principles|Test planning|Unit testing|Integration testing|System testing|Acceptance testing|Test case design|Boundary-value analysis|Equivalence partitioning|Regression testing|Test automation|Defect management|Quality attributes|Testing reports", "provisional", { practical: "Build a test suite for an application and produce a quality assessment report." }),
   c(400, "sw-architecture", "Software Architecture and Design", "Architectural decisions and trade-offs.",
@@ -129,7 +144,13 @@ export const COURSES: Course[] = [
     "Lexical analysis|Parsing|Syntax trees|Semantic analysis|Intermediate representations|Code generation|Optimisation concepts", "supplementary"),
   c(400, "l400-additional", "Level 400 Institution-Dependent Areas", "Areas some universities require at this level. Confirm with your institution which of these apply to you.",
     "Computer graphics|Content management systems|E-business systems|Industrial training|Advanced electives", "confirm"),
-  // ---------- LEVEL 500
+    c(400, "cybersecurity-advanced", "Cybersecurity Advanced", "Defensive depth: threat modelling, web vulnerabilities and fixes, auth, API security, incident response, cloud and privacy. Search cybersecurity, security, owasp.",
+    "Threat modelling|Web vulnerabilities and fixes|Authentication and sessions|Password hashing and MFA|API security and rate limiting|Secure SDLC and code review|Logging and incident response|Network security, firewalls and VPN|Cloud, shared responsibility and secrets|Privacy, Nigeria data protection, careers and ethics",
+    "supplementary", { prerequisites: ["Cybersecurity Foundations and Web Technologies."], practical: "Safe local fix-the-code drills only. No attacking other systems.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+  c(400, "ai-ml", "AI and Machine Learning Basics", "Data, features, training, evaluation, Python data analysis, neural network intuition and responsible AI APIs. Search ai, machine learning, ml, data.",
+    "What AI and machine learning are|Data, features and labels|Train, test and overfitting|Classification and regression|Evaluation metrics|Python data analysis workflow|Neural networks intuition|Using AI APIs responsibly|Bias, privacy and safety|Capstone and careers",
+    "supplementary", { prerequisites: ["Programming I Python and Statistics basics."], practical: "Small verified Python calculations and a responsible AI capstone plan.", assessment: "Three knowledge checks per lesson plus practice problems with worked solutions; formative, not independently graded." }),
+// ---------- LEVEL 500
   c(500, "maintenance-cm", "Software Maintenance and Configuration Management", "Keeping software healthy over time.",
     "Version control workflows|Branching and merging|Release management|Dependency management|Change control|Bug fixing|Regression testing|Legacy systems|Release notes|Change traceability", "provisional"),
   c(500, "project-mgmt", "Software Project Management", "Scope, scheduling, risk and delivery.",

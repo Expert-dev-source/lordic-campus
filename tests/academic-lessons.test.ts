@@ -4,17 +4,17 @@ import { COURSE_BY_ID } from "@/data/courses";
 import { DEFAULT_STATE, merge } from "@/lib/state";
 
 describe("guided academic modules",()=>{
- it("covers every mapped module once in the nineteen guided subjects",()=>{
-  expect(ACADEMIC_LESSONS).toHaveLength(224);
-  expect(new Set(ACADEMIC_LESSONS.map(l=>l.id)).size).toBe(224);
-  for(const courseId of ["intro-se","algorithms","dbms","data-structures","prog2","operating-systems","intro-computing","web-db","testing-qa","problem-solving","construction","cybersecurity","sw-architecture","elementary-maths","calculus","stats-probability","html","css","javascript"]){
+ it("covers every mapped module once in the twenty-six guided subjects",()=>{
+  expect(ACADEMIC_LESSONS).toHaveLength(298);
+  expect(new Set(ACADEMIC_LESSONS.map(l=>l.id)).size).toBe(298);
+  for(const courseId of ["intro-se","algorithms","dbms","data-structures","prog2","operating-systems","intro-computing","web-db","testing-qa","problem-solving","construction","cybersecurity","sw-architecture","elementary-maths","calculus","stats-probability","html","css","javascript","website-building","game-development","cybersecurity-advanced","git-github","backend-apis","react","ai-ml"]){
    const lessons=academicLessons(courseId);
    expect(lessons.map(l=>l.module)).toEqual(COURSE_BY_ID[courseId].modules.map((_,i)=>i+1));
    expect(COURSE_BY_ID[courseId].hasContent).toBe(false);
   }
  });
- it("validates 410 authored questions and scores exact answers",()=>{
-  expect(ACADEMIC_LESSONS.reduce((sum,l)=>sum+l.questions.length,0)).toBe(410);
+ it("validates 632 authored questions and scores exact answers",()=>{
+  expect(ACADEMIC_LESSONS.reduce((sum,l)=>sum+l.questions.length,0)).toBe(632);
   for(const lesson of ACADEMIC_LESSONS){
    expect(lesson.questions.length).toBeGreaterThanOrEqual(1);
    expect(lesson.lesson.trim()).not.toBe("");

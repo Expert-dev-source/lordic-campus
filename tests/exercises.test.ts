@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { spawnSync } from "child_process";
 import { EXERCISES } from "@/data/exercises";
 import { LESSONS } from "@/data/lessons";
+import { ACADEMIC_LESSONS } from "@/data/academic-lessons";
 
 function runPy(program: string): { out: string; err: string; status: number | null } {
   const r = spawnSync("python3", ["-I", "-c", program], { encoding: "utf8", timeout: 20000 });
@@ -51,7 +52,7 @@ describe("coding exercises", () => {
 
     it(`${ex.id}: has 5 hint levels and belongs to a real lesson`, () => {
       expect(ex.hints.length).toBe(5);
-      expect(LESSONS.some((l) => l.id === ex.lessonId)).toBe(true);
+      expect(LESSONS.some((l) => l.id === ex.lessonId) || ACADEMIC_LESSONS.some((l) => l.id === ex.lessonId)).toBe(true);
     });
   }
 });

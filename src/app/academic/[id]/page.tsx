@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ACADEMIC_LESSONS, academicLessons, academicScore, type AcademicLesson } from "@/data/academic-lessons";
 import { COURSE_BY_ID } from "@/data/courses";
+import { watchFurtherFor } from "@/data/watch-further";
 import { actions,useStore } from "@/lib/store";
 import { Badge, Empty, Loading, PageHeader, ProgressBar } from "@/components/ui";
 
@@ -16,7 +17,7 @@ export default function AcademicLessonPage() {
   const course = COURSE_BY_ID[lesson.courseId];
   if (!course) return <Empty title="Course not found" href="/curriculum" cta="Browse curriculum" />;
   const units = academicLessons(course.id);
-  const practiceHref=["elementary-maths","calculus","stats-probability"].includes(course.id)?"/math-lab":course.id==="web-db"||course.id==="intro-computing"?"/ide":course.id==="dbms"?"/coding-lab/sql":course.id==="algorithms"?"/coding-lab/algorithms":course.id==="data-structures"?"/coding-lab/structures":course.id==="testing-qa"?"/projects":"/coding-lab";
+  const practiceHref=["elementary-maths","calculus","stats-probability"].includes(course.id)?"/math-lab":["web-db","intro-computing","website-building","game-development","html","css","javascript","react"].includes(course.id)?"/ide":course.id==="backend-apis"||course.id==="git-github"?"/projects":course.id==="cybersecurity-advanced"||course.id==="cybersecurity"?"/coding-lab":course.id==="ai-ml"?"/coding-lab":course.id==="dbms"?"/coding-lab/sql":course.id==="algorithms"?"/coding-lab/algorithms":course.id==="data-structures"?"/coding-lab/structures":course.id==="testing-qa"?"/projects":"/coding-lab";
   const bookmarked=state.bookmarks.some(b=>b.id==="academic-"+id);
   const completed = units.filter(l=>state.academic[l.id]?.best===l.questions.length).length;
   return <div className="space-y-5">
@@ -56,6 +57,7 @@ function LessonView({lesson,saved,onSave,onMistakes}:{lesson:AcademicLesson;save
       <p className="mt-4 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm leading-6"><strong>This lesson is still in the guided-summary format.</strong> Its in-depth beginner rewrite has not been completed yet. The overview and practice below are supplementary, not a claim that this module alone teaches the topic fully.</p>
     </>}
     {!!lesson.terms.length&&<p className="mt-4 text-sm"><strong>Key terms:</strong> {lesson.terms.join(" · ")}</p>}
+    {!!watchFurtherFor(lesson.courseId).length&&<div className="mt-5 rounded-xl border border-ink-100 p-4"><h3 className="font-semibold">Watch further</h3><ul className="mt-2 space-y-3">{watchFurtherFor(lesson.courseId).map(v=><li key={v.url} className="text-sm leading-6"><a className="font-medium underline" href={v.url} target="_blank" rel="noopener noreferrer">{v.title}</a><span className="block text-ink-500">{v.channel}. {v.note}</span></li>)}</ul></div>}
   </section>
   <section className="card">
     <h2 className="h3">02 / Check understanding</h2>
