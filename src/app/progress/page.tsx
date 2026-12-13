@@ -8,6 +8,7 @@ import { SQL_LABS } from "@/data/sql-labs";
 import { JS_LABS } from "@/data/javascript-labs";
 import { UNITS } from "@/data/engineering-path";
 import { EXERCISES } from "@/data/exercises";
+import { CATALOGUE_COUNTS } from "@/data/catalogue-counts";
 import { PageHeader, Badge, ProgressBar, Stat } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { courseProgress, lessonEvidence, lessonMastery, MASTERY_LABEL, type MasteryLevel } from "@/lib/mastery";
@@ -36,7 +37,7 @@ export default function Progress() {
         <p className="muted mt-3">Mastery levels: Not started → Learning (lesson opened) → Practising → Needs revision (under 60% on evidence) → Demonstrated (2+ items, 70%+) → Mastered (3+ items, 85%+).</p>
       </section>
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="card"><h2 className="h2 mb-2">Projects</h2><ul className="space-y-1 text-sm">{PROJECTS.slice(0, 7).map((x) => { const d = x.milestones.filter((m) => state.projects[x.id]?.[m]).length; return <li key={x.id} className="flex justify-between"><Link className="underline" href={`/projects/${x.id}`}>{x.title}</Link><span className="text-ink-500">{d}/{x.milestones.length}</span></li>; })}</ul><p className="muted mt-2"><Link className="underline" href="/projects">All 20 projects</Link></p></section>
+        <section className="card"><h2 className="h2 mb-2">Projects</h2><ul className="space-y-1 text-sm">{PROJECTS.slice(0, 7).map((x) => { const d = x.milestones.filter((m) => state.projects[x.id]?.[m]).length; return <li key={x.id} className="flex justify-between"><Link className="underline" href={`/projects/${x.id}`}>{x.title}</Link><span className="text-ink-500">{d}/{x.milestones.length}</span></li>; })}</ul><p className="muted mt-2"><Link className="underline" href="/projects">All {CATALOGUE_COUNTS.projects} projects</Link></p></section>
         <section className="card"><h2 className="h2 mb-2">Achievements</h2><ul className="grid gap-2 sm:grid-cols-2">{ach.map((a) => <li key={a.id} className={`rounded-xl border p-2 text-sm ${a.earned ? "border-gold-300 bg-gold-50" : "border-ink-100 opacity-60"}`}><strong>{a.earned ? "🏅" : "🔒"} {a.title}</strong><div className="text-xs text-ink-600">{a.desc}</div></li>)}</ul></section>
       </div>
       <section className="card mt-6"><h2 className="h2 mb-2">Revision history</h2>{state.mistakes.length ? <p className="text-sm">{state.mistakes.filter((m) => m.resolved).length} of {state.mistakes.length} mistakes resolved · {Object.values(state.cards).reduce((a, c) => a + c.seen, 0)} flashcard reviews.</p> : <p className="muted">No revision activity yet.</p>}</section>

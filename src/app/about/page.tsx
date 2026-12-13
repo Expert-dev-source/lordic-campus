@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import InfoPage from "@/components/InfoPage";
+import { CATALOGUE_COUNTS } from "@/data/catalogue-counts";
 
 export const metadata: Metadata = {
   title: "About",
@@ -27,7 +28,7 @@ export default function About() {
           heading: "What is available now",
           body: (
             <>
-              <p>Twenty-seven subjects have teaching content today: one full Computer Programming I course and twenty-six guided subjects, including the 100-level mathematics core, standalone HTML, CSS and JavaScript, website building and publishing, game development including Python games, advanced cybersecurity, Git and GitHub, backend APIs, React, and AI and machine learning basics, with lessons, worked examples, practice tasks, knowledge checks and verified Watch further videos where relevant. The wider catalogue shows the full 49-entry programme outline, and every entry is labelled honestly as a full course, guided lessons or an outline that is not written yet.</p>
+              <p>{CATALOGUE_COUNTS.teachingSubjects} subjects have teaching content today: one full Computer Programming I course and {CATALOGUE_COUNTS.guidedSubjects} guided subjects, including the 100-level mathematics core, standalone HTML, CSS and JavaScript, website building and publishing, game development including Python games, advanced cybersecurity, Git and GitHub, backend APIs, React, and AI and machine learning basics, with lessons, worked examples, practice tasks, knowledge checks and verified Watch further videos where relevant. The wider catalogue shows the full {CATALOGUE_COUNTS.catalogueEntries}-entry programme outline, and every entry is labelled honestly as a full course, guided lessons or an outline that is not written yet.</p>
               <p>Inside a student account you also get Campus Code, a browser IDE for web projects, Python, JavaScript, SQL and TypeScript labs, classwork, assignments, timed examination practice, a study planner and progress records. You can read every course syllabus in the <Link href="/courses" className="underline">course library</Link> before creating an account.</p>
             </>
           ),

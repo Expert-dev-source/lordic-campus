@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { useEffect } from "react";
 import CampusLoading from "@/components/CampusLoading";
+import { CATALOGUE_COUNTS } from "@/data/catalogue-counts";
 
 const CARDS = [
   { title: "Learn", href: "/courses", cta: "Browse the course library", text: "Guided computing, programming, databases and engineering lessons, organised from 100 to 500 level. Read every syllabus before you sign up." },
@@ -31,7 +32,7 @@ export default function Home() {
           <Link href="/account?mode=signup" className="btn btn-gold">Create free student account</Link>
           <Link href="/courses" className="rounded-lg border border-slate-500 px-4 py-3 text-sm font-medium text-white">Explore courses</Link>
         </div>
-        <p className="mt-5 text-sm text-slate-400">Free to use. 14 subjects with lessons available now, plus a full programme outline. <Link href="/pricing" className="underline">See pricing</Link></p>
+        <p className="mt-5 text-sm text-slate-400">Free to use. {CATALOGUE_COUNTS.teachingSubjects} subjects with lessons available now, plus a full programme outline. <Link href="/pricing" className="underline">See pricing</Link></p>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
