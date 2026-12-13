@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
   },
   appleWebApp: { capable: true, title: "Lordic Campus", statusBarStyle: "default" },
-  icons: { icon: "/favicon.svg", apple: "/apple-icon" },
+  icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f1730" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#111827" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
