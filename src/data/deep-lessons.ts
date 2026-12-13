@@ -3418,5 +3418,2129 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
       "Doubling input sizes and watching time ratios reveals growth patterns.",
       "Next, DBMS study shows how databases index and query stored data at scale."
     ]
+  },
+  "dbms-1": {
+    "prerequisites": [
+      "You can store values in variables and lists in a program.",
+      "You know a file can hold text between program runs."
+    ],
+    "sections": [
+      {
+        "heading": "When a spreadsheet stops being a system",
+        "explanation": "Registration opens and 2,000 students rush to pick courses. If each department keeps its own spreadsheet, one student appears twice, another pays but has no courses, and nobody knows which copy is current. A database management system, or DBMS, is software that stores shared data, controls who may change it, and answers questions about it consistently. The database is the stored data itself. Keeping one authoritative copy, rather than scattered files, is the first reason a DBMS exists.",
+        "checkpoint": "Name one registration fact that must have exactly one authoritative copy."
+      },
+      {
+        "heading": "Persistence means data outlives the program",
+        "explanation": "Persistence means data survives after the program that created it closes, and after the machine restarts. Variables in memory vanish, so enrolments must be written to durable storage. A DBMS also protects that write: if power fails halfway through saving a registration, recovery should leave either the complete old state or the complete new state, never half a student record. Persistence alone is not enough, though. A text file persists too, but it cannot safely coordinate many students registering at the same moment.",
+        "code": "students(id, name, department, level)\ncourses(code, title, units)\nenrolments(student_id, course_code, semester)\nresults(student_id, course_code, score)"
+      },
+      {
+        "heading": "A schema is the agreed shape of the data",
+        "explanation": "A schema is the formal description of what tables exist, what columns each table has, and what kind of value each column holds. Think of it as the contract every program must obey when touching the data. In our running schema above, a student has an id, name, department and level, while an enrolment links one student to one course in one semester. Changing a schema is a deliberate design act, because existing rows and every query written against the old shape are affected.",
+        "output": "id | name          | department           | level\n1  | Adaeze Okafor | Software Engineering | 200\n2  | Bello Musa    | Software Engineering | 200"
+      },
+      {
+        "heading": "Integrity means the data cannot contradict itself",
+        "explanation": "Integrity means stored data obeys rules that make it believable: every enrolment refers to a real student, scores stay between 0 and 100, and no two students share one id. A DBMS enforces such rules centrally, so even a buggy program cannot quietly insert nonsense. This matters because decisions follow the data. Hostel allocation, fee clearance and result computation all trust these tables. If integrity is left to each program separately, the weakest program decides the quality of everyone's data.",
+        "checkpoint": "Which rule would you enforce first for results, and why?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Designing the registration tables",
+        "prompt": "Registration needs students, the courses on offer, and who picked what. Sketch tables that avoid repeating a student's name on every course row.",
+        "reasoning": [
+          "Separate facts that change independently: student facts, course facts, and the link between them.",
+          "Give each student and course a stable identifier so links never depend on spelling.",
+          "Store the link once per enrolment, with the semester it belongs to."
+        ],
+        "solution": "students(id, name, department, level); courses(code, title, units); enrolments(student_id, course_code, semester). Adaeze appears once in students and twice in enrolments, for SEN201 and SEN203.",
+        "result": "A name correction in one row shows in both enrolments through the shared id.",
+        "whyItWorks": "It works because each fact has one home, so updates cannot leave contradictory copies behind."
+      },
+      {
+        "title": "Spot and fix: one wide registration sheet",
+        "prompt": "A department stores one row per student with columns course1, course2, course3 and the student's name repeated each semester. Find the faults and fix the design.",
+        "reasoning": [
+          "A fixed number of course columns fails the student who registers eight courses.",
+          "Repeating names invites spelling drift between semesters for the same person.",
+          "Asking who takes SEN203 means searching three columns instead of one."
+        ],
+        "solution": "Move to students, courses and enrolments as in the first example, one enrolment row per course picked, linked by id and code.",
+        "result": "Any number of courses fits, SEN203 enrolments are one simple lookup, and each name is stored once.",
+        "whyItWorks": "The fix works because the schema now matches the real structure: many enrolments per student, not three slots."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A library lends books to students. Name the tables you would create and one integrity rule for loans.",
+        "hints": [
+          "Separate the people, the items, and the lending event.",
+          "A loan must point at things that exist.",
+          "Think about what must never happen to one physical copy."
+        ],
+        "solution": "students(id, name), books(copy_id, title), loans(student_id, copy_id, borrowed_on, returned_on). Rule: a copy cannot have two loans with returned_on empty at the same time.",
+        "explanation": "Students and books change independently, the loan records the event, and the rule stops one copy being lent twice."
+      }
+    ],
+    "misconceptions": [
+      "A DBMS is just a faster spreadsheet: it also enforces rules, coordinates concurrent users, and recovers from crashes.",
+      "Persistence only means saving to a file: it also means a half-finished write is never left visible after failure.",
+      "The schema is the data: the schema is the agreed shape, while rows are the data that must fit that shape."
+    ],
+    "transfer": "Pick a campus process such as hostel allocation, and list its tables and two integrity rules a DBMS should enforce centrally.",
+    "recap": [
+      "A DBMS gives one authoritative, shared copy of data instead of scattered files.",
+      "Persistence plus recovery means complete records survive restarts and power failures.",
+      "A schema is the contract describing tables, columns and value kinds.",
+      "Next, the relational model turns this contract into rows, columns, relations and keys."
+    ]
+  },
+  "dbms-2": {
+    "prerequisites": [
+      "Lesson 1: schemas, persistence and integrity.",
+      "You can read a simple table of rows and columns."
+    ],
+    "sections": [
+      {
+        "heading": "One matric number, two spellings, no answer",
+        "explanation": "A lecturer finds Bello Musa's results under two spellings of his name, with different scores attached. Which rows are his? The relational model gives every fact a precise address. A relation is a table with a defined set of columns, where each row describes one thing or one link, and each column holds one kind of value. Our students, courses, enrolments and results tables are relations, and the model sets rules for how they behave.",
+        "checkpoint": "Why is a name a poor way to link Bello's rows together?"
+      },
+      {
+        "heading": "Rows, columns and the rules they obey",
+        "explanation": "A row, also called a tuple, is one record: one student, one course, one enrolment. A column, also called an attribute, is one named property, such as level or score. Three rules keep relations predictable. Every cell holds a single value, not a list. No two rows in a relation are completely identical. Row order carries no meaning, so the third row is not special. When you need a particular order, you ask for it explicitly in a query, as later lessons show.",
+        "code": "students\nid | name          | department           | level\n1  | Adaeze Okafor | Software Engineering | 200\n2  | Bello Musa    | Software Engineering | 200\n3  | Chiamaka Eze  | Computer Science     | 300"
+      },
+      {
+        "heading": "Keys give every row a stable identity",
+        "explanation": "A key is a column, or set of columns, whose values uniquely identify each row. The primary key is the key chosen as the row's main identity, such as students.id or courses.code. A candidate key is any column set that could serve, for example a student email. A foreign key is a column in one relation that refers to a primary key in another, such as enrolments.student_id referring to students.id. Keys are how relations connect without copying names everywhere and inviting spelling drift.",
+        "output": "enrolments\nstudent_id | course_code | semester\n1          | SEN201      | 2026/27-1\n1          | SEN203      | 2026/27-1\n2          | SEN203      | 2026/27-1"
+      },
+      {
+        "heading": "Why identity must not be borrowed from facts",
+        "explanation": "Names change, phone numbers are recycled, and two students can share both a name and a department. A good primary key is stable, unique and never empty, and it should not encode facts that might change, such as department or level. That is why students.id is a plain number with no meaning beyond identity. If Adaeze moves department, her id stays 1 and every enrolment and result still points at her. Meaningful codes like SEN203 work for courses because the code itself is the official identity.",
+        "checkpoint": "Would a matric number make a good primary key? Defend your answer."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choosing keys for the running schema",
+        "prompt": "Pick primary keys for students, courses, enrolments and results, and say which columns are foreign keys.",
+        "reasoning": [
+          "Students and courses each need one stable identifier: id and code.",
+          "An enrolment is identified by the pair of student and course in a semester.",
+          "A result belongs to one student in one course, so the same pair identifies it."
+        ],
+        "solution": "students: id. courses: code. enrolments: (student_id, course_code, semester). results: (student_id, course_code). The student_id and course_code columns are foreign keys.",
+        "result": "Adaeze can enrol in SEN203 in two different semesters as separate rows, but never twice in the same semester.",
+        "whyItWorks": "Composite keys work here because identity genuinely comes from the combination, not from either column alone."
+      },
+      {
+        "title": "Spot and fix: using names as keys",
+        "prompt": "A results table stores student_name and course_title as its link columns. Two students named Bello Musa now exist. Spot the fault and fix it.",
+        "reasoning": [
+          "Names are not unique, so rows for two different people merge into one identity.",
+          "A corrected spelling breaks every link that used the old spelling.",
+          "Course titles change more often than course codes do."
+        ],
+        "solution": "Replace student_name with student_id referencing students.id, and course_title with course_code referencing courses.code. Keep names and titles only in their home tables.",
+        "result": "Each Bello keeps separate results, and renaming a course touches one row.",
+        "whyItWorks": "The fix works because links now use stable identity, while display text lives in exactly one place."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A hostel has rooms and students apply for bed spaces. What identifies a room, and what identifies one allocation?",
+        "hints": [
+          "A room number may repeat across blocks.",
+          "An allocation links a student, a room and a session.",
+          "Identity can come from a combination."
+        ],
+        "solution": "Rooms: (block, room_number) or a plain room id. Allocations: (student_id, session) if a student gets at most one bed per session, with room_id as a foreign key.",
+        "explanation": "The room key separates identical numbers in different blocks, and the allocation key prevents one student holding two beds in a session."
+      }
+    ],
+    "misconceptions": [
+      "Row order in a table means something: relations are unordered, so always request an order explicitly.",
+      "Any unique-looking column is a good key: it must also be stable and never empty.",
+      "A foreign key copies data wastefully: it stores only identity, which is what prevents contradictory copies."
+    ],
+    "transfer": "Take a transport booking list and identify its relations, one rejected candidate key, and your chosen primary key.",
+    "recap": [
+      "A relation is a table where rows are records and columns are single-valued attributes.",
+      "Primary keys give stable identity, foreign keys link relations without copying facts.",
+      "Good keys are unique, stable and free of facts that may change.",
+      "Next, entity-relationship diagrams let you draw these relations and their cardinalities before building them."
+    ]
+  },
+  "dbms-3": {
+    "prerequisites": [
+      "Lesson 2: relations, primary keys and foreign keys.",
+      "You can tell a fact about a thing from a link between things."
+    ],
+    "sections": [
+      {
+        "heading": "Drawing hostel allocation before building it",
+        "explanation": "Before anyone codes hostel allocation, the team must agree: can a student hold two bed spaces? Must every room have occupants? Can a room sit empty all session? An entity-relationship diagram, or ER diagram, is a drawing of the things a system tracks and how they connect, made before tables exist. An entity is a thing with its own identity, such as a student or a course. A relationship is a meaningful link between entities, such as a student enrolling in a course.",
+        "checkpoint": "Which hostel question above is about how many, and which about must?"
+      },
+      {
+        "heading": "Cardinality: how many on each side",
+        "explanation": "Cardinality describes how many instances on one side can link to how many on the other. One department has many students, and each student belongs to one department: a one-to-many relationship. Students enrol in many courses and courses take many students: many-to-many. One student has one library card account: one-to-one. Cardinality is a business rule, not a guess. It comes from asking the people who run registration what is allowed, then drawing exactly that, because the tables will enforce whatever you draw.",
+        "code": "departments 1 ----< many students\nstudents many >----< many courses   (through enrolments)\nstudents 1 ---- 1 library_accounts"
+      },
+      {
+        "heading": "Optionality: must it exist, or may it",
+        "explanation": "Optionality says whether participation is compulsory or optional. A student may exist with no enrolments yet, so enrolment participation is optional for students. Every enrolment must belong to a student, so it is compulsory on that side. In crow's foot notation, a circle means optional and a bar means compulsory, while the crow's foot itself means many. Optionality later becomes a concrete decision: whether a foreign key column may be empty. Getting it wrong either blocks legitimate records or permits orphans nobody can explain.",
+        "output": "students  o|----<  enrolments  >----||  courses\nread: a student may have many enrolments;\nevery enrolment belongs to exactly one course."
+      },
+      {
+        "heading": "Turning the drawing into tables",
+        "explanation": "Each entity becomes a table with its primary key. A one-to-many relationship puts a foreign key on the many side, so students carries department_id. A many-to-many relationship cannot fit in either table, so it becomes its own table: enrolments, holding both foreign keys plus facts about the link itself, such as semester. Attributes of the relationship, like the date enrolled, belong in that link table, not in students or courses. This translation is mechanical once cardinality and optionality are honestly settled.",
+        "checkpoint": "Where would the date a student enrolled be stored, and why there?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Modelling library loans",
+        "prompt": "Draw, in words, the entities and relationships for library loans, then name the tables.",
+        "reasoning": [
+          "Students and book copies are entities with their own identity.",
+          "A student borrows many copies over time, and a copy is borrowed by many students over time.",
+          "The loan itself carries dates, so the link has its own facts."
+        ],
+        "solution": "students many to many book_copies through loans. Tables: students(id, name), book_copies(copy_id, title), loans(student_id, copy_id, borrowed_on, returned_on).",
+        "result": "Loan history is preserved, and a copy currently out is a loan row with returned_on empty.",
+        "whyItWorks": "It works because the many-to-many link became a table that can hold the loan's own attributes."
+      },
+      {
+        "title": "Spot and fix: course_code inside students",
+        "prompt": "A designer puts one course_code column in students to show what each student studies. Spot why this fails and fix the model.",
+        "reasoning": [
+          "One column allows exactly one course per student, but students take many.",
+          "Adding course2 and course3 repeats the wide-sheet fault from lesson 1.",
+          "The relationship is many-to-many, so neither side can hold it alone."
+        ],
+        "solution": "Remove course_code from students and create enrolments(student_id, course_code, semester) as the link table between students and courses.",
+        "result": "Adaeze holds SEN201 and SEN203 as two enrolment rows, and SEN203 lists every enrolled student.",
+        "whyItWorks": "The fix works because cardinality was respected: many-to-many links get their own relation."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A shop sells products and customers place orders. State the cardinality between orders and products, and where quantity belongs.",
+        "hints": [
+          "One order contains several products.",
+          "One product appears on many orders.",
+          "Quantity describes a product within one order."
+        ],
+        "solution": "Many-to-many, resolved by order_items(order_id, product_id, quantity). Quantity belongs in order_items, not in products or orders.",
+        "explanation": "Quantity is a fact about the link, so it lives with the link, exactly like semester in enrolments."
+      }
+    ],
+    "misconceptions": [
+      "Many-to-many can be stored as a list in one column: it must become its own table to stay queryable.",
+      "Optionality is decoration: it decides whether foreign keys may be empty and whether records can exist alone.",
+      "The diagram is drawn after coding: its value is settling business rules before tables enforce the wrong ones."
+    ],
+    "transfer": "Sketch an ER diagram in words for transport booking: passengers, trips, seats. State each cardinality and one optionality rule, then name the tables.",
+    "recap": [
+      "Entities have identity, relationships link them, and both are settled before building.",
+      "Cardinality states how many on each side, optionality states whether participation is compulsory.",
+      "One-to-many puts a foreign key on the many side, many-to-many becomes a link table.",
+      "Next, SQL queries let you read these tables with SELECT, DISTINCT and NULL."
+    ]
+  },
+  "dbms-4": {
+    "prerequisites": [
+      "Lesson 2: relations and keys.",
+      "Lesson 3: how enrolments link students and courses."
+    ],
+    "sections": [
+      {
+        "heading": "The noticeboard question",
+        "explanation": "Results are out and the department wants a list of every student's name and department for the noticeboard, without printing phone numbers or levels. SQL, Structured Query Language, is the standard language for asking a relational database questions and changing its data. A query describes the result you want, not the steps to fetch it, and the DBMS works out how. SELECT names the columns to show, and FROM names the table to read. Column order in the result follows the order you list.",
+        "code": "SELECT name, department FROM students;",
+        "output": "name          | department\nAdaeze Okafor | Software Engineering\nBello Musa    | Software Engineering\nChiamaka Eze  | Computer Science\nDamilola Ade  | Software Engineering"
+      },
+      {
+        "heading": "Choosing columns on purpose",
+        "explanation": "SELECT * asks for every column, which is handy while exploring but risky in real programs: extra columns waste bandwidth, expose data nobody needed, and break code when the schema gains a column. Naming columns is a small discipline with large payoff. You may rename a result column with AS, for example SELECT name AS student_name, which changes only the heading, not the stored data. The table itself is untouched by SELECT. Reading never modifies rows, however often you run the query.",
+        "checkpoint": "Why might SELECT * leak more than a noticeboard should show?"
+      },
+      {
+        "heading": "DISTINCT removes duplicate result rows",
+        "explanation": "DISTINCT removes duplicate rows from the result, considering all selected columns together. Asking for distinct departments from our four students returns two rows, because Software Engineering appears three times but counts once. Distinct is about the result, not the table: no stored row is deleted. It also treats NULL, introduced next, as one value for duplicate purposes, so several empty departments collapse into a single empty row. Use DISTINCT when the question is which values occur, not how many times.",
+        "code": "SELECT DISTINCT department FROM students;",
+        "output": "department\nSoftware Engineering\nComputer Science"
+      },
+      {
+        "heading": "NULL means unknown, not zero and not empty text",
+        "explanation": "NULL is a marker meaning the value is unknown or not yet recorded. Bello has no SEN203 score yet, so results holds NULL, which is different from a score of 0, meaning he sat the exam and earned nothing. Arithmetic with NULL gives NULL, because an unknown plus five is still unknown. Comparisons with NULL are neither true nor false but unknown, so score = NULL never matches. SQLite follows this standard behaviour, and lesson 5 shows the IS NULL test built for it.",
+        "code": "SELECT student_id, score FROM results WHERE course_code = 'SEN203';",
+        "output": "student_id | score\n1          | 78\n2          | NULL"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Which departments have students?",
+        "prompt": "List each department represented in students exactly once, using the four sample rows.",
+        "reasoning": [
+          "The question asks which values occur, so duplicates must collapse.",
+          "Select only department, because adding name would make every row distinct.",
+          "Run it and check Software Engineering appears once despite three students."
+        ],
+        "solution": "SELECT DISTINCT department FROM students;",
+        "result": "Two rows: Software Engineering and Computer Science, verified in SQLite.",
+        "whyItWorks": "It works because DISTINCT compares whole result rows, and with one column that means one row per department."
+      },
+      {
+        "title": "Spot and fix: hunting missing scores with equals",
+        "prompt": "A student writes SELECT student_id FROM results WHERE score = NULL to find unmarked scripts, and gets no rows. Spot the fault and fix it.",
+        "reasoning": [
+          "NULL means unknown, so equality with it is unknown, never true.",
+          "WHERE keeps only rows where the condition is true, so every row is dropped.",
+          "SQL provides a dedicated test for the marker itself."
+        ],
+        "solution": "SELECT student_id FROM results WHERE score IS NULL;",
+        "result": "One row, student_id 2: Bello, whose SEN203 script is unmarked. Verified in SQLite.",
+        "whyItWorks": "IS NULL works because it tests for the marker directly instead of comparing values."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a query listing each course code that has at least one result recorded, once per course.",
+        "hints": [
+          "You need one column only.",
+          "Duplicates across students must collapse.",
+          "The table is results."
+        ],
+        "solution": "SELECT DISTINCT course_code FROM results;",
+        "explanation": "It returns CSC301, SEN201 and SEN203 once each, however many students have results in them."
+      }
+    ],
+    "misconceptions": [
+      "NULL is the same as zero or empty text: zero is a real score, empty text is a real string, NULL is unknown.",
+      "DISTINCT deletes duplicate stored rows: it only shapes the result you see.",
+      "SELECT changes the table it reads: it never modifies stored data."
+    ],
+    "transfer": "In a shop stock table, write queries for the product names on the shelf label and for each category stocked once, and say which column could honestly hold NULL.",
+    "recap": [
+      "SELECT names the columns, FROM names the table, and reading changes nothing.",
+      "DISTINCT collapses duplicate result rows when the question is which values occur.",
+      "NULL marks unknown, poisons arithmetic, and needs IS NULL rather than equals.",
+      "Next, filtering and sorting with WHERE, IS NULL and ORDER BY tie-breakers."
+    ]
+  },
+  "dbms-5": {
+    "prerequisites": [
+      "Lesson 4: SELECT, DISTINCT and NULL.",
+      "You know comparisons with NULL are unknown, not true."
+    ],
+    "sections": [
+      {
+        "heading": "Only 200 level, please",
+        "explanation": "The 200 level coordinator wants her students, not the whole department, and she wants them in name order for the attendance sheet. WHERE filters rows before they reach the result: only rows where the condition is true survive. Conditions combine with AND, OR and NOT, and parentheses control grouping, exactly as in programming. Text values use single quotes in SQL. A condition that evaluates to unknown, such as one involving NULL, does not pass, which is the single most common filtering surprise.",
+        "code": "SELECT name FROM students WHERE level = 200 ORDER BY name;",
+        "output": "name\nAdaeze Okafor\nBello Musa"
+      },
+      {
+        "heading": "Filtering around missing values",
+        "explanation": "Suppose results holds scores 78, NULL and 40 for students 1, 2 and 3. Asking WHERE score <> 78 returns only student 3, because for Bello the comparison is unknown, not true. To include unmarked scripts deliberately, write WHERE score >= 50 OR score IS NULL, which returns students 1 and 2. The lesson is to decide what unknown should do in each question, then write that decision explicitly. BETWEEN, IN and LIKE are conveniences: score BETWEEN 40 AND 100, level IN (200, 300), name LIKE 'A%'.",
+        "code": "SELECT student_id FROM results WHERE score >= 50 OR score IS NULL;",
+        "output": "student_id\n1\n2"
+      },
+      {
+        "heading": "ORDER BY, and why ties need a referee",
+        "explanation": "ORDER BY sorts the result, ascending by default, DESC for descending. Sorting by level alone leaves students within one level in no guaranteed order, and that order can change between runs or after an index is added. A tie-breaker is a second sort column that makes the order fully determined, usually a unique column such as name or id. Attendance sheets, paginated lists and printed rankings all need tie-breakers, because a list that reshuffles between page one and page two silently repeats or skips people.",
+        "code": "SELECT name, level FROM students ORDER BY level DESC, name ASC;",
+        "output": "name          | level\nChiamaka Eze  | 300\nDamilola Ade  | 300\nAdaeze Okafor | 200\nBello Musa    | 200"
+      },
+      {
+        "heading": "Where sorting and filtering happen",
+        "explanation": "Conceptually, WHERE filters first, then ORDER BY sorts what survives, which is why you may sort by a column you did not select. Sorting is not free: on a large table without a supporting index, the DBMS must compare rows to order them, so sorting a million enrolments to show ten is wasteful unless the query also limits rows. Lesson 11 returns to that cost. For now, filter as narrowly as the question allows, and sort with a tie-breaker whenever a human will compare two printouts.",
+        "checkpoint": "Your query sorts by score only. What goes wrong with tied scores?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Senior software engineering students",
+        "prompt": "List Software Engineering students at 300 level or above, in name order.",
+        "reasoning": [
+          "Two conditions must both hold, so combine them with AND.",
+          "Text needs single quotes, numbers do not.",
+          "Add ORDER BY name even though one row is expected, so the query stays correct as data grows."
+        ],
+        "solution": "SELECT name FROM students WHERE department = 'Software Engineering' AND level >= 300 ORDER BY name;",
+        "result": "One row: Damilola Ade. Verified in SQLite against the sample students.",
+        "whyItWorks": "It works because AND keeps only rows satisfying both the department and the level condition."
+      },
+      {
+        "title": "Spot and fix: the vanishing unmarked scripts",
+        "prompt": "In that three-row sample, a lecturer lists students who did not score 78 using WHERE score <> 78, and Bello disappears. Spot the fault and fix it.",
+        "reasoning": [
+          "Bello's score is NULL, so NULL <> 78 is unknown.",
+          "WHERE keeps only true rows, so unknown is dropped like false.",
+          "Decide explicitly whether unmarked students belong in this list."
+        ],
+        "solution": "SELECT student_id FROM results WHERE score <> 78 OR score IS NULL;",
+        "result": "Students 2 and 3: Bello unmarked, and the student who scored 40. Verified in SQLite.",
+        "whyItWorks": "Adding OR score IS NULL works because it states the intended treatment of unknown values."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "List 300 level students in name order, then say what changes if two share a name.",
+        "hints": [
+          "Filter on level first.",
+          "Sort by name, then think about ties.",
+          "A unique column settles any tie."
+        ],
+        "solution": "SELECT name, level FROM students WHERE level = 300 ORDER BY name, id;",
+        "explanation": "Chiamaka Eze then Damilola Ade. If names tied, id breaks the tie the same way every run."
+      }
+    ],
+    "misconceptions": [
+      "Rows failing WHERE include unknown results: unknown rows are dropped, which hides NULL cases unless you ask for them.",
+      "ORDER BY one column gives a stable list: ties are unordered until a tie-breaker decides them.",
+      "Double quotes mark text in SQL: single quotes mark text, double quotes mark identifiers in standard SQL and SQLite."
+    ],
+    "transfer": "For a transport booking list, write a filter for tomorrow's passengers whose payment is unconfirmed, including unknown payment states, sorted with a tie-breaker.",
+    "recap": [
+      "WHERE keeps only rows where the condition is true, unknown is dropped.",
+      "IS NULL and OR make the treatment of missing values explicit.",
+      "ORDER BY needs a tie-breaker so equal rows never reshuffle between runs.",
+      "Next, joins combine tables, and INNER versus LEFT decides who survives."
+    ]
+  },
+  "dbms-6": {
+    "prerequisites": [
+      "Lesson 5: WHERE, IS NULL and ORDER BY.",
+      "Lesson 2: foreign keys link enrolments to students."
+    ],
+    "sections": [
+      {
+        "heading": "Names live here, courses live there",
+        "explanation": "The exam timetable officer needs each student's name beside the courses they enrolled in, but names sit in students and course picks sit in enrolments. A join combines rows from two tables where a stated condition matches, typically a foreign key equalling a primary key. The ON clause states the matching rule. Table aliases such as s and e shorten column references and remove ambiguity when both tables share a column name. Joining is the relational model's core move: store facts separately, recombine on demand.",
+        "code": "SELECT s.name, e.course_code FROM students s JOIN enrolments e ON e.student_id = s.id ORDER BY s.name, e.course_code;",
+        "output": "name          | course_code\nAdaeze Okafor | SEN201\nAdaeze Okafor | SEN203\nBello Musa    | SEN203\nChiamaka Eze  | CSC301"
+      },
+      {
+        "heading": "INNER keeps matches, LEFT keeps the left side",
+        "explanation": "An INNER JOIN, written JOIN, keeps only pairs that match on both sides. Damilola has no enrolments, so she vanishes from the result above. A LEFT JOIN keeps every row from the left table, filling the right side with NULL where nothing matches. That is the right tool for questions like which students have enrolled in nothing, or listing all students with their courses where they have them. Choosing the join type is choosing who is allowed to disappear, so decide from the question, not habit.",
+        "code": "SELECT s.name, e.course_code FROM students s LEFT JOIN enrolments e ON e.student_id = s.id ORDER BY s.name, e.course_code;",
+        "output": "name          | course_code\nAdaeze Okafor | SEN201\nAdaeze Okafor | SEN203\nBello Musa    | SEN203\nChiamaka Eze  | CSC301\nDamilola Ade  | NULL"
+      },
+      {
+        "heading": "Row multiplication: joins can inflate counts",
+        "explanation": "When one student matches many enrolments, the student row repeats once per match. That repetition is correct for listing, but dangerous for counting: counting joined rows counts enrolments, not students. Joining a second one-to-many table multiplies again. If Adaeze has two enrolments and two phone numbers, joining both produces four rows for her, pairing every course with every phone. The defence is to know each table's grain, meaning what one row represents, and to count distinct ids when the question asks about students.",
+        "code": "SELECT COUNT(*) AS joined_rows, COUNT(DISTINCT s.id) AS students FROM students s JOIN enrolments e ON e.student_id = s.id;",
+        "output": "joined_rows | students\n4           | 3"
+      },
+      {
+        "heading": "Filtering a LEFT JOIN without breaking it",
+        "explanation": "A classic trap: adding WHERE e.course_code = 'SEN203' to a LEFT JOIN quietly turns it back into an INNER JOIN, because Damilola's NULL course fails the test. Conditions on the right table that should not remove left rows belong in the ON clause: ON e.student_id = s.id AND e.course_code = 'SEN203' keeps every student, showing SEN203 only where it exists. Conditions in WHERE filter the finished result, conditions in ON shape the matching. Keeping that distinction straight prevents the most common join bug in production code.",
+        "checkpoint": "You must list all students and their SEN203 enrolment if any. WHERE or ON?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Who is taking SEN203, with scores?",
+        "prompt": "List names and scores for SEN203 results, including Bello whose score is not yet recorded.",
+        "reasoning": [
+          "Join students to results on the student id.",
+          "Filter to one course in WHERE, since only SEN203 rows are wanted.",
+          "Bello's row exists in results with NULL score, so an inner join still shows him."
+        ],
+        "solution": "SELECT s.name, r.score FROM students s JOIN results r ON r.student_id = s.id WHERE r.course_code = 'SEN203' ORDER BY s.name;",
+        "result": "Adaeze Okafor 78, Bello Musa NULL. Verified in SQLite.",
+        "whyItWorks": "It works because the result row exists even though the score is unknown, so the match succeeds."
+      },
+      {
+        "title": "Spot and fix: counting students after a join",
+        "prompt": "A report claims 4 students enrolled, from COUNT(*) over students joined to enrolments. Spot the fault and fix it.",
+        "reasoning": [
+          "Adaeze matches two enrolments, so she is counted twice.",
+          "The joined grain is enrolments, not students.",
+          "Count distinct student ids to answer the student question."
+        ],
+        "solution": "SELECT COUNT(DISTINCT s.id) FROM students s JOIN enrolments e ON e.student_id = s.id;",
+        "result": "3 students, not 4 joined rows. Verified in SQLite.",
+        "whyItWorks": "COUNT(DISTINCT ...) works because it collapses Adaeze's repeated id before counting."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "List every student with how many enrolments they hold, including Damilola with zero.",
+        "hints": [
+          "Start from all students, so LEFT JOIN.",
+          "Count a right-side column, not COUNT(*).",
+          "Group by student, a preview of lesson 7."
+        ],
+        "solution": "SELECT s.name, COUNT(e.course_code) FROM students s LEFT JOIN enrolments e ON e.student_id = s.id GROUP BY s.id, s.name ORDER BY s.name;",
+        "explanation": "Adaeze 2, Bello 1, Chiamaka 1, Damilola 0. COUNT of a column ignores her NULL row, giving zero."
+      }
+    ],
+    "misconceptions": [
+      "A join duplicates data in the tables: repetition exists only in the result, stored rows stay single.",
+      "LEFT JOIN plus any WHERE on the right table is still left: such a WHERE removes the NULL rows it was meant to keep.",
+      "COUNT(*) after a join counts people: it counts joined rows, which multiply with matches."
+    ],
+    "transfer": "For library loans, write a query listing every student and their current loan titles, keeping students with no loans, and state the grain of the result.",
+    "recap": [
+      "Joins recombine separately stored facts by matching keys in ON.",
+      "INNER keeps only matches, LEFT keeps every left row with NULLs where unmatched.",
+      "Joined rows multiply, so count distinct ids when the question is about people.",
+      "Next, aggregation with COUNT, SUM, AVG, GROUP BY and HAVING."
+    ]
+  },
+  "dbms-7": {
+    "prerequisites": [
+      "Lesson 6: joins and row multiplication.",
+      "Lesson 4: NULL means unknown and is ignored by some functions."
+    ],
+    "sections": [
+      {
+        "heading": "How many per department?",
+        "explanation": "The faculty office asks how many students sit in each department and what the average SEN203 score is. Aggregation collapses many rows into summary values using functions such as COUNT, SUM, AVG, MIN and MAX. COUNT(*) counts rows, COUNT(score) counts rows where score is not NULL, and SUM and AVG ignore NULLs entirely. That last point matters: an unmarked script must not drag an average down as if it were zero, and in SQL it does not, provided the score is stored as NULL.",
+        "code": "SELECT COUNT(*) AS rows_total, COUNT(score) AS marked, SUM(score) AS total, AVG(score) AS average FROM results;",
+        "output": "rows_total | marked | total | average\n4          | 3      | 193   | 64.33333333333333"
+      },
+      {
+        "heading": "GROUP BY makes one summary per group",
+        "explanation": "GROUP BY partitions rows into groups sharing the grouped values, then aggregates each group separately, producing one result row per group. Grouping students by department gives Computer Science 1 and Software Engineering 3. Every selected column must either be grouped or aggregated, because a group of three students has no single name to show. SQLite is lenient here and may return an arbitrary row's value for an ungrouped column, which standard SQL forbids. Relying on that leniency produces answers that change without warning.",
+        "code": "SELECT department, COUNT(*) AS students FROM students GROUP BY department ORDER BY department;",
+        "output": "department           | students\nComputer Science     | 1\nSoftware Engineering | 3"
+      },
+      {
+        "heading": "WHERE filters rows, HAVING filters groups",
+        "explanation": "WHERE runs before grouping and cannot mention aggregates, because groups do not exist yet. HAVING runs after grouping and filters whole groups using aggregate conditions, such as departments with more than two students. Filtering rows first is also cheaper: WHERE level = 200 shrinks the input before grouping. A useful memory hook: WHERE decides which rows enter the room, HAVING decides which groups may speak. Putting an aggregate in WHERE is an error in SQLite and standard SQL alike.",
+        "code": "SELECT department, COUNT(*) AS n FROM students GROUP BY department HAVING COUNT(*) > 2;",
+        "output": "department           | n\nSoftware Engineering | 3"
+      },
+      {
+        "heading": "Aggregates after joins need grain discipline",
+        "explanation": "Joining enrolments to courses lets you sum units per student: Adaeze carries 6 units, Bello 3, Chiamaka 2. The join is safe because each enrolment matches exactly one course. Joining two one-to-many tables before summing would multiply values, as lesson 6 warned, and SUM would silently double-count. Before any aggregate, state the grain of the joined rows in one sentence. If you cannot, the number is not trustworthy. COUNT(DISTINCT ...) and aggregating in a subquery first are the usual repairs.",
+        "code": "SELECT e.student_id, SUM(c.units) AS units FROM enrolments e JOIN courses c ON c.code = e.course_code GROUP BY e.student_id ORDER BY e.student_id;",
+        "output": "student_id | units\n1          | 6\n2          | 3\n3          | 2"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Average marked score per course",
+        "prompt": "For each course in results, show how many scripts are marked and their average score.",
+        "reasoning": [
+          "Group by course_code so each course summarises separately.",
+          "COUNT(score) counts marked scripts, skipping NULL.",
+          "AVG also skips NULL, so Bello's unmarked SEN203 script is excluded, not zeroed."
+        ],
+        "solution": "SELECT course_code, COUNT(score) AS marked, AVG(score) AS average FROM results GROUP BY course_code ORDER BY course_code;",
+        "result": "CSC301: 1 marked, 51.0. SEN201: 1, 64.0. SEN203: 1, 78.0. Verified in SQLite.",
+        "whyItWorks": "It works because both aggregates ignore the NULL score while grouping keeps courses apart."
+      },
+      {
+        "title": "Spot and fix: average dragged down by a fake zero",
+        "prompt": "A clerk stored Bello's unmarked SEN203 score as 0, and the course average fell from 78 to 39. Spot the fault and fix it.",
+        "reasoning": [
+          "Zero claims Bello sat the exam and earned nothing, which is false.",
+          "AVG includes zero but ignores NULL, so the storage choice changes the answer.",
+          "Unknown must be stored as NULL until marking happens."
+        ],
+        "solution": "UPDATE results SET score = NULL WHERE student_id = 2 AND course_code = 'SEN203'; then AVG(score) over SEN203 returns 78.0.",
+        "result": "The average returns to 78.0 over the one marked script. Verified in SQLite.",
+        "whyItWorks": "The fix works because NULL correctly means unknown, and aggregates skip unknown values."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Find students whose average marked score is at least 60, ignoring unmarked scripts.",
+        "hints": [
+          "Filter unknown scores before grouping, or trust AVG to skip them.",
+          "Group by student.",
+          "The average condition belongs after grouping."
+        ],
+        "solution": "SELECT student_id, AVG(score) AS average FROM results GROUP BY student_id HAVING AVG(score) >= 60;",
+        "explanation": "Only student 1, Adaeze, average 71.0. Bello has no marked score, so his average is NULL and fails HAVING."
+      }
+    ],
+    "misconceptions": [
+      "AVG treats NULL as zero: it ignores NULL, which is why storing fake zeros corrupts averages.",
+      "HAVING and WHERE are interchangeable: WHERE filters rows before grouping, HAVING filters groups after.",
+      "Selecting any column beside GROUP BY is fine: ungrouped columns have no single value per group, whatever SQLite tolerates."
+    ],
+    "transfer": "For a shop, write queries for total stock value per category and categories holding more than fifty items, naming which clause filters rows and which filters groups.",
+    "recap": [
+      "COUNT(*) counts rows, COUNT(column) and AVG skip NULL values.",
+      "GROUP BY produces one summary row per group of equal values.",
+      "WHERE filters rows before grouping, HAVING filters groups after.",
+      "Next, normalisation removes the repetition that makes tables contradict themselves."
+    ]
+  },
+  "dbms-8": {
+    "prerequisites": [
+      "Lesson 2: keys and foreign keys.",
+      "Lesson 1: integrity and one home per fact."
+    ],
+    "sections": [
+      {
+        "heading": "The result sheet that contradicts itself",
+        "explanation": "A department keeps one wide sheet: student, department, department head, course, course title, lecturer, score, repeated for every result. The head of Software Engineering changes, someone updates most rows, and now the sheet names two heads. Normalisation is the disciplined process of splitting tables so each fact is stored once, removing contradictions. An anomaly is a way a badly split table goes wrong: update anomalies leave copies disagreeing, insertion anomalies block recording a fact, and deletion anomalies destroy facts you meant to keep.",
+        "code": "student | department           | dept_head | course | title             | score\nAdaeze  | Software Engineering | Dr Bello  | SEN203 | Database Systems  | 78\nAdaeze  | Software Engineering | Dr Bello  | SEN201 | Data Structures   | 64\nBello   | Software Engineering | Dr Ade    | SEN203 | Database Systems  | NULL"
+      },
+      {
+        "heading": "First normal form: one value per cell",
+        "explanation": "A functional dependency, written X -> Y, means knowing X determines Y: knowing a course code determines its title. First normal form, 1NF, requires single values in each cell, no repeating groups such as course1, course2, and a key identifying each row. A cell holding 'SEN201, SEN203' breaks 1NF because you cannot join, filter or count its parts reliably. Splitting that list into separate enrolment rows, one per course, is the 1NF repair you already met in lessons 1 and 3.",
+        "checkpoint": "Why does a comma list of courses in one cell break querying?"
+      },
+      {
+        "heading": "Second normal form: depend on the whole key",
+        "explanation": "Second normal form, 2NF, applies when the key is composite. Every non-key column must depend on the whole key, not part of it. In results(student_id, course_code, student_name, score), student_name depends only on student_id, half the key, so it repeats on every result row. Moving student_name to students removes that repetition. Score genuinely depends on both student and course, so it stays. The test is always the functional dependency: student_id -> student_name, but (student_id, course_code) -> score.",
+        "code": "students(id, name, department_id)\nresults(student_id, course_code, score)  -- name removed"
+      },
+      {
+        "heading": "Third normal form: no facts about other facts",
+        "explanation": "Third normal form, 3NF, removes transitive dependencies, where a non-key column determines another non-key column. In students(id, name, department, dept_head), department -> dept_head, so the head's name repeats for every student and can disagree, exactly the opening mess. Splitting out departments(id, name, head) stores the head once. The classic summary: every non-key column depends on the key, the whole key, and nothing but the key. Most operational schemas aim for 3NF, then denormalise deliberately, with evidence, only where reads demand it.",
+        "output": "departments(id, name, head)\nstudents(id, name, department_id, level)\ncourses(code, title, units)\nresults(student_id, course_code, score)"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Decomposing the wide result sheet",
+        "prompt": "Take the opening sheet to 3NF, naming the functional dependencies you use.",
+        "reasoning": [
+          "student_id -> name, department; course_code -> title.",
+          "department -> dept_head is transitive through students.",
+          "(student_id, course_code) -> score is the only fact needing both."
+        ],
+        "solution": "departments(id, name, head); students(id, name, department_id); courses(code, title, units); results(student_id, course_code, score).",
+        "result": "Changing the head updates one departments row, and every student shows the new head through the join.",
+        "whyItWorks": "It works because each dependency now lives in the table whose key determines it."
+      },
+      {
+        "title": "Spot and fix: deleting the last student deletes the course",
+        "prompt": "In the wide sheet, removing Chiamaka's only CSC301 row also erases the fact that CSC301 exists. Spot the anomaly and fix it.",
+        "reasoning": [
+          "Course facts exist only as passengers on result rows.",
+          "Deleting the last result for a course deletes the course itself: a deletion anomaly.",
+          "Courses deserve their own table, independent of enrolments."
+        ],
+        "solution": "Store courses(code, title, units) separately, and let results reference course_code. Deleting a result row then touches nothing else.",
+        "result": "CSC301 survives with zero results, and a new course can be recorded before anyone enrols, fixing the insertion anomaly too.",
+        "whyItWorks": "The fix works because independent facts get independent homes, so lifecycles stop interfering."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A shop sheet repeats supplier name and supplier phone on every product row. Name the dependency and the split.",
+        "hints": [
+          "Knowing the supplier determines the phone.",
+          "The phone does not depend on the product key.",
+          "Give suppliers their own table."
+        ],
+        "solution": "supplier_id -> supplier_name, supplier_phone. Split into suppliers(id, name, phone) and products(id, name, supplier_id, price).",
+        "explanation": "Updating a supplier phone touches one row, and products keep pointing at the supplier by id."
+      }
+    ],
+    "misconceptions": [
+      "Normalisation is about making tables small: it is about each fact having one home, whatever the table size.",
+      "Repeating a value is always wrong: foreign keys repeat identity on purpose, facts must not repeat.",
+      "3NF is the finish line for every system: it is the sound default, with measured exceptions for proven read patterns."
+    ],
+    "transfer": "Take a transport booking sheet with route, driver and driver phone repeated per ticket, name two dependencies, and decompose it to 3NF.",
+    "recap": [
+      "Anomalies are update, insertion and deletion failures caused by repeated facts.",
+      "1NF demands single values, 2NF dependence on the whole key, 3NF no transitive dependencies.",
+      "Functional dependencies decide where each column belongs.",
+      "Next, keys and constraints make the DBMS enforce these designs."
+    ]
+  },
+  "dbms-9": {
+    "prerequisites": [
+      "Lesson 8: normalisation to 3NF.",
+      "Lesson 2: primary and foreign keys."
+    ],
+    "sections": [
+      {
+        "heading": "The enrolment for a student who does not exist",
+        "explanation": "During registration a program bug inserts enrolments for student 99, who does not exist, and the timetable officer prints a class list with a ghost. Constraints are rules declared in the schema that the DBMS enforces on every write, whoever the writer is. They are integrity from lesson 1 made concrete. A constraint violation rejects the write with an error instead of storing nonsense quietly. Declaring rules once, in the schema, beats re-checking them in every program that touches the table.",
+        "checkpoint": "Why is enforcing rules in the schema stronger than in one program?"
+      },
+      {
+        "heading": "Primary key, unique and not null",
+        "explanation": "A PRIMARY KEY uniquely identifies each row and forbids NULL. UNIQUE forbids duplicate values in a column such as email, while NOT NULL forbids missing values in columns that must always be known, such as name. In SQLite, and standard SQL, a UNIQUE column may hold several NULLs, because NULLs are not considered equal to each other. That suits optional emails: many students may lack one, but no two may share the same address. Composite primary keys, like enrolments(student_id, course_code), enforce uniqueness of the combination.",
+        "code": "CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, level INTEGER CHECK (level IN (100,200,300,400,500)));",
+        "output": "INSERT duplicate id  -> UNIQUE constraint failed: students.id\nINSERT NULL name     -> NOT NULL constraint failed: students.name"
+      },
+      {
+        "heading": "Foreign keys keep references honest",
+        "explanation": "A FOREIGN KEY requires each referencing value to exist in the referenced table, so enrolments.student_id must match a real students.id. You may also declare what happens when the referenced row is deleted, such as RESTRICT to forbid it or CASCADE to delete children too, a choice with real consequences for result history. Honest SQLite warning: foreign key enforcement is off by default in each connection, and must be switched on with PRAGMA foreign_keys = ON. Without it, orphan rows insert silently, as verified in SQLite.",
+        "code": "PRAGMA foreign_keys = ON;\nCREATE TABLE enrolments (student_id INTEGER REFERENCES students(id), course_code TEXT, PRIMARY KEY (student_id, course_code));",
+        "output": "INSERT enrolment for student 99 -> FOREIGN KEY constraint failed"
+      },
+      {
+        "heading": "CHECK rules and SQLite type affinity",
+        "explanation": "A CHECK constraint tests a condition on each row, such as score BETWEEN 0 AND 100 or level in the allowed set. A CHECK passes when the condition is true or unknown, so a NULL score passes a range check, which is exactly what unmarked scripts need. SQLite also uses type affinity rather than strict types: an INTEGER column will still store the text 'hello' if conversion fails, unlike stricter databases. Constraints, not column types, are your reliable guardrails in SQLite, so declare them deliberately.",
+        "code": "CREATE TABLE results (student_id INTEGER, course_code TEXT, score INTEGER CHECK (score BETWEEN 0 AND 100));",
+        "output": "INSERT score 101 -> CHECK constraint failed: score BETWEEN 0 AND 100\nINSERT score NULL -> accepted, unmarked script"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Constraining the running schema",
+        "prompt": "Declare constraints so duplicate enrolments, ghost students and impossible levels are all rejected.",
+        "reasoning": [
+          "Composite primary key on enrolments stops the same course twice.",
+          "Foreign keys on student_id and course_code stop ghosts.",
+          "CHECK on level and score bounds the values, NOT NULL on name."
+        ],
+        "solution": "enrolments PRIMARY KEY (student_id, course_code) with both columns as foreign keys; students.level CHECK in (100,200,300,400,500); results.score CHECK between 0 and 100.",
+        "result": "Each bad insert fails with a named constraint error, verified in SQLite with foreign_keys on.",
+        "whyItWorks": "It works because every rule lives in the schema, so all programs inherit the same protection."
+      },
+      {
+        "title": "Spot and fix: foreign keys declared but not enforced",
+        "prompt": "A team declares REFERENCES students(id), yet orphan enrolments still insert in their SQLite app. Spot the fault and fix it.",
+        "reasoning": [
+          "The declaration exists, so the schema looks correct.",
+          "SQLite leaves foreign key enforcement off per connection by default.",
+          "Each connection must opt in before writing."
+        ],
+        "solution": "Run PRAGMA foreign_keys = ON immediately after opening every connection, then test an orphan insert.",
+        "result": "Before the pragma the orphan inserts; after it, the same insert fails with FOREIGN KEY constraint failed. Both verified.",
+        "whyItWorks": "The fix works because enforcement is a connection setting in SQLite, unlike most server databases."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A library copy must have a unique barcode, a title, and a condition of good, worn or damaged. Declare the constraints.",
+        "hints": [
+          "Barcode identifies the copy.",
+          "Title must always exist.",
+          "Condition has a fixed allowed set."
+        ],
+        "solution": "CREATE TABLE book_copies (barcode TEXT PRIMARY KEY, title TEXT NOT NULL, condition TEXT CHECK (condition IN ('good','worn','damaged')));",
+        "explanation": "Duplicate barcodes, missing titles and invented conditions are all rejected by the schema itself."
+      }
+    ],
+    "misconceptions": [
+      "Declaring a foreign key in SQLite enforces it: enforcement needs PRAGMA foreign_keys = ON per connection.",
+      "CHECK rejects NULL: a check passes on unknown, so NULL scores survive range checks by design.",
+      "Column types guarantee stored types in SQLite: type affinity converts when it can and stores text otherwise."
+    ],
+    "transfer": "For hostel rooms, declare constraints preventing two students in one bed per session and a room capacity below one, and note the SQLite pragma you must set.",
+    "recap": [
+      "Constraints enforce integrity centrally on every write, whoever writes.",
+      "Primary key, UNIQUE and NOT NULL protect identity and required values.",
+      "Foreign keys protect references, CHECK bounds values, and SQLite needs its pragma and affinity caveats respected.",
+      "Next, transactions group writes so multi-step operations succeed or fail together."
+    ]
+  },
+  "dbms-10": {
+    "prerequisites": [
+      "Lesson 9: keys and constraints.",
+      "Lesson 1: persistence and recovery."
+    ],
+    "sections": [
+      {
+        "heading": "Two students, one last seat",
+        "explanation": "A shuttle to the motor park has one seat left. Adaeze and Bello both tap book at the same second, both screens say success, and one of them is standing at departure. A transaction is a group of database operations treated as one indivisible unit: either all of them take effect, or none do. Booking involves checking seats, reducing the count and recording the passenger. If those steps interleave carelessly between two bookings, the last seat sells twice. Transactions are how a DBMS prevents exactly that.",
+        "checkpoint": "Which three steps must succeed or fail together in a booking?"
+      },
+      {
+        "heading": "ACID, the four promises",
+        "explanation": "ACID names four transaction guarantees. Atomicity: all steps happen or none. Consistency: the database moves from one rule-abiding state to another, constraints intact. Isolation: concurrent transactions do not see each other's half-finished work, as if they ran one after another. Durability: once committed, the result survives crashes and power loss. COMMIT makes a transaction's changes permanent and visible. ROLLBACK abandons them, restoring the prior state, which is what should happen when payment fails after a seat was tentatively held.",
+        "code": "BEGIN;\nUPDATE trips SET seats_left = seats_left - 1 WHERE id = 1;\nINSERT INTO bookings (trip_id, student_id) VALUES (1, 1);\nCOMMIT;"
+      },
+      {
+        "heading": "The interleaving that oversells",
+        "explanation": "Without protection, this interleaving oversells: Adaeze reads seats_left as 1, Bello reads seats_left as 1, Adaeze writes 0 and books, Bello writes 0 and books. Both read before either wrote, so both believed a seat existed. The fault is checking and acting in separate steps on stale information. Fixes make check and claim atomic: a single conditional update, or locking the row inside a transaction so the second booking waits and then re-reads the true value. In SQLite, BEGIN IMMEDIATE takes the write lock early, and a second writer gets database is locked until the first commits, as verified with two connections.",
+        "output": "A reads seats_left = 1\nB reads seats_left = 1\nA books, writes 0\nB books, writes 0   -- oversold"
+      },
+      {
+        "heading": "The conditional update pattern",
+        "explanation": "The cleanest fix is one statement that claims only if a seat remains: UPDATE trips SET seats_left = seats_left - 1 WHERE id = 1 AND seats_left > 0. Then inspect how many rows changed. One row means the seat is yours, zero rows means sold out, and no separate read can go stale in between. Wrap that update and the booking insert in one transaction, committing only when the claim succeeded. A CHECK that seats_left never goes below zero is a second line of defence, not the main mechanism.",
+        "code": "UPDATE trips SET seats_left = seats_left - 1 WHERE id = 1 AND seats_left > 0;",
+        "output": "first claim: 1 row changed, seats_left = 0\nsecond claim: 0 rows changed, sold out"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Booking the last seat safely",
+        "prompt": "Write the booking steps for Adaeze claiming the final seat, and say what Bello's attempt returns.",
+        "reasoning": [
+          "Claim with the conditional update so check and decrement are one step.",
+          "Insert the booking only if exactly one row changed.",
+          "Commit both together, or roll back if anything fails."
+        ],
+        "solution": "BEGIN; conditional UPDATE as above; if 1 row changed, INSERT booking and COMMIT; else ROLLBACK and report sold out.",
+        "result": "Adaeze books successfully. Bello's identical claim changes 0 rows and he is told the shuttle is full. Verified in SQLite.",
+        "whyItWorks": "It works because the seat count itself arbitrates: only one claim can move it from 1 to 0."
+      },
+      {
+        "title": "Spot and fix: read, decide, write",
+        "prompt": "Code reads seats_left, checks it is above zero in the program, then decrements and inserts. Under load the shuttle oversells. Spot the fault and fix it.",
+        "reasoning": [
+          "The read and the write are separate moments, so another booking fits between them.",
+          "Both programs pass the check on the same stale value.",
+          "Move the condition into the update itself, or lock the row in a transaction."
+        ],
+        "solution": "Replace the sequence with the conditional UPDATE and a row-count check inside one transaction with the booking insert.",
+        "result": "Concurrent claims now produce one success and one clean sold-out, never two bookings for one seat.",
+        "whyItWorks": "The fix works because the database evaluates the condition at write time, not on yesterday's read."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A shop must decrement stock and record a sale together. Sketch the transaction and the sold-out test.",
+        "hints": [
+          "Claim stock conditionally on quantity available.",
+          "Check rows changed before recording the sale.",
+          "Commit or roll back as one unit."
+        ],
+        "solution": "BEGIN; UPDATE products SET stock = stock - 1 WHERE id = ? AND stock > 0; if 1 row changed, INSERT the sale and COMMIT, else ROLLBACK.",
+        "explanation": "Stock and sales record can never disagree, and the last item cannot be sold twice."
+      }
+    ],
+    "misconceptions": [
+      "Transactions are only for banking: any multi-step write, from enrolment to stock, needs all-or-nothing behaviour.",
+      "Checking in program code then writing is safe if you check carefully: the gap between check and write is where races live.",
+      "Rollback undoes committed work: it abandons uncommitted work, committed changes need a compensating action."
+    ],
+    "transfer": "For hostel bed allocation, write the claim statement for the last bed in a room and describe what the second applicant's attempt returns.",
+    "recap": [
+      "A transaction is all-or-nothing, with ACID as its four guarantees.",
+      "COMMIT publishes, ROLLBACK abandons, and isolation hides half-finished work.",
+      "The last-seat race is fixed by atomic conditional updates or locking, never by careful reading.",
+      "Next, indexes make lookups fast, at a price paid on every write."
+    ]
+  },
+  "dbms-11": {
+    "prerequisites": [
+      "Lesson 6: joins match rows by key.",
+      "Lesson 5: filtering with WHERE."
+    ],
+    "sections": [
+      {
+        "heading": "Finding one student among forty thousand",
+        "explanation": "Registration week, and the portal searches enrolments for one student among hundreds of thousands of rows. Without help, the DBMS reads every row to find the matches: a full table scan. An index is a separate sorted structure, usually a B-tree, mapping column values to the rows holding them, like the index at the back of a textbook. Looking up a value then means walking the tree to the matching entries instead of reading the whole table. Primary keys and unique columns are indexed automatically.",
+        "code": "CREATE INDEX idx_enrolments_student ON enrolments(student_id);",
+        "output": "EXPLAIN QUERY PLAN ... WHERE student_id = 1\nSEARCH enrolments USING INDEX idx_enrolments_student (student_id=?)"
+      },
+      {
+        "heading": "The trade-off: faster reads, slower writes",
+        "explanation": "Every index must be maintained on each insert, update and delete, and it consumes storage. A table with six indexes pays six small updates for every enrolment written during the registration rush. Indexes are therefore bought with write speed and disk, and should serve real, frequent queries: foreign key columns used in joins, columns filtered in WHERE, and columns sorted in ORDER BY. Indexing everything is not caution, it is a tax on every write for lookups nobody runs. Measure the queries you actually have.",
+        "checkpoint": "Which columns in enrolments earn an index first, and why?"
+      },
+      {
+        "heading": "Composite indexes and column order",
+        "explanation": "A composite index covers several columns in a stated order, like a phone book sorted by surname then first name. An index on students(department, level) serves searches on department alone, and on department plus level, but not level alone, because level values are only sorted within each department. This leftmost-prefix rule means column order is a design decision: put the column used in equality filters first, and the range or sort column after. In SQLite, the plan confirms it: department and level together use the index, level alone scans.",
+        "code": "CREATE INDEX idx_students_dept_level ON students(department, level);",
+        "output": "SEARCH students USING INDEX idx_students_dept_level (department=? AND level=?)\nSCAN students  -- for level alone"
+      },
+      {
+        "heading": "Selectivity decides whether an index helps",
+        "explanation": "Selectivity is how narrowly a value picks out rows. An id matches one row, highly selective. A level of 200 matches a quarter of all students, weakly selective, and the DBMS may judge a scan cheaper than thousands of index lookups. That judgement is healthy: indexes shine for rare values and joins, not for slicing a table into a few fat groups. Honest practice is to check the query plan, lesson 12, rather than assume an index is used. No index rescues a query that genuinely needs most of the table.",
+        "checkpoint": "Why might the DBMS ignore an index on level for level = 200?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Indexing the enrolment lookups",
+        "prompt": "The portal constantly asks for one student's enrolments and one course's class list. Choose indexes.",
+        "reasoning": [
+          "Both questions filter enrolments by a foreign key.",
+          "student_id lookups and course_code lookups are different access paths.",
+          "One composite index cannot serve the second column alone, per the leftmost-prefix rule."
+        ],
+        "solution": "CREATE INDEX idx_enrolments_student ON enrolments(student_id); CREATE INDEX idx_enrolments_course ON enrolments(course_code);",
+        "result": "Both lookups become SEARCH USING INDEX in the query plan instead of SCAN, verified in SQLite for student_id.",
+        "whyItWorks": "It works because each frequent filter gets a sorted path straight to its matching rows."
+      },
+      {
+        "title": "Spot and fix: indexing every column just in case",
+        "prompt": "A developer indexes every column of students, including name, level and department separately, and registration inserts crawl. Spot the fault and fix it.",
+        "reasoning": [
+          "Each index taxes every insert and update during the busiest week.",
+          "Weakly selective columns like level rarely benefit anyway.",
+          "No query evidence supports most of these indexes."
+        ],
+        "solution": "Drop indexes no real query uses. Keep the primary key, a unique index on email, and a composite (department, level) if that filter is genuinely frequent.",
+        "result": "Writes speed up, storage shrinks, and the queries that matter keep their fast paths.",
+        "whyItWorks": "The fix works because indexes are purchased per query pattern, not sprinkled as insurance."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Library loans are searched by student, and by copy for returns. Which indexes do you create?",
+        "hints": [
+          "Two different filter columns, two access paths.",
+          "Foreign keys used in lookups earn indexes.",
+          "Avoid indexing dates nobody filters by."
+        ],
+        "solution": "Indexes on loans(student_id) and loans(copy_id). Add returned_on only if overdue reports filter on it often, possibly composite (returned_on, borrowed_on).",
+        "explanation": "Both desk operations, a student's loans and a copy's history, become direct lookups."
+      }
+    ],
+    "misconceptions": [
+      "Indexes speed up everything: they speed selected reads while slowing every write and using storage.",
+      "Column order in a composite index is cosmetic: the leftmost-prefix rule makes order decisive.",
+      "If an index exists the DBMS must use it: it may choose a scan when selectivity is poor, correctly."
+    ],
+    "transfer": "For a shop orders table searched by customer and by order date, propose indexes, state the column order reasoning, and name one index you would refuse.",
+    "recap": [
+      "An index is a sorted map from values to rows, avoiding full scans for selective lookups.",
+      "Each index costs write time and storage, so it must serve a real query.",
+      "Composite order follows the leftmost-prefix rule, and selectivity decides usefulness.",
+      "Next, query performance: reading EXPLAIN plans, killing N+1 queries, and paginating honestly."
+    ]
+  },
+  "dbms-12": {
+    "prerequisites": [
+      "Lesson 11: indexes, composite order and selectivity.",
+      "Lesson 6: joins and row multiplication."
+    ],
+    "sections": [
+      {
+        "heading": "The page that loads in nine seconds",
+        "explanation": "The class list page takes nine seconds during registration, and everyone blames the network. Query performance work starts by measuring where time actually goes: how many queries ran, how long each took, and what plan each followed. Guessing leads to indexes nobody needs. The usual culprits are few: a missing index forcing scans, far more queries than the page needs, and fetching far more rows than the page shows. This lesson gives you the tools to find which one you have, with evidence.",
+        "checkpoint": "What three measurements would you take before changing anything?"
+      },
+      {
+        "heading": "EXPLAIN shows the plan, not a promise",
+        "explanation": "EXPLAIN asks the DBMS how it intends to execute a query. In SQLite, EXPLAIN QUERY PLAN prints lines such as SCAN students, meaning every row is read, or SEARCH enrolments USING INDEX idx_enrolments_student (student_id=?), meaning a direct lookup. Those exact lines were produced by SQLite for this lesson. A SCAN on a small table is fine, a SCAN on enrolments filtered by student is a missing index. Plans describe the method, not a guaranteed time, so never quote invented millisecond figures. Measure real timings on realistic data volumes.",
+        "code": "EXPLAIN QUERY PLAN SELECT * FROM enrolments WHERE student_id = 1;",
+        "output": "SEARCH enrolments USING INDEX idx_enrolments_student (student_id=?)\n-- without the index: SCAN enrolments"
+      },
+      {
+        "heading": "The N+1 problem: one query becomes hundreds",
+        "explanation": "N+1 means one query fetches a list, then the program runs one extra query per item: fetch 200 students, then 200 queries for their enrolments. Each query is fast alone, but 201 round trips are not. The fix is usually one join, or one query with IN over all the ids, letting the database do the matching it is built for. ORMs, libraries that map tables to objects, hide this pattern behind innocent-looking loops, so counting queries per page is a habit worth forming early.",
+        "code": "-- one query instead of 201:\nSELECT s.name, e.course_code FROM students s JOIN enrolments e ON e.student_id = s.id ORDER BY s.name, e.course_code;"
+      },
+      {
+        "heading": "Pagination without lying to the reader",
+        "explanation": "Pagination shows results a page at a time. LIMIT 2 OFFSET 2 returns rows three and four, but the DBMS still walks past the skipped rows, so deep pages get slower, and rows inserted between page views shift everything, repeating or skipping entries. Keyset pagination instead remembers the last id seen and asks for id greater than that, ordered by id, which stays fast with an index and stable under inserts. Either way, pagination needs the deterministic ORDER BY with tie-breaker from lesson 5, or pages cannot be trusted.",
+        "code": "SELECT id, name FROM students WHERE id > 2 ORDER BY id LIMIT 2;",
+        "output": "id | name\n3  | Chiamaka Eze\n4  | Damilola Ade"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Diagnosing the slow class list",
+        "prompt": "A class list runs 201 queries and scans enrolments each time. Produce a diagnosis and fix, in order.",
+        "reasoning": [
+          "Count queries first: 201 signals N+1 before anything else.",
+          "Check the plan for SCAN on the enrolments filter.",
+          "Fix the query shape, then the index, then re-measure."
+        ],
+        "solution": "Replace the loop with one join of students to enrolments, ensure an index on enrolments(student_id), and confirm SEARCH USING INDEX in the plan.",
+        "result": "One query, indexed lookup, and a plan line proving the method changed. No timing claimed without measurement.",
+        "whyItWorks": "It works because it removes both multipliers: query count and rows read per query."
+      },
+      {
+        "title": "Spot and fix: OFFSET to page five thousand",
+        "prompt": "An admin page uses LIMIT 20 OFFSET 100000 and crawls, while new registrations make rows repeat across pages. Spot the faults and fix them.",
+        "reasoning": [
+          "OFFSET walks and discards 100000 rows on every request.",
+          "Inserts shift positions, so offset pages repeat and skip rows.",
+          "Ordering without a tie-breaker makes page boundaries unstable."
+        ],
+        "solution": "Use keyset pagination: WHERE id > last_seen_id ORDER BY id LIMIT 20, carrying the last id between pages.",
+        "result": "Each page is an indexed lookup from a stable marker, unaffected by inserts behind it. Verified pattern in SQLite.",
+        "whyItWorks": "The fix works because it seeks by value instead of counting from the start every time."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A results page for one course is slow. List your first three checks and the evidence each gives.",
+        "hints": [
+          "How many queries ran?",
+          "What does the plan say?",
+          "How many rows came back versus shown?"
+        ],
+        "solution": "Count queries for N+1, run EXPLAIN QUERY PLAN looking for SCAN on results, and compare rows fetched with rows displayed for missing pagination.",
+        "explanation": "Each check names a culprit with evidence, so the fix targets the real cost instead of a guess."
+      }
+    ],
+    "misconceptions": [
+      "Adding an index fixes any slow page: N+1 and over-fetching stay slow with perfect indexes.",
+      "EXPLAIN timings from a tiny sample predict production: plans show method, timings need realistic volume.",
+      "OFFSET pagination is stable and free: deep offsets cost more and inserts shift the pages."
+    ],
+    "transfer": "Take any slow list you have built, count its queries, read its plan, and state whether the fix is a join, an index, or keyset pagination, with the evidence.",
+    "recap": [
+      "Measure first: query count, plan lines, and rows fetched versus shown.",
+      "EXPLAIN QUERY PLAN separates SCAN from SEARCH USING INDEX honestly.",
+      "N+1 is cured by joins or IN, deep OFFSET by keyset pagination with a tie-breaker.",
+      "You have finished the DBMS course: revisit lesson 1 and redesign a campus system end to end."
+    ]
+  },
+  "web-db-1": {
+    "prerequisites": [
+      "You can open an HTML file in a browser and recognise opening and closing tags.",
+      "You know that CSS changes appearance, while HTML should describe meaning."
+    ],
+    "sections": [
+      {
+        "heading": "A result page that only looks right",
+        "explanation": "A student opens the result checker on a phone, zooms in, and taps what looks like a button, but nothing happens for a classmate using a screen reader, which is software that reads page structure aloud. The page was built from generic div elements styled to look correct. Semantic HTML means choosing elements for what content is, not how it looks, so tools can understand headings, navigation, and actions without guessing from colours.",
+        "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Semester results</title>\n</head>\n<body>\n  <main>\n    <h1>Semester results</h1>\n    <p>Select a session to view your grades.</p>\n  </main>\n</body>\n</html>",
+        "checkpoint": "Why can a page look correct yet still be hard to use with a keyboard or screen reader?"
+      },
+      {
+        "heading": "Landmarks and heading order",
+        "explanation": "Landmarks such as header, nav, main, and footer let users jump around a page. Use one main, nav for navigation links, and header or footer for opening or closing material. Headings form an outline: h1 names the page, h2 names sections, h3 sits under them. Do not skip levels for a smaller font; CSS controls size, heading level shows hierarchy.",
+        "code": "<header>\n  <p>Lordic Campus</p>\n  <nav aria-label=\"Primary\">\n    <a href=\"/courses\">Courses</a>\n    <a href=\"/results\">Results</a>\n  </nav>\n</header>\n<main>\n  <h1>Results</h1>\n  <section aria-labelledby=\"current-heading\">\n    <h2 id=\"current-heading\">Current session</h2>\n    <p>Eight courses are available.</p>\n  </section>\n</main>",
+        "checkpoint": "If a section title looks too large, should you change h2 to h4 or change its CSS?"
+      },
+      {
+        "heading": "Choose the element that matches the job",
+        "explanation": "Use article for a self-contained hostel notice, section for a themed part, lists for list items, and table only for tabular data. A link navigates to another place, while a button performs an action on the current page, such as opening a dialog or submitting a form. This gives keyboard focus and announced roles for free, instead of recreating them on a div.",
+        "code": "<article>\n  <h2>Hostel allocation opens Monday</h2>\n  <p>Applications close on Friday at 4 p.m.</p>\n  <a href=\"/hostel/apply\">Apply for a hostel space</a>\n</article>\n<button type=\"button\" id=\"refresh-results\">Refresh results</button>",
+        "checkpoint": "Which element fits moving to a payment page, and which fits recalculating a total on this page?"
+      },
+      {
+        "heading": "Text alternatives and descriptive links",
+        "explanation": "Images need alt text giving their purpose: a chart needs its key message, decoration can have empty alt text. Link text should describe the destination, so write Download the timetable, not Click here repeated ten times. Set lang, give each page a specific title, and keep source order meaningful if CSS fails.",
+        "code": "<img src=\"campus-map.png\" alt=\"Map showing the library beside the main gate\">\n<img src=\"divider.png\" alt=\"\">\n<a href=\"/files/timetable.pdf\">Download the second semester timetable (PDF)</a>",
+        "checkpoint": "What alt text would you give a purely decorative border image, and why?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Mark up a hostel notice",
+        "prompt": "Turn a notice with a title, deadline, eligibility list, and application link into meaningful HTML.",
+        "reasoning": [
+          "The notice can stand alone, so article fits.",
+          "The deadline is a date, so time can carry a machine-readable value.",
+          "Eligibility items form a list, not separate paragraphs with typed bullets."
+        ],
+        "solution": "<article>\n  <h2>Hostel applications</h2>\n  <p>Apply before <time datetime=\"2026-09-18\">18 September 2026</time>.</p>\n  <ul>\n    <li>Returning students may apply.</li>\n    <li>Fees must be cleared before allocation.</li>\n  </ul>\n  <a href=\"/hostel/apply\">Start a hostel application</a>\n</article>",
+        "result": "A screen reader can announce the heading, list length, date, and link purpose in order.",
+        "whyItWorks": "Each element states its role in the document, so presentation can change without losing meaning."
+      },
+      {
+        "title": "Spot and fix: clickable divs and vague links",
+        "prompt": "Fix this mistake: a div acts as a button, an image has no alt attribute, and three links all say Click here.",
+        "reasoning": [
+          "A div has no native button behaviour or keyboard focus.",
+          "Missing alt leaves the image purpose unknown, unlike deliberately empty alt for decoration.",
+          "Repeated vague link text gives no destination when links are listed out of context."
+        ],
+        "solution": "<button type=\"button\">Save application</button>\n<img src=\"library.jpg\" alt=\"Students reading in the university library\">\n<a href=\"/fees\">View school fees</a>\n<a href=\"/hostel\">View hostel charges</a>",
+        "result": "Keyboard users can reach and activate Save, and each link announces where it goes.",
+        "whyItWorks": "Native elements supply behaviour and meaning that styling alone cannot provide."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Mark up a shop product with a name, price, short description, stock list, and a button that adds it to a cart. Do not use a table.",
+        "hints": [
+          "Ask whether the product could stand alone in search results or a feed.",
+          "Price is data, but it is not tabular unless compared in rows and columns.",
+          "Adding to a cart is an action, so choose the action element."
+        ],
+        "solution": "<article>\n  <h2>Notebook, 200 pages</h2>\n  <p>Price: NGN 1,500</p>\n  <p>Hard cover with ruled pages.</p>\n  <ul><li>In stock at the campus shop</li></ul>\n  <button type=\"button\">Add notebook to cart</button>\n</article>",
+        "explanation": "Article groups the product, the list carries stock details, and button matches the cart action."
+      }
+    ],
+    "misconceptions": [
+      "Semantic HTML is not about using many different tags; a wrong article or section is still confusing.",
+      "A div with a click handler is not equivalent to a button for keyboard and assistive technology users.",
+      "Empty alt text is a deliberate choice for decoration, while a missing alt attribute leaves meaning uncertain."
+    ],
+    "transfer": "Replace layout-only divs on a notice page where a landmark, list, link, or button states the real job, then tab through it.",
+    "recap": [
+      "Semantic elements describe meaning, while CSS describes presentation.",
+      "Landmarks and ordered headings create a navigable document outline.",
+      "Links navigate and buttons act, with native keyboard behaviour included.",
+      "Next, CSS layout and responsiveness will style this structure for phones and larger screens."
+    ]
+  },
+  "web-db-2": {
+    "prerequisites": [
+      "You can write semantic HTML with headings, lists, links, and buttons.",
+      "You know a CSS rule has a selector, properties, and values."
+    ],
+    "sections": [
+      {
+        "heading": "A shop page squeezed onto a phone",
+        "explanation": "A campus shop page designed on a laptop forces students to scroll sideways on a phone, wasting time and data while prices hide off-screen. Responsive design means layout adapts to available width instead of assuming one screen. Start with a viewport meta element, fluid widths, and readable text, then enhance for wider screens. A layout working at 360 pixels and growing gracefully beats a shrunk desktop canvas.",
+        "code": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n  img { max-width: 100%; height: auto; }\n  .page { width: min(70rem, 100% - 2rem); margin-inline: auto; }\n</style>",
+        "checkpoint": "Why is designing the narrow layout first usually safer for a student portal?"
+      },
+      {
+        "heading": "Cascade, specificity, and inheritance",
+        "explanation": "The cascade is the set of rules browsers use when several declarations target one element. Later rules can override earlier rules of equal specificity, which is a measure of selector strength: an id selector beats a class, and a class beats an element name. Some properties, such as color and font-family, inherit from parent to child, while margin and border do not. Prefer classes over ids, keep selectors short, and avoid !important, which makes later fixes unpredictable.",
+        "code": ".notice { color: #334155; }\n.notice.urgent { color: #991b1b; }\nmain { font-family: system-ui, sans-serif; }",
+        "checkpoint": "Two rules set a paragraph colour. What decides the winner before source order is considered?"
+      },
+      {
+        "heading": "The box model and spacing",
+        "explanation": "Every element is a box made of content, padding inside the border, the border itself, and margin outside it. With box-sizing: border-box, a declared width includes padding and border, which makes percentage columns far easier to predict. Use padding inside cards, margin or gap between components, and rem units. Avoid fixed heights that clip enlarged text.",
+        "code": "* { box-sizing: border-box; }\n.card {\n  width: 100%;\n  padding: 1rem;\n  border: 1px solid #cbd5e1;\n  border-radius: 0.75rem;\n}",
+        "checkpoint": "A card is 300px wide with 20px padding each side. Under border-box, how wide is its content area before borders?"
+      },
+      {
+        "heading": "Flexbox, grid, and breakpoints",
+        "explanation": "Flexbox lays items along one direction, such as a navigation row that wraps, while grid controls rows and columns together, such as course cards. Use gap instead of margins on every child, align items deliberately, and let tracks shrink with minmax. A breakpoint is a width where layout changes through a media query. Choose it where content fails, not from a phone brand list. Test long names and large text.",
+        "code": ".courses {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));\n  gap: 1rem;\n}\n.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; }\n@media (max-width: 40rem) {\n  .toolbar { flex-direction: column; align-items: stretch; }\n}",
+        "checkpoint": "Would you choose flex or grid for a two-dimensional timetable, and why?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Responsive course cards",
+        "prompt": "Make course cards stack on a phone and form columns when space allows, without fixed card widths.",
+        "reasoning": [
+          "Grid can create as many columns as fit.",
+          "minmax sets a readable minimum and lets tracks share extra space.",
+          "auto-fit collapses empty tracks when few cards exist."
+        ],
+        "solution": ".courses { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }\n.course { padding: 1rem; border: 1px solid #cbd5e1; }",
+        "result": "One column appears on a narrow phone, then two or more columns appear as width grows.",
+        "whyItWorks": "Fluid tracks respond to container space, so no device-specific widths are hard-coded."
+      },
+      {
+        "title": "Spot and fix: fixed width and clipped text",
+        "prompt": "Fix a card set to width: 900px, height: 120px, and overflow: hidden that breaks on phones and hides long titles.",
+        "reasoning": [
+          "A fixed 900px width overflows smaller viewports.",
+          "Fixed height plus hidden overflow can clip enlarged or wrapped text.",
+          "A maximum width with fluid width keeps large screens tidy without forcing small ones."
+        ],
+        "solution": ".card { width: 100%; max-width: 56rem; min-height: 7.5rem; padding: 1rem; box-sizing: border-box; }",
+        "result": "The card fits the phone, grows to a sensible limit, and expands when text needs more room.",
+        "whyItWorks": "Constraints should guide layout, not imprison content that varies by user and device."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Lay out a hostel toolbar with a search field and two buttons so it wraps neatly on a phone.",
+        "hints": [
+          "Flexbox suits a one-direction toolbar.",
+          "Allow wrapping before items squeeze.",
+          "Give the search field a flexible basis and a minimum width of zero."
+        ],
+        "solution": ".toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; }\n.toolbar input { flex: 1 1 14rem; min-width: 0; }\n.toolbar button { flex: 0 1 auto; }",
+        "explanation": "Flex items share one row when space allows and wrap instead of overflowing. min-width: 0 lets the input shrink below its default size."
+      }
+    ],
+    "misconceptions": [
+      "Responsive design is not just shrinking a desktop page; order, tap targets, and text size must still work.",
+      "Flexbox and grid are partners: flex suits one direction, grid suits rows and columns together.",
+      "More specific selectors are not better selectors; they often make maintenance harder."
+    ],
+    "transfer": "Resize a course portal page slowly from desktop to phone width and note the exact widths where navigation, cards, and tables begin to fail. Fix those points with fluid sizing before adding media queries.",
+    "recap": [
+      "The cascade resolves competing declarations through origin, specificity, and order.",
+      "border-box makes widths include padding and border.",
+      "Flexbox handles one direction, grid handles two, and gap separates items cleanly.",
+      "Next, JavaScript and DOM events will make this layout respond to user actions."
+    ]
+  },
+  "web-db-3": {
+    "prerequisites": [
+      "You can write variables, functions, arrays, objects, and conditionals in JavaScript.",
+      "You can select HTML elements by id or class in a simple page."
+    ],
+    "sections": [
+      {
+        "heading": "A cart total that must react",
+        "explanation": "A student taps Add on a shop page and expects the cart count and total to change immediately, without reloading and spending more data. JavaScript runs in the browser and can respond to events, which are signals such as clicks, input, and form submission. The Document Object Model, or DOM, is the browser live object representation of the page. Your script reads state, which is the data that describes the current situation, then updates the DOM to match it.",
+        "code": "const prices = [1500, 800, 2500];\nconst total = prices.reduce((sum, price) => sum + price, 0);\nconsole.log(total);",
+        "output": "4800",
+        "checkpoint": "In the cart example, what is state and what is merely its display?"
+      },
+      {
+        "heading": "Selecting elements safely",
+        "explanation": "Use document.querySelector for one element and querySelectorAll for a list. A selector can return null when markup changes or the script runs too early, so guard important elements before adding listeners or reading values. Load scripts with defer or place them after the elements they need, so parsing finishes first. Prefer textContent for plain text because it does not interpret markup. Reserve innerHTML for trusted, carefully built HTML, since inserting user text as HTML can create a cross-site scripting hole.",
+        "code": "const button = document.querySelector(\"#add-notebook\");\nconst count = document.querySelector(\"#cart-count\");\nif (button && count) {\n  button.addEventListener(\"click\", () => {\n    count.textContent = String(Number(count.textContent || \"0\") + 1);\n  });\n}",
+        "checkpoint": "What error appears if querySelector returns null and you call addEventListener on it?"
+      },
+      {
+        "heading": "Events, delegation, and form input",
+        "explanation": "addEventListener registers a handler function for an event. The event object carries details such as target, the element where the event began. Event delegation attaches one listener to a parent and checks which child was clicked, which helps when list items are added later. For inputs, listen to input for immediate feedback and submit on the form for final handling. Call preventDefault only when you truly intend to stop navigation or submission and will handle the work yourself.",
+        "code": "const list = document.querySelector(\"#course-list\");\nif (list) {\n  list.addEventListener(\"click\", (event) => {\n    const button = event.target.closest(\"button[data-course]\");\n    if (!button) return;\n    console.log(\"Selected\", button.dataset.course);\n  });\n}",
+        "checkpoint": "Why does delegation keep working for buttons added after page load?"
+      },
+      {
+        "heading": "Render from state, not from scattered edits",
+        "explanation": "Keep one source of truth, such as an array of cart items, and write a render function that redraws count and total from it. Scattered code that increments a label here and edits a total there soon disagrees with itself, especially after removal or quantity changes. Derive values with functions, format money at display time, and store amounts as integer kobo where possible to avoid floating point surprises. Then test empty, one item, many items, and removal back to zero.",
+        "code": "const cart = [{ name: \"Notebook\", kobo: 150000, qty: 2 }, { name: \"Pen\", kobo: 50000, qty: 1 }];\nconst totalKobo = cart.reduce((sum, item) => sum + item.kobo * item.qty, 0);\nconsole.log(totalKobo, (totalKobo / 100).toFixed(2));",
+        "output": "350000 3500.00",
+        "checkpoint": "Why is storing NGN 1,500 as 150000 kobo safer than storing 1500.00 naira?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Filter courses as the student types",
+        "prompt": "Given course titles, show only those containing the search text, ignoring case.",
+        "reasoning": [
+          "Normalise both sides to lower case.",
+          "Filter returns a new array and leaves the source unchanged.",
+          "Trim spaces so accidental leading spaces do not hide every course."
+        ],
+        "solution": "const courses = [\"Web Technologies\", \"Databases\", \"Operating Systems\"];\nconst query = \" data \";\nconst matches = courses.filter((title) => title.toLowerCase().includes(query.trim().toLowerCase()));\nconsole.log(matches);",
+        "result": "[ \"Databases\" ]",
+        "whyItWorks": "Filtering from the full source list each time prevents results from shrinking permanently after one search."
+      },
+      {
+        "title": "Spot and fix: unsafe and fragile DOM update",
+        "prompt": "Fix code that sets result.innerHTML from a student name and assumes the element always exists.",
+        "reasoning": [
+          "User text inserted with innerHTML can be parsed as markup and script-like content.",
+          "A missing element would throw and stop later script work.",
+          "textContent displays the characters without interpreting them."
+        ],
+        "solution": "const result = document.querySelector(\"#result\");\nconst studentName = \"<img src=x onerror=alert(1)>\";\nif (result) result.textContent = `Welcome, ${studentName}`;",
+        "result": "The literal characters appear as text, and no image element or error handler is created.",
+        "whyItWorks": "textContent separates data from markup, and the null guard keeps the rest of the page working."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a function that counts selected courses and returns a message such as 3 courses selected, with correct singular wording.",
+        "hints": [
+          "Derive the count from the array length.",
+          "Handle one as a special case.",
+          "Return the message instead of touching the DOM, so it is easy to test."
+        ],
+        "solution": "function selectionMessage(selected) {\n  const n = selected.length;\n  return `${n} course${n === 1 ? \"\" : \"s\"} selected`;\n}\nconsole.log(selectionMessage([\"Web\"]));\nconsole.log(selectionMessage([\"Web\", \"Databases\"]));",
+        "explanation": "Pure logic can be tested in Node, then a separate render step writes the returned message with textContent."
+      }
+    ],
+    "misconceptions": [
+      "JavaScript in the browser can improve feedback, but it cannot be trusted to enforce prices or permissions.",
+      "Updating labels directly in many places is not the same as managing state.",
+      "innerHTML is not a harmless shortcut for user-supplied text."
+    ],
+    "transfer": "Rebuild a small hostel room picker so one array holds selected rooms, one render function updates count and total, and removing every room returns the page to a clean empty state.",
+    "recap": [
+      "Events signal user actions, and handlers respond to them.",
+      "Guard DOM selections because querySelector can return null.",
+      "Delegation handles current and future children through a parent listener.",
+      "Next, HTTP will explain how the browser asks a server for data and actions."
+    ]
+  },
+  "web-db-4": {
+    "prerequisites": [
+      "You know the browser loads HTML, CSS, and JavaScript from a server.",
+      "You can read a URL and identify its path and query string."
+    ],
+    "sections": [
+      {
+        "heading": "Why the result checker waits",
+        "explanation": "When a student submits a matriculation number, the browser sends an HTTP request and waits for an HTTP response. HTTP, the HyperText Transfer Protocol, is the request and response contract between client and server. A request has a method, a target path, headers with metadata, and sometimes a body. A response has a status code, headers, and a body. Each request is separate, so the server must identify the user again, usually through a session cookie, rather than remembering the previous request by magic.",
+        "code": "GET /api/results?session=2025-2026 HTTP/1.1\nHost: portal.example.edu\nAccept: application/json",
+        "checkpoint": "Which parts of that request name the action, the resource, and the desired format?"
+      },
+      {
+        "heading": "Methods carry meaning",
+        "explanation": "GET retrieves data and should not change server state, so it is safe to retry and bookmark. POST creates a resource or starts an action such as submitting an application. PUT replaces a resource, PATCH changes part of it, and DELETE removes it. Query strings suit filters such as session or page, while sensitive values belong in headers or bodies over HTTPS, never in a URL that may be logged or shared. Choosing the wrong method confuses caches, clients, and anyone reading server logs.",
+        "code": "POST /api/hostel-applications HTTP/1.1\nHost: portal.example.edu\nContent-Type: application/json\n\n{\"roomType\":\"four-bed\",\"session\":\"2026-2027\"}",
+        "checkpoint": "Why should viewing results use GET, while submitting a hostel application uses POST?"
+      },
+      {
+        "heading": "Status codes tell the outcome family",
+        "explanation": "Status codes are three-digit results. 200 means success, 201 means a resource was created, and 204 means success with no body. Client errors include 400 for malformed or invalid input, 401 when authentication is missing or invalid, 403 when an authenticated user is not allowed, 404 when the resource is not found, and 409 when the request conflicts with current state, such as a room already taken. 500 means the server failed unexpectedly and should not expose internal details.",
+        "code": "HTTP/1.1 201 Created\nContent-Type: application/json\nLocation: /api/hostel-applications/1042\n\n{\"id\":1042,\"status\":\"pending\"}",
+        "checkpoint": "A logged-in student tries to view another student result. Is 401 or 403 the better fit?"
+      },
+      {
+        "heading": "Headers, bodies, and caching",
+        "explanation": "Headers describe the message: Content-Type states the body format, Accept states what the client can handle, Authorization carries credentials where used, and Set-Cookie asks the browser to store a cookie. Bodies carry JSON, form fields, or HTML. Caching headers can save data costs for static files, but private results must not be stored in shared caches. A clear contract documents method, path, required fields, success body, and error body, so frontend and backend developers stop guessing and blaming each other.",
+        "code": "HTTP/1.1 200 OK\nContent-Type: application/json\nCache-Control: private, no-store\n\n{\"matricNumber\":\"CSC/2024/001\",\"cgpa\":3.82}",
+        "checkpoint": "Why is no-store appropriate for a private result response but wasteful for a logo?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Design a course list exchange",
+        "prompt": "Show a request for page two of courses and a successful JSON response.",
+        "reasoning": [
+          "Listing is retrieval, so GET fits.",
+          "Pagination belongs in the query string.",
+          "The response should state the page and total so the client can render controls."
+        ],
+        "solution": "GET /api/courses?page=2&limit=20 HTTP/1.1\nHost: portal.example.edu\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"page\":2,\"total\":57,\"items\":[{\"code\":\"CSC201\",\"title\":\"Web Technologies\"}]}",
+        "result": "The client receives one page plus enough metadata to request the next page correctly.",
+        "whyItWorks": "Method, query, status, and body each answer a different question in the contract."
+      },
+      {
+        "title": "Spot and fix: success code for a failure",
+        "prompt": "Fix an API that returns 200 with {\"error\":\"Room already taken\"} after a duplicate hostel booking attempt.",
+        "reasoning": [
+          "The request was understood, but current state prevents it, which is a conflict.",
+          "Clients often branch on status before reading the body.",
+          "The body should still carry a stable error code and human message."
+        ],
+        "solution": "HTTP/1.1 409 Conflict\nContent-Type: application/json\n\n{\"error\":{\"code\":\"ROOM_TAKEN\",\"message\":\"That room was just allocated.\"}}",
+        "result": "Frontend code can show a choose-another-room message without pretending the booking succeeded.",
+        "whyItWorks": "Honest status codes let browsers, monitors, and clients react correctly."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write the request and response for creating a shop order, including a suitable status and Location header.",
+        "hints": [
+          "Creation uses POST.",
+          "A new resource deserves 201, not plain 200.",
+          "Location should point to the created order."
+        ],
+        "solution": "POST /api/orders HTTP/1.1\nHost: shop.example.edu\nContent-Type: application/json\n\n{\"items\":[{\"productId\":7,\"quantity\":2}]}\n\nHTTP/1.1 201 Created\nContent-Type: application/json\nLocation: /api/orders/881\n\n{\"id\":881,\"status\":\"pending\"}",
+        "explanation": "The exchange separates the requested items from the server-created order identity and status."
+      }
+    ],
+    "misconceptions": [
+      "HTTP is stateless by itself; sessions and tokens are mechanisms layered on top.",
+      "401 means not authenticated, while 403 means authenticated but not permitted.",
+      "Returning 200 for every outcome destroys useful error handling."
+    ],
+    "transfer": "Inspect a portal action in browser developer tools and label its method, path, status, request body, and response body. Then predict what should happen for invalid input and a missing record.",
+    "recap": [
+      "Requests carry method, target, headers, and sometimes a body.",
+      "GET retrieves, POST creates or acts, and other methods state their intent.",
+      "Status families separate success, client errors, conflicts, and server failure.",
+      "Next, browser and server responsibilities will show where trust must live."
+    ]
+  },
+  "web-db-5": {
+    "prerequisites": [
+      "You understand HTTP methods, status codes, headers, and JSON bodies.",
+      "You can write a basic form and read values with JavaScript."
+    ],
+    "sections": [
+      {
+        "heading": "The browser is the student device, not your vault",
+        "explanation": "A shop page can hide an admin button, but a curious student can open developer tools, change prices in the page, or send a crafted request directly. Anything running in the browser is under the user control, so client code is for presentation and quick feedback. The server is the trusted boundary: it authenticates who is calling, authorises what they may do, validates every input again, talks to the database, and decides the real price, grade, or room allocation before saving anything.",
+        "code": "// Browser: helpful preview only\nconst quantity = 2;\nconst previewTotal = 1500 * quantity;\n// Server must reload the product price and recompute the total.",
+        "checkpoint": "If the browser sends total: 1 for a costly item, what should the server do?"
+      },
+      {
+        "heading": "Validation and authorisation on the server",
+        "explanation": "Authentication proves identity, usually after login, while authorisation checks permission for a specific action or record. A student may be authenticated yet forbidden from viewing another student result, which should return 403 or sometimes 404 to avoid revealing existence. Validate types, ranges, lengths, and ownership on the server even when the form already checked them. Never trust hidden fields, disabled buttons, or role values sent by the client, because all three can be edited before submission.",
+        "code": "HTTP/1.1 403 Forbidden\nContent-Type: application/json\n\n{\"error\":{\"code\":\"NOT_OWNER\",\"message\":\"You cannot view this result.\"}}",
+        "checkpoint": "What is the difference between proving who you are and proving you may see a record?"
+      },
+      {
+        "heading": "Database access without injection",
+        "explanation": "SQL injection happens when user input is pasted into a query and changes its meaning, for example turning a login check into an always-true condition. The defence is a parameterised query, where SQL structure and values travel separately and the database treats values only as data. Build queries with placeholders supplied by your database library, never by string concatenation or template literals containing user input. Also give the application database account only the permissions it needs, so one bug cannot drop every table.",
+        "code": "-- SQL text with placeholders\nSELECT id, name FROM students WHERE matric_number = ? AND session = ?;\n-- Values supplied separately: [\"CSC/2024/001\", \"2026-2027\"]",
+        "checkpoint": "Why does a placeholder stop a quote in user input from changing the query structure?"
+      },
+      {
+        "heading": "Output escaping, passwords, and sessions",
+        "explanation": "Cross-site scripting, or XSS, happens when attacker text is rendered as HTML or script in another user browser. Escape output for its context, prefer textContent in the DOM, and never insert stored comments with innerHTML. Passwords must be hashed server-side with a dedicated password hashing function and a unique salt, never stored or logged in plain text. After login, use a random session identifier in an httpOnly, Secure, SameSite cookie so page scripts cannot read it and it travels only over HTTPS where appropriate.",
+        "code": "Set-Cookie: session=random-value; HttpOnly; Secure; SameSite=Lax; Path=/",
+        "checkpoint": "Why does httpOnly reduce damage if some script injection still occurs?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Place each check on the right side",
+        "prompt": "Decide where to check email format, product price, result ownership, and a friendly quantity warning.",
+        "reasoning": [
+          "Format feedback can happen in both places, but the server decision is final.",
+          "Price and ownership affect money and privacy, so the server must decide.",
+          "A warning while typing is user experience, not security."
+        ],
+        "solution": "Browser: warn early about email shape and quantity.\nServer: revalidate email, load price from database, verify result owner, then save.",
+        "result": "Students get fast feedback, while tampered requests still fail at the trusted boundary.",
+        "whyItWorks": "Duplicating a check for convenience is fine; trusting the client copy is not."
+      },
+      {
+        "title": "Spot and fix: concatenated login query",
+        "prompt": "Fix a query built as \"SELECT * FROM users WHERE email = '\" + email + \"'\" and a page that prints the user name with innerHTML.",
+        "reasoning": [
+          "Concatenation lets quotes and SQL fragments in email alter the query.",
+          "innerHTML lets stored markup run in a victim browser.",
+          "Use a placeholder for the value and textContent for display."
+        ],
+        "solution": "SELECT id, password_hash FROM users WHERE email = ?;\n-- parameter: email\nnameElement.textContent = userName;",
+        "result": "Email is treated as data, the password hash is checked server-side, and the name displays as text.",
+        "whyItWorks": "Parameterisation protects query structure, while safe output handling protects other browsers."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A form sends userId and role=admin from hidden fields to delete a notice. Describe the safe server flow.",
+        "hints": [
+          "Ignore role and ownership claims from the client.",
+          "Read identity from the session.",
+          "Check permission against server records before deleting."
+        ],
+        "solution": "1. Read the session cookie and identify the user.\n2. Load the notice and the user role from the database.\n3. If the role cannot delete notices, return 403.\n4. Delete, then return 204.",
+        "explanation": "The server trusts its session and database records, not editable form fields."
+      }
+    ],
+    "misconceptions": [
+      "Hiding a button is interface design, not authorisation.",
+      "Client validation improves experience, but only server validation protects data.",
+      "Escaping input on arrival is not a substitute for parameterised queries and context-safe output."
+    ],
+    "transfer": "Take a hostel application flow and draw a line between browser and server. Mark every value crossing it, then write how the server rechecks identity, permission, price or eligibility, and stored text display.",
+    "recap": [
+      "Browser code is user-controlled and therefore untrusted.",
+      "The server authenticates, authorises, validates, and owns database access.",
+      "Parameterised queries keep user values from changing SQL structure.",
+      "Next, forms and validation will apply this boundary to labels and constraints."
+    ]
+  },
+  "web-db-6": {
+    "prerequisites": [
+      "You can build semantic HTML and identify the browser and server trust boundary.",
+      "You know POST submits data that changes server state."
+    ],
+    "sections": [
+      {
+        "heading": "A hostel form students can actually finish",
+        "explanation": "A hostel application form with tiny unlabelled boxes causes wrong phone numbers, abandoned applications, and queues at the student affairs office. A form is a contract: each field needs a visible label, a clear purpose, suitable input type, and errors a student can fix without starting again. Good validation helps honest users quickly, while server re-validation stops careless or hostile submissions. Design for phones, intermittent connections, and people who may be completing the form under time pressure.",
+        "code": "<form method=\"post\" action=\"/hostel/applications\">\n  <label for=\"phone\">Phone number</label>\n  <input id=\"phone\" name=\"phone\" type=\"tel\" autocomplete=\"tel\" required>\n  <button type=\"submit\">Submit application</button>\n</form>",
+        "checkpoint": "Why is placeholder text alone a poor substitute for a label?"
+      },
+      {
+        "heading": "Labels, names, and input types",
+        "explanation": "Connect label and control with for and id, or wrap the control inside its label. Clicking the label should focus the field, and screen readers should announce its name. The name attribute is the key sent to the server, so choose stable names such as matric_number rather than field3. Input types such as email, tel, number, date, and password bring suitable keyboards and basic checks. Autocomplete values help browsers fill name, email, and phone correctly, reducing typing errors on small screens.",
+        "code": "<label for=\"email\">School email</label>\n<input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>\n<label for=\"level\">Level</label>\n<select id=\"level\" name=\"level\" required>\n  <option value=\"\">Choose your level</option>\n  <option value=\"200\">200 level</option>\n</select>",
+        "checkpoint": "Which attribute names the submitted key, and which connects the visible label?"
+      },
+      {
+        "heading": "Native constraints and helpful errors",
+        "explanation": "Native constraints include required, min, max, minlength, maxlength, pattern, and step. Browsers can block obvious mistakes before a network request, saving data. Use them carefully: pattern should match real Nigerian phone formats you accept, and number inputs are awkward for codes with leading zeros. Error messages should name the field, state the problem, and show the fix, such as Enter an 11-digit phone number. Link errors with aria-describedby and move focus to an error summary after a failed submit.",
+        "code": "<label for=\"quantity\">Quantity</label>\n<input id=\"quantity\" name=\"quantity\" type=\"number\" min=\"1\" max=\"5\" value=\"1\" aria-describedby=\"quantity-help\">\n<p id=\"quantity-help\">Choose between 1 and 5 copies.</p>",
+        "checkpoint": "Why is a matriculation number usually text, not a number input?"
+      },
+      {
+        "heading": "Server re-validation and safe redisplay",
+        "explanation": "The server must repeat every important check because requests can bypass the browser entirely. Validate presence, type, length, allowed values, and business rules such as one active hostel application per student. Return 400 for invalid fields, or 409 when the request conflicts with an existing application. When redisplaying entered values, escape them for HTML so a quote or tag cannot break the page. Never echo passwords back. Preserve safe fields so a weak connection does not punish the student with a blank form.",
+        "code": "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\":{\"code\":\"VALIDATION_FAILED\",\"fields\":{\"phone\":\"Enter an 11-digit phone number.\"}}}",
+        "checkpoint": "A browser already checked the phone. Why must the server check it again?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Build a result checker form",
+        "prompt": "Create fields for matriculation number and session, with labels, constraints, and a submit button.",
+        "reasoning": [
+          "Matriculation numbers may contain slashes and leading zeros, so text fits.",
+          "Session can be a select with allowed values.",
+          "Both fields are required before a lookup makes sense."
+        ],
+        "solution": "<form method=\"get\" action=\"/results\">\n  <label for=\"matric\">Matriculation number</label>\n  <input id=\"matric\" name=\"matric_number\" type=\"text\" required autocomplete=\"username\">\n  <label for=\"session\">Session</label>\n  <select id=\"session\" name=\"session\" required>\n    <option value=\"\">Choose a session</option>\n    <option value=\"2026-2027\">2026/2027</option>\n  </select>\n  <button type=\"submit\">View result</button>\n</form>",
+        "result": "The form submits a readable query, and each control has an announced label.",
+        "whyItWorks": "GET fits a lookup, while labels and allowed session values prevent avoidable mistakes."
+      },
+      {
+        "title": "Spot and fix: placeholder-only form",
+        "prompt": "Fix inputs that rely on placeholders, use type number for a phone, and accept any quantity on the server.",
+        "reasoning": [
+          "Placeholders disappear while typing and may not be announced as labels.",
+          "Phone numbers can start with zero and are not arithmetic quantities.",
+          "Server checks must enforce the same quantity limits as the page."
+        ],
+        "solution": "<label for=\"phone2\">Phone number</label>\n<input id=\"phone2\" name=\"phone\" type=\"tel\" inputmode=\"tel\" required>\n<label for=\"qty\">Quantity</label>\n<input id=\"qty\" name=\"quantity\" type=\"number\" min=\"1\" max=\"5\" required>",
+        "result": "Labels remain visible, the phone keyboard appears, and the server still rejects quantity 500.",
+        "whyItWorks": "Native constraints guide honest users, while server validation protects the record."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design validation for a shop checkout quantity and delivery phone, naming browser and server checks.",
+        "hints": [
+          "State allowed ranges before writing code.",
+          "Keep phone as text-like input.",
+          "Return field errors the page can place beside inputs."
+        ],
+        "solution": "Browser: quantity number input min 1 max 5; phone tel input required.\nServer: parse quantity as an integer from 1 to 5; normalise and validate phone; return 400 with field messages if invalid.",
+        "explanation": "Both layers use the same rules, but only the server decision is trusted."
+      }
+    ],
+    "misconceptions": [
+      "Required in HTML does not stop a crafted request from omitting the field.",
+      "A red border alone is not an error message for colour-blind or screen reader users.",
+      "Validating format is not the same as checking a business rule such as duplicate applications."
+    ],
+    "transfer": "Test a course registration form with keyboard only, enlarged text, and deliberately wrong values. Note whether every error says what to fix and whether safe entries survive a failed submission.",
+    "recap": [
+      "Labels, names, types, and autocomplete make forms understandable and fillable.",
+      "Native constraints catch obvious mistakes before a request is sent.",
+      "The server repeats validation and returns field-level errors.",
+      "Next, APIs will define JSON contracts for data beyond a single form."
+    ]
+  },
+  "web-db-7": {
+    "prerequisites": [
+      "You understand HTTP methods, status codes, and JSON objects and arrays.",
+      "You know the server must authenticate, authorise, and validate requests."
+    ],
+    "sections": [
+      {
+        "heading": "One portal, many clients",
+        "explanation": "The course portal website, a future mobile app, and a department dashboard all need the same course data. An API, or application programming interface, is a documented contract through which programs request data and actions. A REST-style API organises resources such as courses, orders, and applications under URLs, uses HTTP methods for actions, and returns JSON. REST is an architectural style, not a library, so consistency in naming, errors, and status codes matters more than fashionable URL decoration.",
+        "code": "GET /api/courses/CSC201 HTTP/1.1\nHost: portal.example.edu\nAccept: application/json",
+        "checkpoint": "Why should the mobile app and website share one course contract?"
+      },
+      {
+        "heading": "Resources, representations, and fields",
+        "explanation": "Use plural nouns for collections, such as /api/courses, and an identifier for one item, such as /api/courses/CSC201. Avoid verbs in paths when the method already states the action. Return only fields the client needs, with stable names and types: numbers as numbers, booleans as booleans, and dates in a clear format such as 2026-09-18. Do not expose password hashes, internal notes, or another student private fields merely because they exist in a database row. The representation is a public promise.",
+        "code": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"code\":\"CSC201\",\"title\":\"Web Technologies\",\"units\":3,\"semester\":\"first\"}",
+        "checkpoint": "Why should an API response be designed instead of dumping a whole database row?"
+      },
+      {
+        "heading": "Errors clients can act on",
+        "explanation": "Errors need both a correct status and a predictable body. Use 400 for invalid input with field details, 401 for missing or invalid authentication, 403 for forbidden actions, 404 for a missing resource, 409 for conflicts such as duplicate registration, and 500 for unexpected server failure with a safe generic message. Include a stable machine-readable code, because message wording may change or be translated. Never return stack traces, SQL text, or secrets, since they help attackers and confuse students.",
+        "code": "HTTP/1.1 400 Bad Request\nContent-Type: application/json\n\n{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"Check the highlighted fields.\",\"fields\":{\"units\":\"Units must be between 1 and 6.\"}}}",
+        "checkpoint": "Why should frontend code branch on error code rather than exact message text?"
+      },
+      {
+        "heading": "Pagination, filtering, and sorting",
+        "explanation": "A course list may grow beyond what a phone should download at once, so paginate collections. Page and limit parameters are simple: page starts at 1, limit has a server maximum, and the response reports total items and page information. Filtering uses query parameters such as semester=first, and sorting should accept only an allow-list such as title or code, never raw SQL fragments. Stable ordering matters, otherwise page two can repeat items from page one when new records arrive between requests.",
+        "code": "GET /api/courses?semester=first&page=2&limit=20&sort=code HTTP/1.1\nHost: portal.example.edu\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"page\":2,\"limit\":20,\"total\":57,\"items\":[]}",
+        "checkpoint": "Why must the server cap limit even if the client asks for 100000?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Design course registration creation",
+        "prompt": "Show a POST that registers a student for CSC201 and a successful response.",
+        "reasoning": [
+          "Creating a registration uses POST on the collection.",
+          "The server derives student identity from the session, not a trusted client field.",
+          "201 with Location identifies the new registration."
+        ],
+        "solution": "POST /api/registrations HTTP/1.1\nHost: portal.example.edu\nContent-Type: application/json\n\n{\"courseCode\":\"CSC201\",\"session\":\"2026-2027\"}\n\nHTTP/1.1 201 Created\nContent-Type: application/json\nLocation: /api/registrations/501\n\n{\"id\":501,\"courseCode\":\"CSC201\",\"status\":\"registered\"}",
+        "result": "The client learns the new registration identity and status without guessing.",
+        "whyItWorks": "Method, status, location, and body form one clear creation contract."
+      },
+      {
+        "title": "Spot and fix: leaky and vague API",
+        "prompt": "Fix GET /api/getAllUsersAndDelete?id=9 returning every column, including password_hash, with 200 for failures.",
+        "reasoning": [
+          "GET must not delete, and the path mixes actions confusingly.",
+          "Returning password hashes and private columns is a data leak.",
+          "Failures need honest status codes and safe error bodies."
+        ],
+        "solution": "DELETE /api/users/9 HTTP/1.1\nHost: portal.example.edu\n\nHTTP/1.1 204 No Content",
+        "result": "An authorised admin request deletes through DELETE, and no sensitive row is returned.",
+        "whyItWorks": "Resource URLs, correct methods, and minimal representations protect both clarity and privacy."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design a paginated hostel applications endpoint with a status filter and a maximum page size.",
+        "hints": [
+          "Name the collection with a plural noun.",
+          "Put filter and page controls in the query string.",
+          "State what metadata the response returns."
+        ],
+        "solution": "GET /api/hostel-applications?status=pending&page=1&limit=20\nResponse: {\"page\":1,\"limit\":20,\"total\":143,\"items\":[{\"id\":1042,\"status\":\"pending\"}]}\nServer rule: limit above 50 is reduced to 50 or rejected with 400.",
+        "explanation": "Clients can page predictably, and the server protects itself from huge responses."
+      }
+    ],
+    "misconceptions": [
+      "REST-style does not mean every URL must contain a verb such as get or delete.",
+      "JSON field names and types are part of the contract, not decoration.",
+      "Pagination without stable sorting can repeat or skip records."
+    ],
+    "transfer": "Write a one-page contract for a shop orders API: collection and item URLs, methods, example bodies, error codes, pagination limits, and fields that must never leave the server.",
+    "recap": [
+      "APIs expose resources through URLs, methods, and JSON representations.",
+      "Stable errors pair correct status codes with machine-readable codes.",
+      "Pagination, filtering, and allow-listed sorting keep lists usable and safe.",
+      "Next, client-server applications will handle loading, empty, error, and retry states."
+    ]
+  },
+  "web-db-8": {
+    "prerequisites": [
+      "You can fetch JSON from an API conceptually and update the DOM from state.",
+      "You understand HTTP status codes and form submission."
+    ],
+    "sections": [
+      {
+        "heading": "The button was tapped, then nothing seemed to happen",
+        "explanation": "On a slow connection, a student taps Pay or Submit, sees no change, taps again, and may create two hostel applications or orders. A client-server application must communicate progress and protect against duplicates. Treat every request as a small state machine: idle, loading, success, empty, or error. The interface should say what is happening, what succeeded, what is empty, and what can be retried, without forcing the student to guess whether data was saved.",
+        "code": "const state = { status: \"idle\", items: [], error: null };\nconsole.log(state.status);",
+        "output": "idle",
+        "checkpoint": "Why is silence after a tap dangerous on a slow network?"
+      },
+      {
+        "heading": "Loading, success, empty, and error states",
+        "explanation": "Loading should disable the submit button, show a clear progress message, and keep layout stable. Success confirms the saved result, ideally with a reference number. Empty is not an error: a course search with no matches should say so and offer a way to clear filters. Error should distinguish invalid input, permission problems, missing records, conflicts, and network failure, because each needs a different next step. Do not show a spinner forever; requests need timeouts and a recovery path.",
+        "code": "function messageFor(result) {\n  if (result.status === \"loading\") return \"Saving your application...\";\n  if (result.status === \"empty\") return \"No courses match that search.\";\n  if (result.status === \"error\") return \"We could not save. Check your connection and retry.\";\n  return \"Saved.\";\n}\nconsole.log(messageFor({ status: \"empty\" }));",
+        "output": "No courses match that search.",
+        "checkpoint": "How should an empty search differ visually and verbally from a server error?"
+      },
+      {
+        "heading": "Duplicate submits and idempotency",
+        "explanation": "Disabling a button helps, but refresh, double taps, browser retries, and network timeouts can still repeat a POST. Idempotency means repeating the same request has the same effect as doing it once. GET, PUT, and DELETE are normally designed to be idempotent, while POST creation needs help: the client can send an Idempotency-Key, a unique value for one intended operation, and the server stores it so a retry returns the original result instead of creating a second order or application.",
+        "code": "POST /api/orders HTTP/1.1\nHost: shop.example.edu\nContent-Type: application/json\nIdempotency-Key: 7f3a-order-attempt-1\n\n{\"items\":[{\"productId\":7,\"quantity\":1}]}",
+        "checkpoint": "Why is disabling the button necessary but not sufficient?"
+      },
+      {
+        "heading": "Retry with judgement",
+        "explanation": "Retry only when it is safe and useful. A network timeout during a GET can be retried, and a POST with an idempotency key can be retried with the same key. Do not automatically retry 400 validation errors, 401 authentication failures, or 409 conflicts, because repeating them will not fix the cause. Use a small number of attempts with increasing delay, respect server guidance where provided, and let the user cancel or act manually. After an uncertain payment or submission, check status before creating a new attempt.",
+        "code": "function shouldRetry(status) {\n  return status === 0 || status === 429 || status >= 500;\n}\nconsole.log(shouldRetry(400), shouldRetry(503));",
+        "output": "false true",
+        "checkpoint": "Which statuses should stop automatic retry and ask the user to change something?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Render a course list state",
+        "prompt": "Write logic that chooses a message for loading, empty, error, and loaded course lists.",
+        "reasoning": [
+          "Check loading and error before looking at items.",
+          "An empty array after success is a valid result.",
+          "Loaded state can report the count."
+        ],
+        "solution": "function listMessage(state) {\n  if (state.loading) return \"Loading courses...\";\n  if (state.error) return \"Courses could not load. Retry.\";\n  if (state.items.length === 0) return \"No courses found.\";\n  return `${state.items.length} courses loaded.`;\n}\nconsole.log(listMessage({ loading: false, error: null, items: [] }));",
+        "result": "No courses found.",
+        "whyItWorks": "Explicit state checks prevent empty data from being misreported as failure."
+      },
+      {
+        "title": "Spot and fix: retry creates duplicates",
+        "prompt": "Fix code that retries a failed order POST three times with a fresh request each time and no duplicate protection.",
+        "reasoning": [
+          "A timeout may mean the server saved the order but the response was lost.",
+          "Fresh retries can create several orders for one intention.",
+          "Reuse one idempotency key and check the original result."
+        ],
+        "solution": "const key = crypto.randomUUID();\n// Send the same Idempotency-Key on the first attempt and any retry.\n// Server: if the key exists, return the original order instead of creating another.",
+        "result": "One intended order produces one server record, even when the network drops a response.",
+        "whyItWorks": "Idempotency turns an uncertain retry into a safe repeat of the same operation."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Plan states for a result checker: before search, loading, found, not found, invalid input, and server failure.",
+        "hints": [
+          "Separate user mistakes from missing records.",
+          "Give each state one clear next action.",
+          "Avoid clearing safe input after a network failure."
+        ],
+        "solution": "Idle: prompt for matriculation number.\nLoading: disable search and show progress.\nFound: show results and session.\nNot found: say no result for that session.\nInvalid: place field errors beside inputs.\nFailure: keep input and offer retry.",
+        "explanation": "Each state answers what happened and what the student should do next."
+      }
+    ],
+    "misconceptions": [
+      "A spinner is not a complete loading design; controls and messages must change too.",
+      "Empty results are successful answers, not errors.",
+      "Retrying every failure can duplicate records or waste scarce data."
+    ],
+    "transfer": "Simulate a hostel submission on a throttled connection. Tap twice, disconnect during saving, and reconnect. Record whether the page prevents duplicates and explains the final state honestly.",
+    "recap": [
+      "Requests move through idle, loading, success, empty, and error states.",
+      "Duplicate protection needs server support, not only a disabled button.",
+      "Idempotency keys make safe retries return the original result.",
+      "Next, data and information will examine types, units, missing values, and honest totals."
+    ]
+  },
+  "web-db-9": {
+    "prerequisites": [
+      "You can use JavaScript numbers, strings, booleans, arrays, and objects.",
+      "You have seen JSON responses with fields and values."
+    ],
+    "sections": [
+      {
+        "heading": "Averages that mislead a department",
+        "explanation": "A dashboard claims average hostel fees fell, but it mixed naira with kobo, treated missing payments as zero, and included a test account with a huge value. Data are recorded values, while information is data interpreted with type, unit, context, and quality. Before calculating, ask what each field means, what unit it uses, who is included, and what missing means. A precise-looking decimal can still be dishonest when its inputs are inconsistent or its population is quietly changed.",
+        "code": "const feesKobo = [1500000, 1500000, 2000000];\nconst averageKobo = feesKobo.reduce((a, b) => a + b, 0) / feesKobo.length;\nconsole.log(averageKobo);",
+        "output": "1666666.6666666667",
+        "checkpoint": "What must you know before an average fee means anything?"
+      },
+      {
+        "heading": "Types, units, and representations",
+        "explanation": "Choose types that match meaning: counts are integers, money is integer minor units such as kobo, dates are dates rather than free text, and identifiers are strings even when they look numeric. Units belong in field names or metadata, such as amount_kobo, duration_minutes, or file_size_bytes. Avoid mixing percentages as 0.82 in one place and 82 in another. Formatting for display, such as NGN 1,500.00, should happen at the edge, while storage and calculation keep one consistent representation.",
+        "code": "const amountKobo = 150000;\nconst display = `NGN ${(amountKobo / 100).toFixed(2)}`;\nconsole.log(display);",
+        "output": "NGN 1500.00",
+        "checkpoint": "Why is amount_kobo a better field name than amount?"
+      },
+      {
+        "heading": "Missing values are not zero",
+        "explanation": "Missing can mean not collected, not applicable, refused, or not yet known. Zero means a measured value of none. If three students scored 80, 60, and one was absent, treating absence as zero gives a very different average from averaging recorded scores and reporting one absence. Use null for missing in JSON and databases where appropriate, count missing separately, and state the denominator. Never silently replace missing with zero, empty string, or a default date unless the domain rule truly says so.",
+        "code": "const scores = [80, 60, null];\nconst present = scores.filter((score) => score !== null);\nconst average = present.reduce((a, b) => a + b, 0) / present.length;\nconsole.log(average, scores.length - present.length);",
+        "output": "70 1",
+        "checkpoint": "When would treating a missing score as zero be fair, and when would it distort?"
+      },
+      {
+        "heading": "Honest aggregation and outliers",
+        "explanation": "Aggregation summarises many values into counts, sums, averages, medians, minimums, and maximums. The mean is sensitive to outliers, which are values far from the rest, while the median better describes a typical value in skewed data such as income or response times. Report group size, time period, exclusions, and missing count beside any headline figure. Round for readability without hiding uncertainty: a CGPA or fee average should not pretend to more precision than the source supports.",
+        "code": "const times = [2, 3, 3, 4, 60];\nconst sorted = [...times].sort((a, b) => a - b);\nconsole.log(sorted[Math.floor(sorted.length / 2)]);",
+        "output": "3",
+        "checkpoint": "Why can one 60-minute outlier pull the mean far from the typical wait?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Summarise recorded scores honestly",
+        "prompt": "Given scores with one missing value, report average, recorded count, and missing count.",
+        "reasoning": [
+          "Filter null before averaging.",
+          "Keep the missing count visible.",
+          "Round only for display."
+        ],
+        "solution": "const scores = [72, 84, null, 90];\nconst present = scores.filter((s) => s !== null);\nconst avg = present.reduce((a, b) => a + b, 0) / present.length;\nconsole.log(avg.toFixed(1), present.length, scores.length - present.length);",
+        "result": "82.0 3 1",
+        "whyItWorks": "The summary states both the result and the evidence behind it."
+      },
+      {
+        "title": "Spot and fix: mixed money units",
+        "prompt": "Fix a total that adds 1500 naira, 80000 kobo, and a missing refund treated as zero without note.",
+        "reasoning": [
+          "Values must share one unit before addition.",
+          "80000 kobo is NGN 800, not NGN 80,000.",
+          "Missing refund should be reported, not silently assumed zero."
+        ],
+        "solution": "const itemsKobo = [150000, 80000];\nconst refundKobo = null;\nconst totalKobo = itemsKobo.reduce((a, b) => a + b, 0);\nconsole.log(totalKobo, refundKobo === null ? \"refund unknown\" : refundKobo);",
+        "result": "230000 refund unknown",
+        "whyItWorks": "Converting to kobo first makes the sum meaningful, and missing stays visible."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A shop reports average delivery time from minutes [20, 25, null, 30]. Produce an honest summary.",
+        "hints": [
+          "Exclude null from the mean.",
+          "Report how many deliveries were timed.",
+          "Name the unit in the result."
+        ],
+        "solution": "const minutes = [20, 25, null, 30];\nconst known = minutes.filter((m) => m !== null);\nconst avg = known.reduce((a, b) => a + b, 0) / known.length;\nconsole.log(`${avg} minutes from ${known.length} deliveries, ${minutes.length - known.length} missing`);",
+        "explanation": "The denominator and missing count travel with the average, so readers can judge it."
+      }
+    ],
+    "misconceptions": [
+      "Null, zero, and empty string mean different things and should not be swapped casually.",
+      "More decimal places do not create more accuracy.",
+      "An average without group size, period, and exclusions is incomplete information."
+    ],
+    "transfer": "Audit a class dashboard figure by tracing its fields, units, missing values, included records, and time period. Rewrite the headline so a reader can see exactly what was averaged.",
+    "recap": [
+      "Types and units must match the meaning of each value.",
+      "Missing values need explicit handling and separate counts.",
+      "Honest aggregation reports denominator, period, exclusions, and suitable summary.",
+      "Next, relational databases will store structured data with constraints."
+    ]
+  },
+  "web-db-10": {
+    "prerequisites": [
+      "You understand records, fields, types, units, and missing values.",
+      "You know an application server should own database access."
+    ],
+    "sections": [
+      {
+        "heading": "One shared record for hostel allocation",
+        "explanation": "A department keeps hostel allocations in a spreadsheet, copies it to three laptops, and soon nobody knows which room list is current. A database management system, or DBMS, stores data with rules, concurrent access, recovery, and querying. A relational database organises data into relations, commonly presented as tables. Each row is one instance, such as one student, and each column is an attribute, such as matriculation number, name, or level. Structure is what lets many users trust one shared record.",
+        "code": "CREATE TABLE students (\n  id INTEGER PRIMARY KEY,\n  matric_number TEXT NOT NULL UNIQUE,\n  full_name TEXT NOT NULL,\n  level INTEGER NOT NULL CHECK (level IN (100, 200, 300, 400, 500))\n);",
+        "checkpoint": "What problem does one shared database solve that copied spreadsheets do not?"
+      },
+      {
+        "heading": "Rows, attributes, and domains",
+        "explanation": "A domain is the allowed set of values for an attribute. Level might allow 100 to 500 in steps of 100, units might allow 1 to 6, and status might allow pending, approved, or rejected. Choose column types deliberately: text for identifiers, integer for counts and kobo, date for dates, and boolean where the database supports it. Avoid storing lists inside one text cell, such as course codes separated by commas, because querying, validating, and updating individual items becomes fragile.",
+        "code": "INSERT INTO students (id, matric_number, full_name, level) VALUES (1, 'CSC/2024/001', 'Adaeze Okafor', 200);\nSELECT matric_number, level FROM students;",
+        "output": "matric_number | level\nCSC/2024/001 | 200",
+        "checkpoint": "Why is a comma-separated course list inside one cell a weak design?"
+      },
+      {
+        "heading": "Constraints protect meaning",
+        "explanation": "Constraints are rules the database enforces on every write, no matter which application sends it. NOT NULL requires a value, UNIQUE prevents duplicates, CHECK limits allowed values, and DEFAULT supplies a value when none is given. Primary keys, covered soon, identify rows. Constraints are the last line of defence behind form and server validation. They turn silent corruption into a clear rejected write, which is better than discovering duplicate matriculation numbers during result processing.",
+        "code": "INSERT INTO students (id, matric_number, full_name, level) VALUES (2, 'CSC/2024/001', 'Duplicate Student', 200);",
+        "output": "Error: UNIQUE constraint failed: students.matric_number",
+        "checkpoint": "Why enforce uniqueness in the database as well as in application code?"
+      },
+      {
+        "heading": "NULL and careful defaults",
+        "explanation": "NULL means a value is missing or unknown, not zero and not empty text. Allow NULL only when missing is genuinely meaningful, such as a phone number not yet supplied. Required identity and status fields usually should be NOT NULL. Defaults must be honest: default status pending can make sense, while default score zero falsely claims a student attempted and failed. When querying, remember comparisons with NULL need IS NULL or IS NOT NULL, because ordinary equality does not match unknown values.",
+        "code": "CREATE TABLE applications (\n  id INTEGER PRIMARY KEY,\n  student_id INTEGER NOT NULL,\n  phone TEXT,\n  status TEXT NOT NULL DEFAULT 'pending'\n);",
+        "checkpoint": "Which fields in that table may be missing, and which must always exist?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Model a simple course table",
+        "prompt": "Create a courses table with code, title, and units, then insert and read one course.",
+        "reasoning": [
+          "Course code identifies the course and should be unique.",
+          "Units need a sensible check range.",
+          "Title is required for display."
+        ],
+        "solution": "CREATE TABLE courses (code TEXT PRIMARY KEY, title TEXT NOT NULL, units INTEGER NOT NULL CHECK (units BETWEEN 1 AND 6));\nINSERT INTO courses VALUES ('CSC201', 'Web Technologies', 3);\nSELECT code, units FROM courses;",
+        "result": "code | units\nCSC201 | 3",
+        "whyItWorks": "Types and constraints state what a valid course row looks like."
+      },
+      {
+        "title": "Spot and fix: everything is text",
+        "prompt": "Fix a payments table storing amount as text, paid as yes or maybe, and allowing duplicate references.",
+        "reasoning": [
+          "Text amounts sort and sum incorrectly and accept nonsense.",
+          "Paid needs a constrained status or boolean-like domain.",
+          "Payment reference should be unique to prevent double recording."
+        ],
+        "solution": "CREATE TABLE payments (\n  id INTEGER PRIMARY KEY,\n  reference TEXT NOT NULL UNIQUE,\n  amount_kobo INTEGER NOT NULL CHECK (amount_kobo > 0),\n  status TEXT NOT NULL CHECK (status IN ('pending','paid','failed'))\n);",
+        "result": "Invalid amounts, vague statuses, and duplicate references are rejected by the database.",
+        "whyItWorks": "Correct types and constraints protect money records from every writer."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design a rooms table with room number, capacity, and block, including sensible constraints.",
+        "hints": [
+          "Room identity may combine block and number.",
+          "Capacity must be positive and bounded.",
+          "Required fields should be NOT NULL."
+        ],
+        "solution": "CREATE TABLE rooms (\n  id INTEGER PRIMARY KEY,\n  block TEXT NOT NULL,\n  room_number TEXT NOT NULL,\n  capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 8),\n  UNIQUE (block, room_number)\n);",
+        "explanation": "The composite unique rule allows room 12 in different blocks while preventing duplicates within one block."
+      }
+    ],
+    "misconceptions": [
+      "A table is not a spreadsheet grid for free-form notes; rows and columns have declared meaning.",
+      "NULL is not zero, empty text, or false.",
+      "Application validation does not remove the need for database constraints."
+    ],
+    "transfer": "Convert a messy club attendance sheet into one table definition. Name each attribute, choose its type, decide where NULL is honest, and add constraints for values that must never occur.",
+    "recap": [
+      "Relations store rows with typed attributes and declared domains.",
+      "Constraints enforce required, unique, and allowed values on every write.",
+      "NULL represents missing or unknown, so defaults must stay honest.",
+      "Next, tables and relationships will connect students, courses, and enrolments."
+    ]
+  },
+  "web-db-11": {
+    "prerequisites": [
+      "You can define a table with typed columns and basic constraints.",
+      "You understand rows, attributes, NULL, and unique values."
+    ],
+    "sections": [
+      {
+        "heading": "One student, many registrations",
+        "explanation": "A result system cannot store every course inside one student row without repeating names, levels, and phone numbers for each registration. Relationships split facts into tables that each describe one kind of thing, then connect them. Students hold student facts, courses hold course facts, and registrations connect a student to a course for a session. This avoids stale copied values contradicting each other.",
+        "code": "CREATE TABLE students (id INTEGER PRIMARY KEY, full_name TEXT NOT NULL);\nCREATE TABLE courses (code TEXT PRIMARY KEY, title TEXT NOT NULL);\nCREATE TABLE registrations (\n  student_id INTEGER NOT NULL REFERENCES students(id),\n  course_code TEXT NOT NULL REFERENCES courses(code),\n  session TEXT NOT NULL,\n  PRIMARY KEY (student_id, course_code, session)\n);",
+        "checkpoint": "Why should course title live in courses rather than every registration row?"
+      },
+      {
+        "heading": "One-to-many relationships",
+        "explanation": "In a one-to-many relationship, one parent row connects to many child rows, while each child belongs to one parent. One department has many students, and one student submits many hostel applications over different sessions. The foreign key sits on the many side: students.department_id points to departments.id. Ask both ways: if a student can join several clubs, one club_id column is wrong.",
+        "code": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);\nCREATE TABLE students (\n  id INTEGER PRIMARY KEY,\n  full_name TEXT NOT NULL,\n  department_id INTEGER NOT NULL REFERENCES departments(id)\n);",
+        "checkpoint": "In department to students, which table carries the foreign key and why?"
+      },
+      {
+        "heading": "Many-to-many and junction tables",
+        "explanation": "Students take many courses and courses contain many students, so neither side can hold one foreign key for the whole relationship. A junction table, also called a linking table, stores one row per pairing, such as one registration. It can carry pairing facts such as session, grade, or status, which belong to neither side alone. A composite primary key or unique constraint prevents the same pairing being inserted twice for the same session.",
+        "code": "INSERT INTO students VALUES (1, 'Adaeze Okafor');\nINSERT INTO courses VALUES ('CSC201', 'Web Technologies');\nINSERT INTO registrations VALUES (1, 'CSC201', '2026-2027');\nSELECT student_id, course_code, session FROM registrations;",
+        "output": "student_id | course_code | session\n1 | CSC201 | 2026-2027",
+        "checkpoint": "Where should a grade live: student, course, or registration row?"
+      },
+      {
+        "heading": "Cardinality, optionality, and naming",
+        "explanation": "Cardinality describes how many rows can participate on each side, while optionality describes whether participation is required. A student must belong to a department, so department_id is NOT NULL. A course may have no registrations yet, which needs no special column. Name tables consistently and document rules the schema cannot show. Ask: can this repeat, be absent, or change independently?",
+        "code": "-- One order has many items; each item belongs to one order.\nCREATE TABLE orders (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL);\nCREATE TABLE order_items (\n  order_id INTEGER NOT NULL REFERENCES orders(id),\n  product_id INTEGER NOT NULL,\n  quantity INTEGER NOT NULL CHECK (quantity > 0),\n  PRIMARY KEY (order_id, product_id)\n);",
+        "checkpoint": "What business questions reveal whether a relationship is optional?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Model shop orders",
+        "prompt": "A student places many orders, and each order contains many products. Design the connecting structure.",
+        "reasoning": [
+          "Student to orders is one-to-many.",
+          "Orders to products is many-to-many.",
+          "Quantity and price at purchase belong to the order item pairing."
+        ],
+        "solution": "CREATE TABLE orders (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, created_at TEXT NOT NULL);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, price_kobo INTEGER NOT NULL);\nCREATE TABLE order_items (\n  order_id INTEGER NOT NULL REFERENCES orders(id),\n  product_id INTEGER NOT NULL REFERENCES products(id),\n  quantity INTEGER NOT NULL CHECK (quantity > 0),\n  unit_price_kobo INTEGER NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);",
+        "result": "Product price can change later without rewriting what a past order charged.",
+        "whyItWorks": "The junction row stores pairing facts, while parent tables store their own facts once."
+      },
+      {
+        "title": "Spot and fix: repeated course columns",
+        "prompt": "Fix a students table with course1, course2, and course3 columns that cannot hold a fourth course or prevent duplicates.",
+        "reasoning": [
+          "Fixed columns cap the relationship artificially.",
+          "Searching across three columns is awkward and error-prone.",
+          "A registrations junction allows any number of pairings with constraints."
+        ],
+        "solution": "CREATE TABLE registrations (\n  student_id INTEGER NOT NULL REFERENCES students(id),\n  course_code TEXT NOT NULL REFERENCES courses(code),\n  session TEXT NOT NULL,\n  PRIMARY KEY (student_id, course_code, session)\n);",
+        "result": "A student can register for two or twelve courses, and duplicate pairings are rejected.",
+        "whyItWorks": "Rows scale with relationships better than repeated columns."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Model lecturers and courses where a course may have several lecturers and a lecturer teaches several courses, with role on the pairing.",
+        "hints": [
+          "Neither side can hold a single foreign key for all pairings.",
+          "Create a junction table.",
+          "Role describes the pairing, so store it there."
+        ],
+        "solution": "CREATE TABLE course_lecturers (\n  course_code TEXT NOT NULL REFERENCES courses(code),\n  lecturer_id INTEGER NOT NULL,\n  role TEXT NOT NULL CHECK (role IN ('lead','support')),\n  PRIMARY KEY (course_code, lecturer_id)\n);",
+        "explanation": "The junction prevents duplicate assignments and records lead or support responsibility."
+      }
+    ],
+    "misconceptions": [
+      "Many-to-many relationships need a junction table, not comma-separated ids.",
+      "Facts about a pairing belong on the junction row.",
+      "A foreign key belongs on the many side of a one-to-many relationship."
+    ],
+    "transfer": "Sketch library tables where members borrow many book copies over years. Mark where borrow and return dates belong.",
+    "recap": [
+      "Relationships connect tables so each fact is stored once.",
+      "One-to-many places the foreign key on the many side.",
+      "Many-to-many uses a junction row that can carry pairing facts.",
+      "Next, primary and foreign keys will enforce identity and referential integrity."
+    ]
+  },
+  "web-db-12": {
+    "prerequisites": [
+      "You can model one-to-many and many-to-many relationships.",
+      "You understand unique and not-null constraints."
+    ],
+    "sections": [
+      {
+        "heading": "Two students with the same name",
+        "explanation": "A hostel list contains two students named Ibrahim Musa, and an officer allocates a room to the wrong one. Names are labels, not reliable identity. A primary key is a column or set of columns that uniquely identifies each row and cannot be NULL. It lets other tables point to exactly one student, course, order, or application. Good identity prevents ambiguity when names repeat, phone numbers change, or a course title is corrected.",
+        "code": "CREATE TABLE students (\n  id INTEGER PRIMARY KEY,\n  matric_number TEXT NOT NULL UNIQUE,\n  full_name TEXT NOT NULL\n);",
+        "checkpoint": "Why is full name a poor primary key even when it looks unique today?"
+      },
+      {
+        "heading": "Natural keys and surrogate keys",
+        "explanation": "A natural key comes from the domain, such as course code CSC201 or a matriculation number. A surrogate key is generated only for identity, such as an integer id. Natural keys can be readable and useful as unique constraints, but they may change, contain formatting disputes, or be reused badly. Surrogate keys are stable and compact for joins, while the natural identifier remains unique in its own column. Choose deliberately, and never expose sequential ids as proof of permission.",
+        "code": "INSERT INTO students VALUES (1, 'CSC/2024/001', 'Ibrahim Musa');\nINSERT INTO students VALUES (2, 'CSC/2024/002', 'Ibrahim Musa');\nSELECT id, matric_number FROM students ORDER BY id;",
+        "output": "id | matric_number\n1 | CSC/2024/001\n2 | CSC/2024/002",
+        "checkpoint": "Why keep matric_number unique even when id is the primary key?"
+      },
+      {
+        "heading": "Foreign keys and referential integrity",
+        "explanation": "A foreign key requires each value to match a primary key in another table, or be NULL where optional. Referential integrity means the database rejects orphan rows, such as a registration for a student who does not exist. This protects against application bugs, partial imports, and manual edits. In SQLite, foreign key enforcement must be switched on for each connection with PRAGMA foreign_keys = ON. Other database systems enforce declared foreign keys by default, but you should still test the behaviour.",
+        "code": "PRAGMA foreign_keys = ON;\nCREATE TABLE registrations (\n  student_id INTEGER NOT NULL REFERENCES students(id),\n  course_code TEXT NOT NULL,\n  PRIMARY KEY (student_id, course_code)\n);\nINSERT INTO registrations VALUES (999, 'CSC201');",
+        "output": "Error: FOREIGN KEY constraint failed",
+        "checkpoint": "What is an orphan row, and which constraint prevents it?"
+      },
+      {
+        "heading": "Delete and update behaviour",
+        "explanation": "When a parent row is deleted, the database needs a rule. RESTRICT or NO ACTION blocks deletion while children exist, which suits students with results. CASCADE deletes child rows too, which may suit order items when an order is truly removed, but is dangerous for financial or academic history. SET NULL clears an optional reference, such as removing a mentor. Choose per relationship from business meaning, test it, and prefer archiving or status changes where history must remain auditable.",
+        "code": "CREATE TABLE order_items (\n  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,\n  product_id INTEGER NOT NULL,\n  PRIMARY KEY (order_id, product_id)\n);",
+        "checkpoint": "Why would cascade delete be risky for student results?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choose keys for hostel applications",
+        "prompt": "Design identity for applications, students, and rooms, with duplicate active applications prevented where possible.",
+        "reasoning": [
+          "Application id can be a surrogate primary key.",
+          "Student and room references are foreign keys.",
+          "A unique rule on student and session can prevent duplicate applications for one session."
+        ],
+        "solution": "CREATE TABLE hostel_applications (\n  id INTEGER PRIMARY KEY,\n  student_id INTEGER NOT NULL REFERENCES students(id),\n  room_id INTEGER REFERENCES rooms(id),\n  session TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'pending',\n  UNIQUE (student_id, session)\n);",
+        "result": "Each application has stable identity, valid references, and one application per student per session.",
+        "whyItWorks": "Keys identify rows, foreign keys connect them, and unique rules encode business limits."
+      },
+      {
+        "title": "Spot and fix: deleting history by cascade",
+        "prompt": "Fix a schema where deleting a student cascades into results and payments, erasing academic and financial history.",
+        "reasoning": [
+          "Results and payments are records that must remain auditable.",
+          "Cascade is for dependent rows with no independent history value.",
+          "Restrict deletion or archive the student instead."
+        ],
+        "solution": "CREATE TABLE results (\n  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE RESTRICT,\n  course_code TEXT NOT NULL,\n  grade TEXT NOT NULL,\n  PRIMARY KEY (student_id, course_code)\n);",
+        "result": "Attempting to delete a student with results fails until an authorised archival process handles it.",
+        "whyItWorks": "Delete behaviour must follow record meaning, not convenience."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A course has many registrations. State the primary key, foreign keys, and delete rule for registrations when a course is removed.",
+        "hints": [
+          "Registration identity may combine student, course, and session.",
+          "Both sides of the pairing are foreign keys.",
+          "Academic history argues against silent cascade."
+        ],
+        "solution": "PRIMARY KEY (student_id, course_code, session)\nFOREIGN KEY (student_id) REFERENCES students(id) ON DELETE RESTRICT\nFOREIGN KEY (course_code) REFERENCES courses(code) ON DELETE RESTRICT",
+        "explanation": "Registrations cannot point to missing students or courses, and history blocks careless deletion."
+      }
+    ],
+    "misconceptions": [
+      "A unique column is not automatically a good primary key if it changes or can be reused.",
+      "Foreign keys protect relationships even when application code has a bug.",
+      "Cascade delete is powerful and should never be chosen by habit."
+    ],
+    "transfer": "Inspect a shop schema and label every primary key, foreign key, unique rule, and delete behaviour. For each cascade, write what history would disappear and whether that is acceptable.",
+    "recap": [
+      "Primary keys give each row stable, non-null identity.",
+      "Surrogate and natural keys solve different problems and can coexist.",
+      "Foreign keys enforce referential integrity and prevent orphan rows.",
+      "Next, introductory SQL will query these tables with SELECT, WHERE, JOIN, and ORDER BY."
+    ]
+  },
+  "web-db-13": {
+    "prerequisites": [
+      "You understand tables, rows, primary keys, foreign keys, and NULL.",
+      "You can read a simple CREATE TABLE statement."
+    ],
+    "sections": [
+      {
+        "heading": "Finding one result among thousands",
+        "explanation": "A student needs only her 200-level first semester courses, but the database holds years of registrations for the whole university. SQL, Structured Query Language, lets you declare what data you want while the database decides how to find it. A SELECT query names columns, a source table, filters, joins, grouping, and ordering. Return only needed rows and columns, saving correctness effort and data.",
+        "code": "CREATE TABLE courses (code TEXT PRIMARY KEY, title TEXT NOT NULL, units INTEGER NOT NULL, level INTEGER NOT NULL);\nINSERT INTO courses VALUES ('CSC201','Web Technologies',3,200),('CSC203','Databases',3,200),('MTH201','Linear Algebra',2,200);\nSELECT code, title FROM courses WHERE level = 200 ORDER BY code;",
+        "output": "code | title\nCSC201 | Web Technologies\nCSC203 | Databases\nMTH201 | Linear Algebra",
+        "checkpoint": "Why return only needed columns instead of SELECT star for a public page?"
+      },
+      {
+        "heading": "WHERE, comparisons, and NULL",
+        "explanation": "WHERE filters rows before they are returned. Use =, <>, <, >, <=, >=, AND, OR, IN, BETWEEN, and LIKE carefully, with parentheses where logic could be misread. NULL needs IS NULL or IS NOT NULL because unknown compared with anything gives unknown, not true. A missing grade will not match grade <> 'F', which surprises beginners who expect every non-F row to appear.",
+        "code": "CREATE TABLE results (student_id INTEGER, course_code TEXT, grade TEXT);\nINSERT INTO results VALUES (1,'CSC201','A'),(1,'CSC203',NULL),(1,'MTH201','C');\nSELECT course_code FROM results WHERE grade IS NULL;",
+        "output": "course_code\nCSC203",
+        "checkpoint": "Why does grade = NULL fail to find missing grades?"
+      },
+      {
+        "heading": "JOIN connects related tables",
+        "explanation": "A JOIN combines rows from tables using a condition, usually a foreign key matching a primary key. INNER JOIN returns only matching pairs, so a registration appears with its student name and course title. LEFT JOIN keeps every row from the left table and fills missing right-side columns with NULL, useful for listing all courses including those with no registrations yet. Alias tables, qualify ambiguous columns, and check row counts; a wrong join condition multiplies rows.",
+        "code": "CREATE TABLE students (id INTEGER PRIMARY KEY, matric_number TEXT NOT NULL, full_name TEXT NOT NULL);\nCREATE TABLE registrations (student_id INTEGER NOT NULL, course_code TEXT NOT NULL);\nINSERT INTO students VALUES (1,'CSC/2024/001','Adaeze Okafor'),(2,'CSC/2024/002','Ibrahim Musa');\nINSERT INTO registrations VALUES (1,'CSC201'),(1,'CSC203');\nSELECT s.full_name, r.course_code FROM students s JOIN registrations r ON r.student_id = s.id ORDER BY r.course_code;",
+        "output": "full_name | course_code\nAdaeze Okafor | CSC201\nAdaeze Okafor | CSC203",
+        "checkpoint": "When would LEFT JOIN be better than INNER JOIN for a course list?"
+      },
+      {
+        "heading": "ORDER BY, LIMIT, and aggregates",
+        "explanation": "ORDER BY sorts results, and without it row order is not guaranteed. Sort by a stable tie-breaker such as code or id when values repeat, especially with LIMIT for pagination. Aggregate functions such as COUNT, SUM, AVG, MIN, and MAX summarise rows, and GROUP BY creates one summary per group. COUNT(*) counts rows, while COUNT(column) ignores NULL values in that column. State whether missing grades are excluded or counted separately.",
+        "code": "SELECT level, COUNT(*) AS course_count, SUM(units) AS total_units FROM courses GROUP BY level ORDER BY level;",
+        "output": "level | course_count | total_units\n200 | 3 | 8",
+        "checkpoint": "Why add a tie-breaker to ORDER BY before using LIMIT?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "List a student courses with titles",
+        "prompt": "Join registrations to courses and return course code, title, and units for student 1 in code order.",
+        "reasoning": [
+          "Registrations hold the pairing, courses hold title and units.",
+          "Join on course_code matching code.",
+          "Filter by student and order by code."
+        ],
+        "solution": "INSERT INTO registrations VALUES (2,'CSC201');\nSELECT c.code, c.title, c.units FROM registrations r JOIN courses c ON c.code = r.course_code WHERE r.student_id = 1 ORDER BY c.code;",
+        "result": "code | title | units\nCSC201 | Web Technologies | 3\nCSC203 | Databases | 3",
+        "whyItWorks": "The join brings descriptive course facts to each registration row without duplicating them in storage."
+      },
+      {
+        "title": "Spot and fix: missing grades and unsafe input",
+        "prompt": "Fix a query using grade = NULL and building WHERE matric_number from user text by concatenation.",
+        "reasoning": [
+          "NULL comparison needs IS NULL.",
+          "Concatenated input can change SQL structure and enable injection.",
+          "A placeholder keeps the value separate from query text."
+        ],
+        "solution": "SELECT course_code FROM results WHERE grade IS NULL;\nSELECT id, full_name FROM students WHERE matric_number = ?;\n-- parameter supplied separately by the application",
+        "result": "Missing grades are found, and matriculation input is treated only as data.",
+        "whyItWorks": "Correct NULL logic and parameterised queries protect both results and the database."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a query for 200-level courses worth at least 3 units, ordered by title then code.",
+        "hints": [
+          "Filter on level and units together.",
+          "Use AND for both conditions.",
+          "Add code as a stable tie-breaker."
+        ],
+        "solution": "SELECT code, title, units FROM courses WHERE level = 200 AND units >= 3 ORDER BY title, code;",
+        "explanation": "Result: CSC203 Databases 3, then CSC201 Web Technologies 3. The query returns only matching courses in a deterministic order."
+      }
+    ],
+    "misconceptions": [
+      "SELECT without ORDER BY does not promise a useful row order.",
+      "INNER JOIN can hide parent rows that have no matching children.",
+      "COUNT(column) and COUNT(*) differ when NULL values exist."
+    ],
+    "transfer": "Write queries for a hostel system: pending applications, rooms with capacity at least four, and applications joined to student names. Predict each result before running it.",
+    "recap": [
+      "SELECT names columns and WHERE filters rows.",
+      "NULL is tested with IS NULL, never ordinary equality.",
+      "JOIN follows key relationships, and ORDER BY makes output deterministic.",
+      "Next, the database modelling capstone will turn requirements into a schema and application contract."
+    ]
+  },
+  "web-db-14": {
+    "prerequisites": [
+      "You can model relationships, choose keys, and write SELECT queries with joins.",
+      "You can design forms, API errors, and client states for a small application."
+    ],
+    "sections": [
+      {
+        "heading": "From a messy hostel request to a buildable system",
+        "explanation": "The student affairs office says: students apply for hostel spaces, officers approve, rooms fill up, and nobody should get two spaces. A capstone model turns such sentences into entities, relationships, constraints, queries, and an application contract. List nouns and verbs, then ask what repeats, must be unique, can be missing, and must survive as history. A pretty form over a weak schema still allocates one bed twice.",
+        "code": "Entities: students, rooms, hostel_applications.\nRules: one application per student per session; a room has limited capacity; approval changes status, not identity.",
+        "checkpoint": "Which sentence in the request becomes a unique constraint, and which becomes a status?"
+      },
+      {
+        "heading": "Requirements into schema",
+        "explanation": "Students and rooms have primary keys. Applications require student_id, while room_id may be NULL until approval. Constrain status, check capacity, make student plus session unique, and restrict deletion where history matters. Enforce each rule close to the data.",
+        "code": "CREATE TABLE rooms (id INTEGER PRIMARY KEY, block TEXT NOT NULL, room_number TEXT NOT NULL, capacity INTEGER NOT NULL CHECK (capacity BETWEEN 1 AND 8), UNIQUE (block, room_number));\nCREATE TABLE hostel_applications (\n  id INTEGER PRIMARY KEY,\n  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE RESTRICT,\n  room_id INTEGER REFERENCES rooms(id) ON DELETE RESTRICT,\n  session TEXT NOT NULL,\n  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected','cancelled')),\n  UNIQUE (student_id, session)\n);",
+        "checkpoint": "Why can room_id be NULL before approval while student_id cannot?"
+      },
+      {
+        "heading": "Application contract around the schema",
+        "explanation": "The server authenticates the student, ignores submitted student_id, revalidates, and inserts with parameterised SQL. Return 201, 400, 401, 403, or 409 for duplicate applications. The client shows loading, success, conflict, and retry states, using an idempotency key.",
+        "code": "POST /api/hostel-applications HTTP/1.1\nHost: portal.example.edu\nContent-Type: application/json\nIdempotency-Key: hostel-2026-student-attempt-1\n\n{\"session\":\"2026-2027\",\"preferredBlock\":\"A\"}\n\nHTTP/1.1 201 Created\nContent-Type: application/json\nLocation: /api/hostel-applications/1042\n\n{\"id\":1042,\"status\":\"pending\"}",
+        "checkpoint": "Why should the server derive student identity from the session instead of the JSON body?"
+      },
+      {
+        "heading": "Queries, capacity, and honest reporting",
+        "explanation": "Officers need pending applications, occupancy counts, and free rooms. Check capacity transactionally when approving, because two officers can claim the last bed together. A transaction makes related writes succeed or fail together. Reports must state session, counts, and exclusions. Test duplicates, full rooms, and concurrent approval.",
+        "code": "CREATE TABLE students (id INTEGER PRIMARY KEY, full_name TEXT NOT NULL);\nINSERT INTO students VALUES (1,'Adaeze Okafor'),(2,'Ibrahim Musa');\nINSERT INTO rooms VALUES (1,'A','12',2);\nINSERT INTO hostel_applications VALUES (1,1,1,'2026-2027','approved'),(2,2,NULL,'2026-2027','pending');\nSELECT a.id, s.full_name, a.status FROM hostel_applications a JOIN students s ON s.id = a.student_id WHERE a.session = '2026-2027' ORDER BY a.id;",
+        "output": "id | full_name | status\n1 | Adaeze Okafor | approved\n2 | Ibrahim Musa | pending",
+        "checkpoint": "Why is checking capacity in the browser before approval not enough?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Check room occupancy",
+        "prompt": "Count approved applications per room and compare with capacity for one session.",
+        "reasoning": [
+          "Approved status determines occupancy.",
+          "Group by room so each room gets one summary row.",
+          "Keep capacity beside the count for interpretation."
+        ],
+        "solution": "SELECT r.block, r.room_number, r.capacity, COUNT(a.id) AS approved_count FROM rooms r LEFT JOIN hostel_applications a ON a.room_id = r.id AND a.status = 'approved' AND a.session = '2026-2027' GROUP BY r.id, r.block, r.room_number, r.capacity ORDER BY r.block, r.room_number;",
+        "result": "block | room_number | capacity | approved_count\nA | 12 | 2 | 1",
+        "whyItWorks": "LEFT JOIN keeps empty rooms visible, and the count shows one of two spaces used."
+      },
+      {
+        "title": "Spot and fix: screen-first duplicate allocation",
+        "prompt": "Fix a design that only disables the apply button, stores room as free text, and lets officers approve without a capacity transaction.",
+        "reasoning": [
+          "A disabled button does not stop retries or crafted requests.",
+          "Free-text room names create spelling variants and weak references.",
+          "Approval must recheck capacity and status atomically on the server."
+        ],
+        "solution": "UNIQUE (student_id, session)\nroom_id INTEGER REFERENCES rooms(id)\n-- Server transaction: lock or recheck room occupancy, verify status is pending,\n-- then set room_id and status = 'approved' together.",
+        "result": "Duplicate applications are rejected, rooms are referenced by key, and the last bed cannot be promised twice by concurrent approvals.",
+        "whyItWorks": "Constraints, references, and transactions protect rules that interface hints cannot."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Extend the capstone with payments: state table, keys, status values, and one API error case.",
+        "hints": [
+          "Payment belongs to an application or student and needs its own identity.",
+          "Reference must be unique.",
+          "Duplicate or failed payment needs a clear status or conflict response."
+        ],
+        "solution": "CREATE TABLE payments (\n  id INTEGER PRIMARY KEY,\n  application_id INTEGER NOT NULL REFERENCES hostel_applications(id) ON DELETE RESTRICT,\n  reference TEXT NOT NULL UNIQUE,\n  amount_kobo INTEGER NOT NULL CHECK (amount_kobo > 0),\n  status TEXT NOT NULL CHECK (status IN ('pending','paid','failed'))\n);\nAPI: duplicate reference returns 409 with code PAYMENT_REFERENCE_EXISTS.",
+        "explanation": "Money is stored in kobo, references cannot repeat, and clients can handle the conflict explicitly."
+      }
+    ],
+    "misconceptions": [
+      "A schema is not finished when tables exist; constraints, queries, and failure cases complete it.",
+      "Capacity is a concurrency rule, not only a number displayed on a page.",
+      "The application contract must state identity, validation, errors, and retry behaviour."
+    ],
+    "transfer": "For a shop, library, or registration problem, produce schema, queries, form rules, API responses, and client states, then test duplicates and concurrent actions.",
+    "recap": [
+      "Requirements become entities, relationships, constraints, and queries.",
+      "The server owns identity, validation, capacity, and transactions.",
+      "Forms, APIs, and client states must match the schema rules.",
+      "Next, continue into the DBMS course or build a small project that joins a web interface to a real database."
+    ]
   }
 };
