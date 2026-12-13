@@ -1,4 +1,4 @@
-const PUBLIC = ["/", "/courses", "/preview", "/account", "/account/reset", "/help", "/getting-started", "/upcoming-courses", "/privacy", "/terms", "/pricing", "/about"];
+const PUBLIC = ["/", "/courses", "/preview", "/runner/python", "/account", "/account/reset", "/help", "/getting-started", "/upcoming-courses", "/privacy", "/terms", "/pricing", "/about"];
 const KNOWN = [
   ...PUBLIC,
   "/dashboard", "/engineering", "/curriculum", "/lessons", "/tutor", "/notes", "/resources",

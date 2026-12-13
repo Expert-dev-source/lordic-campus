@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { EXERCISE_BY_ID } from "@/data/exercises";
 import { LESSON_BY_ID } from "@/data/lessons";
 import { Badge, CodeBlock, Empty, Loading, PageHeader } from "@/components/ui";
-import { Editor, OutputPanel } from "@/components/CodeRunner";
+import { Editor, OutputPanel, PythonDataNotice } from "@/components/CodeRunner";
 import { runPython, type RunResult } from "@/lib/pyrunner";
 import { actions, useStore } from "@/lib/store";
 
@@ -59,14 +59,14 @@ export default function ExercisePage() {
   return (
     <div>
       <p className="mb-2 text-sm"><Link className="underline" href="/coding-lab">Coding Laboratory</Link> / {ex.title}</p>
-      <PageHeader title={ex.title} subtitle={<span className="flex flex-wrap items-center gap-2"><Badge>{ex.difficulty}</Badge>{st?.passed && <Badge tone="green">Passed</Badge>}{lesson && <Link className="underline" href={`/lessons/${lesson.id}`}>Lesson: {lesson.title}</Link>}</span>} />
+      <PageHeader title={ex.title} subtitle={<span className="flex flex-wrap items-center gap-2"><Badge>{ex.difficulty}</Badge>{ex.pack && <Badge tone="gold">{ex.pack}</Badge>}{st?.passed && <Badge tone="green">Passed</Badge>}{lesson && <Link className="underline" href={`/lessons/${lesson.id}`}>Lesson: {lesson.title}</Link>}</span>} />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card">
           <h2 className="h3">Problem statement</h2>
           <pre className="mt-2 whitespace-pre-wrap font-sans text-sm leading-6">{ex.prompt}</pre>
           <h3 className="h3 mt-5">Tests ({ex.tests.length})</h3>
           <ul className="mt-2 space-y-1 text-sm">
-            {ex.tests.map((t, i) => <li key={i} className="font-mono text-xs">{t.hidden ? <span className="text-ink-400">Hidden test {i + 1}: checks an edge case</span> : <>{t.setup ? <span className="text-ink-400">{t.setup.replace(/\n/g, "; ")}; </span> : null}{t.expr} → {t.expected}</>}</li>)}
+            {ex.tests.map((t, i) => <li key={i} className="font-mono text-xs">{t.hidden ? <span className="text-ink-400">Hidden test {i + 1}: checks an edge case</span> : t.stdout !== undefined ? <>Input: {JSON.stringify(t.stdin ?? "")} → Output: {JSON.stringify(t.stdout)}</> : <>{t.setup ? <span className="text-ink-400">{t.setup.replace(/\n/g, "; ")}; </span> : null}{t.expr} → {t.expected}</>}</li>)}
           </ul>
 
           <h3 className="h3 mt-5">Progressive hints</h3>
@@ -90,7 +90,7 @@ export default function ExercisePage() {
             <button className="btn" onClick={() => { setCode(ex.starter); setRes(null); }}>Reset</button>
             <button className="btn" onClick={() => update(actions.saveExerciseDraft(ex.id, code, hints))}>Save draft</button>
           </div>
-          <div className="mt-2"><label className="label" htmlFor="si">Input for input() calls</label><textarea id="si" className="input font-mono" rows={2} value={stdin} onChange={(e) => setStdin(e.target.value)} /></div>
+          <PythonDataNotice /><div className="mt-2"><label className="label" htmlFor="si">Input for input() calls</label><textarea id="si" className="input font-mono" rows={2} value={stdin} onChange={(e) => setStdin(e.target.value)} /></div>
 
           {mode === "test" && (
             <div className="card mt-4" aria-live="polite">
@@ -104,7 +104,7 @@ export default function ExercisePage() {
                   <ul className="mt-2 space-y-1.5">
                     {res.results.map((t, i) => (
                       <li key={i} className={`rounded-lg border p-2 text-xs ${t.pass ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50"}`}>
-                        <span className="font-semibold">{t.pass ? "✔ Pass" : "✘ Fail"}</span> {t.hidden ? `Hidden test ${i + 1}` : <span className="font-mono">{t.expr}</span>}
+                        <span className="font-semibold">{t.pass ? "✔ Pass" : "✘ Fail"}</span> {t.hidden ? `Hidden test ${i + 1}` : <span className="font-mono">{t.expr === "script output" ? "Printed output" : t.expr}</span>}
                         {!t.pass && !t.hidden && (<div className="mt-1 font-mono">expected {t.expected}, got {t.error ? <span className="text-red-700">{t.error.split("\n").slice(-1)[0]}</span> : t.got}</div>)}
                         {!t.pass && t.hidden && <div className="mt-1">An edge case failed. Think about empty, zero, negative or boundary inputs.</div>}
                       </li>

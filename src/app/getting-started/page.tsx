@@ -7,12 +7,15 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  ["01", "Browse before you join", "Read course syllabuses and try the sample lesson. Everything is free, and no account is needed to look around.", "/courses", "Explore courses"],
-  ["02", "Create your free account", "Register with an email and a password of at least 10 characters and your study workspace opens straight away. No email is sent. Save the recovery code shown once, because it is the only way to reset a forgotten password.", "/account?mode=signup", "Create account"],
-  ["03", "Choose your starting point", "Beginners start with computing foundations and Computer Programming I. Further along, pick the guided subject that matches your current level.", "/courses", "Find your subject"],
-  ["04", "Build your first website", "Use the counter starter in Campus Code and test the phone, tablet and desktop views.", "/ide", "Open Campus Code"],
-  ["05", "Back up your work", "Your workspace saves on this device. Create a cloud backup on the account page to continue across devices.", "/account", "Student account"],
-  ["06", "Connect with classmates", "Ask focused questions, share projects and request feedback in the student community.", "/community", "Open community"],
+  ["01", "Run code before you join", "Try the runnable sample lesson first. Edit Python, press Run, and get your first tiny win with no account and nothing to install.", "/preview", "Run the sample"],
+  ["02", "Start with the beginner on-ramp", "Never coded? Do these four short lessons first: using Campus on a phone or shared laptop, typing code symbols, files and folders, and reading error messages.", "/courses/beginner-onramp", "Open the on-ramp"],
+  ["03", "Create your free account", "Register with an email and a password of at least 10 characters and your study workspace opens straight away. No email is sent. Save the recovery code shown once, because it is the only way to reset a forgotten password. On a shared laptop, never save the password in the browser and always sign out when you finish.", "/account?mode=signup", "Create account"],
+  ["04", "Learn Python from scratch", "Computer Programming I assumes no prior coding. Early exercises are script-style input and output tasks, repetition packs give you several tries at each idea, and functions arrive only after the basics.", "/lessons", "Start Programming I"],
+  ["05", "Save data on your first Python run", "The first run downloads about 13 MB of Python runtime files, then your browser caches them. On metered data, use Wi-Fi for that first run if you can. Reading and writing code before pressing Run uses far less.", "/coding-lab", "Open Coding Laboratory"],
+  ["06", "Build your first website", "Use the counter starter in Campus Code and test the phone, tablet and desktop views. The symbol toolbar helps with quotes and brackets on a phone keyboard.", "/ide", "Open Campus Code"],
+  ["07", "Leave the browser when ready", "After Programming I, install Python on a real computer, learn the terminal, run .py files, use VS Code, and make your first Git commit.", "/courses/leave-browser", "Open the bridge module"],
+  ["08", "Back up your work", "Your workspace saves on this device. Export important work and create a cloud backup on the account page to continue across devices. On a shared device, sign out and do not leave downloads or saved passwords behind.", "/account", "Student account"],
+  ["09", "Connect with classmates", "Ask focused questions, share projects and request feedback in the student community.", "/community", "Open community"],
 ];
 
 export default function GettingStarted() {

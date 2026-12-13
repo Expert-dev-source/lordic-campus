@@ -2,13 +2,13 @@
 // value from the source data and fails if these drift, so update them
 // whenever subjects, lessons, exercises or projects change.
 export const CATALOGUE_COUNTS = {
-  catalogueEntries: 49,
-  teachingSubjects: 27,
-  guidedSubjects: 26,
+  catalogueEntries: 51,
+  teachingSubjects: 29,
+  guidedSubjects: 28,
   outlineOnly: 22,
-  guidedLessons: 298,
+  guidedLessons: 307,
   programmingLessons: 16,
-  pythonExercises: 23,
+  pythonExercises: 75,
   javascriptLabs: 16,
   sqlLabs: 12,
   frontendLabs: 7,

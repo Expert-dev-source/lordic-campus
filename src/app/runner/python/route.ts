@@ -23,7 +23,7 @@ export async function GET(request:Request){
    if(!res.ok)throw Error("Worker unavailable");
    const source=(await res.text()).replace('"/pyodide/pyodide.mjs"',JSON.stringify(runtime+"pyodide.mjs")).replace('"/pyodide/"',JSON.stringify(runtime));
    url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
-   worker=new Worker(url,{type:"module"});
+   worker=new Worker(url);
    worker.onmessage=({data:message})=>{
     if(!message||message.id!==id)return;
     if(message.type==="started"){clearTimeout(timeout);timeout=setTimeout(()=>finish({stdout:"",error:"Execution exceeded 10 seconds.",results:null,timedOut:true}),10000);send({type:"started"});}

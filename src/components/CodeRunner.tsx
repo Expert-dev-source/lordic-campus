@@ -1,10 +1,37 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { runPython, type RunResult } from "@/lib/pyrunner";
 
-export function Editor({ value, onChange, rows = 12, label = "Code editor", readOnly = false }: { value: string; onChange: (v: string) => void; rows?: number; label?: string; readOnly?: boolean }) {
+export const SYMBOLS = ["\"", "'", "(", ")", "[", "]", "{", "}", ":", ",", ".", "_", "=", "+", "-", "*", "/", "%", "<", ">", "#", "    "];
+export function SymbolToolbar({ onInsert }: { onInsert: (text: string) => void }) {
   return (
+    <div className="flex flex-wrap gap-1 border-t border-ink-800 bg-ink-900 px-2 py-1.5" aria-label="Code symbol toolbar">
+      {SYMBOLS.map((symbol) => (
+        <button key={symbol} type="button" className="min-h-9 min-w-9 rounded-md bg-ink-800 px-2 font-mono text-sm text-white" aria-label={symbol === "    " ? "Insert four spaces" : `Insert ${symbol}`} onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert(symbol)}>
+          {symbol === "    " ? "⇥" : symbol}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function PythonDataNotice() {
+  return <p className="mt-2 rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900">First Python run downloads about 13 MB of runtime files, then your browser caches them for later runs. On metered data, use Wi-Fi for the first run if you can. Reading lessons and writing code before pressing Run uses far less data.</p>;
+}
+
+export function Editor({ value, onChange, rows = 12, label = "Code editor", readOnly = false }: { value: string; onChange: (v: string) => void; rows?: number; label?: string; readOnly?: boolean }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const insert = (text: string) => {
+    const t = ref.current;
+    if (!t || readOnly) return;
+    const start = t.selectionStart;
+    onChange(value.slice(0, start) + text + value.slice(t.selectionEnd));
+    requestAnimationFrame(() => { t.focus(); t.selectionStart = t.selectionEnd = start + text.length; });
+  };
+  return (
+    <div>
     <textarea
+      ref={ref}
       className="editor rounded-t-xl"
       aria-label={label}
       value={value}
@@ -13,17 +40,17 @@ export function Editor({ value, onChange, rows = 12, label = "Code editor", read
       spellCheck={false}
       autoCapitalize="off"
       autoCorrect="off"
+      autoComplete="off"
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === "Tab") {
           e.preventDefault();
-          const t = e.currentTarget;
-          const { selectionStart: s, selectionEnd: en } = t;
-          onChange(value.slice(0, s) + "    " + value.slice(en));
-          requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 4; });
+          insert("    ");
         }
       }}
     />
+    {!readOnly && <SymbolToolbar onInsert={insert} />}
+    </div>
   );
 }
 
@@ -66,6 +93,7 @@ export default function CodeRunner({ initial, stdin: stdin0, rows = 10 }: { init
           <button className="btn" onClick={() => { setCode(initial); setRes(null); }}>Reset</button>
         </div>
       </div>
+      <PythonDataNotice />
     </div>
   );
 }
