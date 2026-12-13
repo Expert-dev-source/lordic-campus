@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import WidgetflowPromo from "@/components/WidgetflowPromo";
 
 export const metadata: Metadata = {
   title: "Help and support",
@@ -52,6 +53,7 @@ export default function Help() {
           <Link className="btn" href="/courses">Course library</Link>
         </div>
       </section>
+      <WidgetflowPromo />
       <p className="muted">
         The Student Help form is provided by <a href="https://widgetflow.co" className="underline">Widgetflow, lead capture widgets for websites</a>. Information you submit through it is sent to that service so Lordic can read and reply. See the <Link href="/privacy" className="underline">privacy notice</Link>.
       </p>

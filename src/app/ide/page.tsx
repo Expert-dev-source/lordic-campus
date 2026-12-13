@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import CodeEditor,{type CodeHandle} from "@/components/CodeEditor";
 import DevicePreview from "@/components/DevicePreview";
+import WidgetflowPromo from "@/components/WidgetflowPromo";
 import {useStore,uid} from "@/lib/store";
 import {FILES,WEB_TEMPLATES,MAX_FILE,exportWebsite,parseProject,type WebProject} from "@/lib/ide-project";
 type FileKey=typeof FILES[number]["key"];
@@ -91,7 +92,7 @@ export default function WebIDE(){
    </>}
   </section>
   {notice&&<p role="status" className="muted">{notice}</p>}
-  <details className="rounded-lg border border-ink-100 bg-white p-3 text-sm"><summary className="cursor-pointer font-medium">About this workspace</summary><p className="muted mt-2">Projects are saved to your current student or guest workspace and included in enabled cloud backups. The preview has an isolated origin and cannot read your Campus session or saved workspace. External code is blocked except a Widgetflow, lead capture widgets for websites, embed pasted from widgetflow.co, which loads inside the isolated preview so you can test it. Blocked resources are reported in Console; JavaScript may still navigate its own preview frame. Run only code you trust: a blocking loop in DOM JavaScript may freeze your tab. Exported HTML is executable when opened separately. The Ace editor includes syntax highlighting, folding, completion (Ctrl+Space), search and syntax diagnostics. This browser workspace supports three web files per project, portable project backups and a standalone HTML export. No package manager, native filesystem or server terminal is provided.</p></details>
+  <details className="rounded-lg border border-ink-100 bg-white p-3 text-sm"><summary className="cursor-pointer font-medium">About this workspace</summary><p className="muted mt-2">Projects are saved to your current student or guest workspace and included in enabled cloud backups. The preview has an isolated origin and cannot read your Campus session or saved workspace. External code is blocked except a Widgetflow, lead capture widgets for websites, embed pasted from widgetflow.co, which loads inside the isolated preview so you can test it. Blocked resources are reported in Console; JavaScript may still navigate its own preview frame. Run only code you trust: a blocking loop in DOM JavaScript may freeze your tab. Exported HTML is executable when opened separately. The Ace editor includes syntax highlighting, folding, completion (Ctrl+Space), search and syntax diagnostics. This browser workspace supports three web files per project, portable project backups and a standalone HTML export. No package manager, native filesystem or server terminal is provided.</p><WidgetflowPromo compact/></details>
   <div className="flex flex-wrap gap-2"><Link className="btn" href="/coding-lab/frontend">Guided frontend challenges</Link><Link className="btn" href="/coding-lab/javascript">JavaScript exercises</Link><Link className="btn" href="/coding-lab/typescript">TypeScript checker</Link></div>
  </div>;
 }
