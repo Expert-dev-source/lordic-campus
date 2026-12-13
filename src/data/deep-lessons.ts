@@ -1,6 +1,10 @@
+import { ELEMENTARY_MATHS_DEEP } from "./maths-elementary";
+import { CALCULUS_DEEP } from "./maths-calculus";
+import { STATISTICS_DEEP } from "./maths-statistics";
 export type TeachingSection = { heading: string; explanation: string; code?: string; output?: string; checkpoint?: string };
 export type WorkedExample = { title: string; prompt: string; reasoning: string[]; solution: string; result: string; whyItWorks: string };
 export type GuidedExercise = { prompt: string; hints: string[]; solution: string; explanation: string };
+export type PracticeProblem = { prompt: string; solution: string };
 export type DeepLesson = {
   prerequisites: string[];
   sections: TeachingSection[];
@@ -9,6 +13,8 @@ export type DeepLesson = {
   misconceptions: string[];
   transfer: string;
   recap: string[];
+  practice?: PracticeProblem[];
+  labTool?: string;
 };
 
 /** Authored beginner-first teaching layers. Lessons absent from this map still use the legacy guided format. */
@@ -9339,3 +9345,4 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
     ]
   }
 };
+Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP);
