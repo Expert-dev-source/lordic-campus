@@ -2,15 +2,25 @@
 import { useRef, useState } from "react";
 import { runPython, type RunResult } from "@/lib/pyrunner";
 
-export const SYMBOLS = ["\"", "'", "(", ")", "[", "]", "{", "}", ":", ",", ".", "_", "=", "+", "-", "*", "/", "%", "<", ">", "#", "    "];
+export const SYMBOLS = ["    ", "<", ">", "{", "}", "(", ")", "[", "]", "\"", "'", ":", ";", ",", ".", "_", "=", "+", "-", "*", "/", "%", "#", "$", "&", "|", "!"];
 export function SymbolToolbar({ onInsert }: { onInsert: (text: string) => void }) {
+  const [open, setOpen] = useState(true);
   return (
-    <div className="flex flex-wrap gap-1 border-t border-ink-800 bg-ink-900 px-2 py-1.5" aria-label="Code symbol toolbar">
-      {SYMBOLS.map((symbol) => (
-        <button key={symbol} type="button" className="min-h-9 min-w-9 rounded-md bg-ink-800 px-2 font-mono text-sm text-white" aria-label={symbol === "    " ? "Insert four spaces" : `Insert ${symbol}`} onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert(symbol)}>
-          {symbol === "    " ? "⇥" : symbol}
-        </button>
-      ))}
+    <div className="flex items-center gap-1 border-t border-ink-800 bg-ink-900 py-1 pl-1.5 pr-1" aria-label="Code symbol toolbar">
+      <button type="button" aria-expanded={open} aria-label={open ? "Hide symbol toolbar" : "Show symbol toolbar"} title={open ? "Hide symbols" : "Show symbols"} className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-[13px] text-gold-300" onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((v) => !v)}>
+        {open ? "⌄" : "⌨"}
+      </button>
+      {open ? (
+        <div className="flex min-w-0 flex-1 flex-nowrap gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {SYMBOLS.map((symbol) => (
+            <button key={symbol} type="button" className="h-8 min-w-8 shrink-0 rounded-md bg-ink-800 px-1.5 font-mono text-[13px] leading-none text-white active:bg-ink-700" aria-label={symbol === "    " ? "Insert four spaces" : `Insert ${symbol}`} onMouseDown={(e) => e.preventDefault()} onClick={() => onInsert(symbol)}>
+              {symbol === "    " ? "⇥" : symbol}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <span className="text-[11px] text-ink-300">Symbols hidden</span>
+      )}
     </div>
   );
 }
