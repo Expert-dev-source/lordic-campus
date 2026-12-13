@@ -9,6 +9,7 @@ import { JS_LABS } from "./javascript-labs";
 import { LESSONS } from "./lessons";
 import { PROJECTS } from "./projects";
 import { SQL_LABS } from "./sql-labs";
+import { EXAM_PRACTICE_ITEMS } from "./exam-practice";
 
 describe("catalogue counts in copy", () => {
   it("matches the source data", () => {
@@ -26,6 +27,8 @@ describe("catalogue counts in copy", () => {
       sqlLabs: SQL_LABS.length,
       frontendLabs: FRONTEND_LABS.length,
       projects: PROJECTS.length,
+      examPracticeItems: EXAM_PRACTICE_ITEMS.length,
+      examPracticeSubjects: new Set(EXAM_PRACTICE_ITEMS.map((i) => i.courseId)).size,
     });
   });
 

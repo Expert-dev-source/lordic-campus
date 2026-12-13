@@ -8,6 +8,7 @@ import { EXERCISES } from "@/data/exercises";
 import { CLASSWORK, classworkMarks } from "@/data/classwork";
 import { ASSIGNMENTS } from "@/data/assignments";
 import { EXAMS } from "@/data/exams-meta";
+import { examItemsFor, mockFor } from "@/data/exam-practice";
 import { PageHeader, Badge, ProgressBar } from "@/components/ui";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { useStore } from "@/lib/store";
@@ -33,6 +34,7 @@ export default function CoursePage() {
     <div>
       <p className="mb-2 text-sm"><Link className="underline" href="/courses">Course library</Link> / Level {course.level}</p>
       <PageHeader title={course.title} subtitle={course.purpose} />
+      {examItemsFor(course.id).length > 0 && <section className="card mb-6"><h2 className="h3">Exam practice with model answers</h2><p className="muted mt-2">{examItemsFor(course.id).length} original questions: multiple choice, written answers and worked problems with marking points, plus a {mockFor(course.id).durationMin}-minute timed mock ({mockFor(course.id).totalMarks} marks). Attempt first, then reveal and self-mark.</p><Link className="btn btn-gold mt-3" href={`/exams/practice/${course.id}`}>Start exam practice</Link></section>}
       {!ownerId && (
         <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink-950 p-5 text-white">
           <div>
