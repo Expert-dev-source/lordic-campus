@@ -7521,5 +7521,1821 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
       "Recommendations follow exit criteria and named acceptance of residual risk.",
       "Next, apply this capstone report format to your own project release decision."
     ]
+  },
+  "construction-1": {
+    "prerequisites": ["Writing basic Python functions", "Reading code written by someone else"],
+    "sections": [
+      {"heading": "When small differences hide real bugs", "explanation": "Imagine two students maintaining a hostel allocation script before resumption. One writes totalFee, another writes total_fee, a third uses tf, and indentation changes from file to file. Reviewing a change becomes slow because every line looks different, even when behaviour has not changed. A real bug, such as charging for four beds instead of three, can hide inside that noise. Coding standards are agreed conventions for naming, formatting, structure and interfaces. Their purpose is not decoration. They remove incidental differences, meaning differences that carry no meaning, so readers can spend attention on correctness, security and the problem being solved.", "checkpoint": "Why can inconsistent formatting make a real bug harder to spot during review?"},
+      {"heading": "Let tools handle formatting and simple rules", "explanation": "A formatter is a tool that rewrites layout, such as indentation and spacing, into one agreed style. A linter is a tool that checks code against rules and reports problems such as unused variables, unclear comparisons or banned patterns. Use both instead of arguing about spaces in review. The formatter settles layout automatically, while lint rules catch some mistakes early. Neither tool proves the program is correct. In the example below, clear names and consistent layout make the calculation easy to check: three beds at 45000 each should give 135000, and a reviewer can verify that without decoding abbreviations first.", "code": "def total_hostel_fee(beds, price_per_bed):\n    return beds * price_per_bed\n\nprint(total_hostel_fee(3, 45000))", "output": "135000"},
+      {"heading": "Names and public interfaces carry meaning", "explanation": "A meaningful name states what a value represents, including its unit or scope when that matters. Names such as price_per_bed, registration_deadline and is_enrolled answer questions before the reader searches elsewhere. Avoid names that only repeat the type, such as data, value or manager, unless the context truly makes them precise. A public interface is the part other code is allowed to call, such as a function name, its inputs and its returned result. Keep that interface explicit and stable: document what inputs are valid, what the result means, and what happens on invalid input."},
+      {"heading": "Agree the rules, then enforce them automatically", "explanation": "A useful standard is short enough to follow and specific enough to check. Start with naming, formatting, file organisation, error handling, comments and how public interfaces are documented. Record the rules where every contributor can find them, with examples of accepted and rejected code. Then enforce agreed rules automatically in the editor, before commit, or in continuous integration, which is an automated check run when code is proposed. Automation matters because memory fails under deadline pressure."}
+    ],
+    "workedExamples": [
+      {"title": "Making a fee calculation readable", "prompt": "A shop stock script contains: def calc(a,b,c): return a*b-c. The values are quantity, unit price and discount. Improve it without changing the result.", "reasoning": ["First identify what each input means from the prompt.", "Rename the function and inputs to state the business meaning.", "Check one known case by hand, such as 4 items at 500 with a 200 discount, which must still give 1800."], "solution": "def discounted_total(quantity, unit_price, discount):\n    return quantity * unit_price - discount", "result": "discounted_total(4, 500, 200) returns 1800, the same result with a readable interface.", "whyItWorks": "The behaviour is unchanged, but a reviewer no longer needs the original author nearby to understand what is being calculated."},
+      {"title": "Spot and fix: style noise hiding a logic error", "prompt": "Review this code: def Check(x):\n if x==True: return 'paid'\n return 'unpaid'. A caller passes the string 'yes' for a paid student and gets 'unpaid'. Find the deeper problem.", "reasoning": ["The capitalised function name and tight spacing break convention.", "Comparing x to True is fragile because truthy values such as 'yes' are not equal to True in Python.", "Decide the contract first: the function should accept a boolean named is_paid."], "solution": "def payment_status(is_paid):\n    return 'paid' if is_paid else 'unpaid'", "result": "payment_status(True) returns 'paid' and payment_status(False) returns 'unpaid', with one clear input contract.", "whyItWorks": "Standards work best when naming, formatting and the public interface are fixed together, not when layout alone is polished."}
+    ],
+    "guided": [{"prompt": "Create a short coding-standard checklist for a campus registration project, then refactor this function to follow it: def f(s,m): return s/m*100. Explain what s and m meant in your version.", "hints": ["Decide whether s is marks obtained and m is maximum marks before renaming anything.", "Include at least naming, formatting, one lint rule and how the checklist will be enforced.", "Test with marks 45 out of 60 and confirm the percentage is still 75.0."], "solution": "Checklist: snake_case functions, formatter on save, no unused variables, public functions state valid inputs. Refactor: def percentage_score(marks_obtained, maximum_marks): return marks_obtained / maximum_marks * 100. percentage_score(45, 60) returns 75.0.", "explanation": "The checklist is useful only if it can be checked."}],
+    "misconceptions": ["Coding standards are only about pretty code: in fact they reduce review noise and make defects easier to see.", "A formatter guarantees good code: it settles layout only and cannot judge names, logic or security.", "Every personal preference should become a rule: too many rules create resistance, so enforce the few that prevent real confusion."],
+    "transfer": "Take one earlier exercise with at least three functions.",
+    "recap": ["Standards remove incidental differences so reviewers can focus on behaviour.", "Formatters handle layout, linters check agreed rules, and neither proves correctness.", "Meaningful names and explicit public interfaces reduce the need to ask the author.", "Next, modularity shows how to split code so each part has one clear responsibility."]
+  },
+  "construction-2": {
+    "prerequisites": ["Coding standards", "Functions, inputs and returns"],
+    "sections": [
+      {"heading": "One tangled function, many reasons to break", "explanation": "A course registration page reads a form, checks whether a student may enrol, calculates a grade, saves to a database and builds the message shown on screen, all inside one long function. When the grade rule changes, you must edit code that also touches the database. When a test fails, you cannot tell whether the rule, the form reading or the display is at fault. Modularity means dividing a system into modules, which are parts with a coherent responsibility, meaning one clear job, and a defined interface for talking to other parts.", "checkpoint": "What risks appear when form reading, grade rules and display live in one function?"},
+      {"heading": "Separate policy from input and output", "explanation": "Policy means the business rules, such as how a score becomes a grade. Input and output, often shortened to I/O, means reading forms, files, databases or screens. Separate policy from I/O so the rule can run in isolation, with plain values in and a plain result out. Under this example policy only, 70 and above is A, 60 to 69 is B, 50 to 59 is C, 45 to 49 is D, and below 45 is F.", "code": "def calculate_grade(score):\n    if score >= 70:\n        return 'A'\n    if score >= 60:\n        return 'B'\n    if score >= 50:\n        return 'C'\n    if score >= 45:\n        return 'D'\n    return 'F'\n\nprint(calculate_grade(72))", "output": "A"},
+      {"heading": "Depend on stable interfaces, not internals", "explanation": "An interface is the agreed surface between modules: function names, inputs, outputs and error behaviour. A stable interface changes rarely, so callers are not broken every week. Other modules should depend on that interface, not on private details such as the exact variable names or data structure inside. For example, a registration module may call calculate_grade(score) without knowing whether thresholds are stored in a list or written as conditions. If the internal method changes but the interface and results stay the same, callers need no edit."},
+      {"heading": "Cohesion inside, loose coupling between", "explanation": "Cohesion describes how closely the contents of one module belong together. High cohesion means everything inside serves the same job, such as grade rules in one place. Coupling describes how strongly modules depend on each other. Loose coupling means a change in one module rarely forces changes elsewhere. Watch for warning signs: a module that needs five unrelated facts from another module, circular calls where A needs B and B needs A, or a utility file that collects every leftover function."}
+    ],
+    "workedExamples": [
+      {"title": "Splitting a transport fare calculation", "prompt": "A campus shuttle page reads distance from a form, applies a fare rule, and prints a receipt in one function. Split it into modules.", "reasoning": ["Identify the policy: fare depends on distance bands and whether the passenger is a student.", "Write calculate_fare(distance_km, is_student) as a pure rule that returns a number and touches no form or screen.", "Keep reading the form and printing the receipt in separate functions that call the rule and display its result."], "solution": "def calculate_fare(distance_km, is_student):\n    fare = 300 if distance_km <= 5 else 500\n    return fare // 2 if is_student else fare", "result": "calculate_fare(3, True) returns 150 and calculate_fare(8, False) returns 500, testable without any page.", "whyItWorks": "The fare policy can change or be tested alone."},
+      {"title": "Spot and fix: a module that secretly does everything", "prompt": "A function named get_grade reads a score from input(), calculates the grade, prints it, and also updates a global list of results. What is wrong and how do you fix it?", "reasoning": ["The name promises one job, but the function performs input, policy, output and shared-state changes.", "Hidden global updates make tests order-dependent, because one call changes what the next call sees.", "Keep calculate_grade(score) for policy, and let the caller read input, store the result and print it."], "solution": "score = int(input('Score: '))\ngrade = calculate_grade(score)\nresults.append(grade)\nprint(grade)", "result": "Each step is visible at the call site.", "whyItWorks": "Removing hidden side effects, meaning changes outside the return value, makes behaviour predictable and modules reusable."}
+    ],
+    "guided": [{"prompt": "Refactor a small Campus Code project, or invent one, into at least three functions: one reads or receives raw values, one applies a rule, and one formats the result. Test the rule separately with three inputs.", "hints": ["Choose a rule with a clear answer, such as hostel eligibility, a discount, or a grade under a stated example policy.", "The rule function should take plain values and return a plain result.", "Write the three expected results before running, including one boundary value."], "solution": "Example: def is_eligible(units, fees_paid): return units <= 24 and fees_paid. Tests: is_eligible(21, True) is True, is_eligible(24, True) is True, is_eligible(25, True) is False. A separate formatter turns the boolean into a student-facing message.", "explanation": "Testing the rule alone proves the policy works."}],
+    "misconceptions": ["More files always means better modularity: splitting one job widely can increase coupling.", "A module must be a class: plain functions with a clear interface can form one.", "Clear names make shared global state harmless: hidden changes still hinder tracing and tests."],
+    "transfer": "Pick a previous project and draw its modules on paper, listing each responsibility and interface.",
+    "recap": ["A module should have one coherent responsibility and a defined interface.", "Separate policy from I/O so business rules can run and be tested in isolation.", "Depend on stable interfaces rather than another module's private details.", "Next, error handling decides what each module should do when inputs or services fail."]
+  },
+  "construction-3": {
+    "prerequisites": ["Modularity, interfaces", "Conditionals and returns"],
+    "sections": [
+      {"heading": "A crash message is not an error strategy", "explanation": "A student submits a score of 120 through a results form and sees a page saying only that something went wrong, while the lecturer cannot tell whether the score was invalid or the server failed. Error handling is the planned way a program detects, reports and recovers from failures. Without a plan, every module invents its own response, users retry blindly, and support staff guess. Good handling starts by classifying the failure: was the input wrong in a way the user can fix, or did an internal part fail in a way only operators can fix?", "checkpoint": "Why should an invalid score and a failed database connection produce different responses?"},
+      {"heading": "Expected failures versus unexpected failures", "explanation": "An expected failure is a normal possibility the design anticipates, such as a score outside 0 to 100, a missing title, or a course that is already full. Handle it with a clear validation error that tells the caller what to correct. An unexpected failure is a defect or infrastructure problem, such as a database connection dropping or a bug in calculation. For those, return a generic service error to the user and preserve technical context in logs for operators.", "code": "def validate_score(score):\n    if not 0 <= score <= 100:\n        return False, 'Score must be between 0 and 100'\n    return True, ''\n\nprint(validate_score(120))", "output": "(False, 'Score must be between 0 and 100')"},
+      {"heading": "Defensive programming at the boundaries", "explanation": "Defensive programming means checking assumptions where data enters your module, rather than trusting every caller. Validate type, range, required fields and permission at the boundary, which is the edge where outside data arrives. Inside the module, you can then rely on those checks instead of repeating them everywhere. Be careful not to over-defend: silently replacing invalid values with defaults can hide bugs and corrupt records, such as turning a missing score into zero."},
+      {"heading": "Messages for users, context for operators", "explanation": "A user-facing message should say what happened, what to do next, and whether retrying helps, without exposing passwords, database details or stack traces. A stack trace is the list of function calls leading to an error, useful to developers but confusing and sometimes sensitive for users. Operators need the opposite: operation name, time, relevant identifiers and the technical cause, recorded in logs as the next lesson covers. Also decide what state the system is left in."}
+    ],
+    "workedExamples": [
+      {"title": "Designing results for a task creation API", "prompt": "Design success and failure results for an API that creates a study task with a title and due date.", "reasoning": ["List expected failures first: empty title, missing due date, and a due date in the past if the rules forbid it.", "Give each expected failure a specific message and a field name so the client can highlight the problem.", "Reserve a generic service error for unexpected failures."], "solution": "Success: created with task id. Validation: invalid with field and message. Service failure: unavailable with reference code and retry suggestion.", "result": "Clients can fix their own input immediately, while operators still get technical detail in logs.", "whyItWorks": "The result design matches the failure type, so nobody has to guess whether retrying or correcting input will help."},
+      {"title": "Spot and fix: swallowing every error", "prompt": "Code wraps enrolment in a broad try block and on any exception returns 'done' so the page never crashes. What is wrong?", "reasoning": ["Returning success after a failure lies to the student.", "Catching every exception the same way hides bugs and removes the context operators need.", "Catch specific expected failures with clear messages, and let unexpected failures produce a generic error plus a log entry."], "solution": "Handle course-full and invalid-input cases explicitly with honest messages. For other exceptions, log the technical context and return a service error with a reference code.", "result": "Students learn the true outcome, and developers can still find and fix the underlying cause.", "whyItWorks": "Error handling protects trust: a visible failure can be acted on."}
+    ],
+    "guided": [{"prompt": "Write a function create_task(title, due_day) that returns a success result for valid input and specific failure results for an empty title and a due_day outside 1 to 31. Show three calls and their results.", "hints": ["Decide the result shape first, such as a tuple of ok flag, message and task data.", "Check the title before the day, and return immediately on the first problem found.", "Include one valid call so success behaviour is tested."], "solution": "def create_task(title, due_day):\n    if not title.strip(): return False, 'Title is required'\n    if not 1 <= due_day <= 31: return False, 'Due day must be between 1 and 31'\n    return True, 'Task created'. Test empty title, day 40 and a valid task.", "explanation": "Specific validation messages let the caller correct input."}],
+    "misconceptions": ["Showing full technical errors helps users: it confuses them and can leak system details.", "Catching all exceptions makes software robust: hiding failures can corrupt data and trust.", "Validation is only a frontend job: servers must validate requests that bypass the page."],
+    "transfer": "Take an API or form from an earlier project and write a failure table: each failure, whether it is expected or unexpected, the user message, the operator log detail, and whether retrying helps.",
+    "recap": ["Distinguish expected validation failures from unexpected internal failures.", "Return useful, honest messages to callers and keep technical context for operators.", "Validate defensively at boundaries without silently inventing replacement data.", "Next, logging records the context operators need without exposing secrets."]
+  },
+  "construction-4": {
+    "prerequisites": ["Error handling and failure types", "Dictionaries and JSON basics"],
+    "sections": [
+      {"heading": "The failure nobody can reconstruct", "explanation": "During course registration, several students report that enrolment failed at about 9 in the morning, but the only record is a line saying error occurred. Nobody knows which requests failed, whether payments were taken, or how long the problem lasted. Logging is recording events as a system runs so people can diagnose behaviour later. A useful log answers what operation ran, when it ran, whether it succeeded, and which request it belonged to. Without that record, every incident becomes guesswork, students repeat submissions, and developers cannot tell a one-off mistake from a fault affecting a whole faculty.", "checkpoint": "What questions should a log entry answer after a failed enrolment?"},
+      {"heading": "Structured events beat free-form sentences", "explanation": "A structured log entry stores named fields instead of one long sentence, so tools can search and filter reliably. Include time, operation, outcome and a correlation ID, which is a unique identifier attached to one request so all its entries can be linked together. Duration helps spot slow operations before they become failures. In the example, the entry records a failed enrolment with its request identifier and duration, but no password or unnecessary personal data.", "code": "import json\n\nentry = {\n    'time': '2026-01-15T09:02:11',\n    'operation': 'enrol',\n    'outcome': 'failed',\n    'request_id': 'req-1042',\n    'duration_ms': 830,\n}\nprint(json.dumps(entry, sort_keys=True))", "output": "{\"duration_ms\": 830, \"operation\": \"enrol\", \"outcome\": \"failed\", \"request_id\": \"req-1042\", \"time\": \"2026-01-15T09:02:11\"}"},
+      {"heading": "Log enough, but never log secrets", "explanation": "Logs are copied, stored and read by more people than the live database, so treat them as sensitive. Never record credentials, tokens, full payment details or unnecessary personal data. A token is a secret value that proves identity or permission, and leaking one into a log can hand access to anyone who reads it. Prefer identifiers that help diagnosis, such as a request ID or a course code, over names and private details. Decide retention, meaning how long logs are kept, and who may read them."},
+      {"heading": "Levels, outcomes and honest limits", "explanation": "Log levels label severity, commonly information for normal events, warning for suspicious but handled situations, and error for failures needing attention. Use them consistently, or operators will ignore a stream where everything claims to be an error. Record outcomes for important operations, including success, validation failure and service failure, so rates can be compared over time. Remember that logs support diagnosis, not proof of correctness: a success entry shows the code believed it succeeded, not that the business result was right."}
+    ],
+    "workedExamples": [
+      {"title": "Designing a log schema for enrolment", "prompt": "Design log entries for three API outcomes: enrolment succeeds, input is invalid, and the database is unavailable.", "reasoning": ["Fix shared fields first: time, operation, outcome, request_id and duration_ms appear in every entry.", "Add a reason code for failures, such as invalid_course or database_unavailable, instead of free-form text alone.", "Check each entry for secrets and personal data."], "solution": "Success: outcome success with course code. Validation: outcome rejected with reason invalid_course. Service failure: outcome failed with reason database_unavailable and level error.", "result": "Operators can count and filter each outcome, and students are not exposed through the log.", "whyItWorks": "A consistent schema turns scattered events into evidence that can be searched during an incident."},
+      {"title": "Spot and fix: the helpful log that leaks", "prompt": "A login handler logs the username, password and full request body to help debugging. What must change?", "reasoning": ["Passwords in logs can be read later by people who should never know them.", "The full request body may contain tokens or personal data beyond what diagnosis needs.", "Log the operation, outcome, request_id and a reason code such as invalid_credentials, without the secret values."], "solution": "Replace the entry with time, operation login, outcome rejected, reason invalid_credentials and request_id. Rotate any secret that was already logged if it may have been exposed.", "result": "Debugging stays possible, because patterns of failed logins are visible without storing the passwords themselves.", "whyItWorks": "Good logging records that an event happened and why."}
+    ],
+    "guided": [{"prompt": "Design a log schema for a shop stock API with entries for a successful stock update, a rejected negative quantity, and a failed database write. List fields and one example entry for each outcome.", "hints": ["Reuse the same field names in all three entries so filtering stays simple.", "Use reason codes for the two failures and keep product codes instead of customer details.", "State a retention period and who may read the logs."], "solution": "Fields: time, operation, outcome, request_id, duration_ms, product_code, reason. Success has outcome success and no reason. Negative quantity has outcome rejected and reason invalid_quantity. Database failure has outcome failed, reason database_unavailable and level error. Keep logs 30 days, operators only.", "explanation": "The schema supports diagnosis for each outcome while limiting sensitive data and access."}],
+    "misconceptions": ["Logging everything is safest: excess data raises cost, hides signal and increases exposure if logs leak.", "Logs prove the system is correct: they show what the code reported, which tests and data checks must verify.", "Print statements are enough for production: unstructured prints lack consistent fields, levels and correlation IDs."],
+    "transfer": "Choose three operations in an earlier project and write structured example entries for success, validation failure and service failure.",
+    "recap": ["Record structured events with time, operation, outcome and a correlation ID.", "Never log credentials, tokens or unnecessary personal data.", "Use levels consistently and record important successes as well as failures.", "Next, version control records how the code itself changed over time."]
+  },
+  "construction-5": {
+    "prerequisites": ["Basic command line use", "Files, folders and saving work"],
+    "sections": [
+      {"heading": "Which copy of the project is the real one?", "explanation": "A group project folder contains project_final, project_final2 and project_really_final, and nobody knows which version fixed the registration bug or whether merging two copies will lose work. Version control is a system that records changes to files over time so a team can inspect history, undo mistakes and combine work safely. Git is a widely used version control tool. Instead of copying folders, each meaningful change becomes a commit, which is a recorded snapshot with a message explaining why it was made.", "checkpoint": "Why is a commit history more reliable than folders named final and final2?"},
+      {"heading": "Working tree, staging area and commits", "explanation": "Git separates three states. The working tree contains your current edits on disk. The staging area holds changes you have selected for the next commit. A commit stores the staged snapshot in history. This separation lets you edit three files but commit only the finished fix, leaving an experiment uncommitted. Use git status to identify changed files, git diff to show unstaged changes, and git diff --staged to show selected changes.", "code": "git status --short\ngit diff\ngit diff --staged", "output": "git status --short lists changed files, git diff shows unstaged edits, and git diff --staged shows edits selected for the next commit."},
+      {"heading": "Small commits with honest messages", "explanation": "A good commit contains one logical change, such as fixing grade boundaries or adding a hostel fee test, and its message states the purpose in plain words. Small commits are easier to review, easier to undo, and easier to blame correctly when a bug appears. A giant commit mixing formatting, features and fixes forces reviewers to accept or reject everything together. Commit when the work reaches a coherent state, ideally with tests passing, rather than saving everything for the deadline."},
+      {"heading": "Branches and combining work", "explanation": "A branch is a movable line of development that lets you work without disturbing the main version. Create a branch for a feature or fix, commit there, then merge it back after review. Merging combines changes from two branches; when both edited the same lines differently, Git reports a conflict that a person must resolve by choosing the intended behaviour. Conflicts are normal in team work, not a failure. They shrink when branches are short-lived and changes are small."}
+    ],
+    "workedExamples": [
+      {"title": "Two commits in a test repository", "prompt": "In a local test repository, create a file, commit it, change one line, and inspect the difference between the two states.", "reasoning": ["Initialise the repository, create the file, stage it with git add, and commit with a message describing the first version.", "Edit one line, then run git diff to see the unstaged change before selecting it.", "Stage and commit the edit, then use git log --oneline to see both commits in history."], "solution": "git init, git add notes.txt, git commit -m 'Add project notes', edit the file, git diff, git add notes.txt, git commit -m 'Update project notes'.", "result": "History contains two snapshots, and the diff between them shows exactly the line that changed.", "whyItWorks": "Each commit captures one coherent state, so earlier versions remain recoverable and comparable."},
+      {"title": "Spot and fix: committing everything blindly", "prompt": "A student runs git add . and commits, including a file with a database password and an unfinished experiment. What went wrong?", "reasoning": ["Staging everything skips the inspection step that git status and git diff are meant to provide.", "A committed secret stays in history even if the file is deleted in a later commit.", "The unfinished experiment pollutes the commit, making review and rollback harder for the team."], "solution": "Check git status, stage only intended files by name, review git diff --staged, keep secrets in environment configuration outside the repository, and rotate any password that was committed.", "result": "Commits contain only deliberate changes, and secrets never enter shared history.", "whyItWorks": "The staging area exists precisely so selection is a conscious decision."}
+    ],
+    "guided": [{"prompt": "In a local test repository, make two commits: first add a small Python function, then fix or improve it. Record the commands you used, the output of git log --oneline, and one diff you inspected.", "hints": ["Run git status before each commit so you know exactly which files changed.", "Use git diff before staging and git diff --staged after staging to compare the two views.", "Write commit messages that state purpose, such as 'Add fare calculation' rather than 'stuff'."], "solution": "Example sequence: git init, create fare.py, git add fare.py, git commit -m 'Add fare calculation', edit the fare rule, git diff, git add fare.py, git commit -m 'Correct student fare'. git log --oneline then lists both commits, newest first.", "explanation": "The exercise proves the working tree, staging and commit cycle, and leaves a history another person can follow."}],
+    "misconceptions": ["Git is only a backup tool: it also supports review, branching, history inspection and safe collaboration.", "Deleting a secret file removes it from Git: earlier commits still contain it, so the secret must be rotated.", "Committing often means committing anything: frequent small commits still need coherent content and clear messages."],
+    "transfer": "Take an earlier project that is not under version control.",
+    "recap": ["Git records snapshots and relationships between commits, replacing copied folders.", "The working tree holds edits, staging selects changes, and commits store snapshots.", "Inspect diffs before committing and never commit secrets.", "Next, code reviews examine proposed changes before they join the main version."]
+  },
+  "construction-6": {
+    "prerequisites": ["Version control, branches and diffs", "Error handling and modularity"],
+    "sections": [
+      {"heading": "The bug one pair of eyes walked past", "explanation": "A developer adds course enrolment that checks remaining seats, then inserts the student. It works in testing alone, but during registration rush two students can both pass the capacity check before either insert happens, overbooking the course. Code review is the practice of having another person examine a proposed change before it is merged. A fresh reader asks questions the author stopped asking: what happens under concurrency, meaning several requests at once, what invalid input arrives, and what test proves the fix?", "checkpoint": "Why can code that passes solo testing still fail during registration rush?"},
+      {"heading": "What a review actually evaluates", "explanation": "A review evaluates correctness, security, tests and maintainability, not personal taste. Correctness asks whether the change does what the requirement says, including edge cases such as full courses and duplicate enrolment. Security asks who may call this, what data is exposed, and whether input is validated. Tests ask what evidence shows the behaviour works and stays working. Maintainability asks whether the next person can understand and change this safely, using the standards and modularity from earlier lessons.", "code": "def seats_available(enrolled, capacity):\n    return enrolled < capacity\n\nprint(seats_available(49, 50))\nprint(seats_available(50, 50))", "output": "True\nFalse"},
+      {"heading": "Specific feedback, tied to evidence", "explanation": "Useful feedback points at a line, states the risk, and ties it to a requirement or an observed failure. Saying the code feels messy helps nobody; saying the capacity check and insert are separate steps, so concurrent requests can overbook, gives the author something testable to fix. Suggest a direction when you have one, such as performing both steps inside a transaction, which is a group of database operations that succeed or fail together. Ask questions when intent is unclear instead of assuming."},
+      {"heading": "Mandatory changes versus preferences", "explanation": "Distinguish mandatory changes from preferences. Mandatory items block merging: a correctness bug, a security hole, a missing test for risky behaviour, or a broken requirement. Preferences are suggestions about naming or structure where several options are acceptable, and the author may decline with a reason. Labelling this clearly prevents review from becoming a contest of taste and keeps urgent fixes moving. Authors help reviewers by keeping changes small, describing the problem and solution, and listing test evidence and known risks."}
+    ],
+    "workedExamples": [
+      {"title": "Reviewing a registration function", "prompt": "Write a review of a synthetic registration function that checks capacity, inserts the student, sends no confirmation, and logs the student's password. Give at least three actionable findings.", "reasoning": ["First check correctness under concurrency: separate check and insert steps can overbook when requests overlap.", "Then check security and logging: recording a password exposes a secret to anyone who can read logs.", "Finally check evidence and user outcome: no test for the full-course case and no confirmation message for the student."], "solution": "Mandatory: make check and insert atomic inside a transaction. Mandatory: remove the password from logs. Mandatory: add a test where capacity is reached. Preference: rename the function to enrol_student for clarity.", "result": "The author receives three blocking fixes with reasons.", "whyItWorks": "Each finding names a risk and a remedy."},
+      {"title": "Spot and fix: approval without examination", "prompt": "A reviewer approves a 900-line change in two minutes with the comment looks fine. The change later breaks grade calculation. What failed?", "reasoning": ["The change was too large to examine carefully in that time.", "No test evidence or risk description was requested.", "The fix is process, not blame: split large changes, require a description with test results, and review risky logic line by line."], "solution": "Ask the author to split the change into reviewable pieces, state the problem and test evidence, and hold approval until grade boundary tests are shown.", "result": "Review becomes a genuine check on correctness instead of a rubber stamp.", "whyItWorks": "Small, described changes make careful reading possible, which is the whole point of review."}
+    ],
+    "guided": [{"prompt": "Write a review of this idea in code form: a hostel allocation function assigns the first free bed, does not check whether the student already has a bed, and returns success even when no bed is free. Give three findings, labelled mandatory or preference.", "hints": ["Check duplicate allocation: what happens when the same student applies twice?", "Check the failure path: returning success with no bed repeats the dishonest error pattern from lesson 3.", "Consider a test for the last-bed case and a clearer function name as separate categories."], "solution": "Mandatory: reject or return the existing allocation when the student already has a bed. Mandatory: return an honest failure result when no bed is free. Mandatory: add tests for duplicate application and full hostel. Preference: rename assign to allocate_bed.", "explanation": "The findings cover correctness, honest errors and evidence, with taste kept clearly separate from blocking issues."}],
+    "misconceptions": ["Review is mainly about formatting: formatters handle layout, review judges correctness and security.", "Senior approval means code is safe: approval without examination is not evidence.", "Criticising code criticises the author: review targets the change, not the person."],
+    "transfer": "Ask a classmate to review one of your earlier projects, or review theirs, using four headings: correctness, security, tests and maintainability.",
+    "recap": ["Review evaluates correctness, security, tests and maintainability before merging.", "Give specific feedback tied to a requirement or an observed failure.", "Separate mandatory changes from preferences so taste does not block fixes.", "Next, build tools automate the checks that reviewers should not repeat by hand."]
+  },
+  "construction-7": {
+    "prerequisites": ["Version control and commits", "Running commands in a terminal"],
+    "sections": [
+      {"heading": "It works on my laptop is not a release", "explanation": "A student demo runs perfectly on the developer's laptop, then fails on the department server because a library version differs, a file was never committed, and a setting existed only in a local file. Build tools are programs that transform source code into a deployable artifact, meaning the packaged output that actually runs, while resolving dependencies and running checks. A dependency is external code your project relies on. A repeatable build removes the mystery: the same commands, run in a clean environment, produce the same artifact every time, whether the machine belongs to a teammate or a server.", "checkpoint": "Why can code that runs on one laptop fail on a server?"},
+      {"heading": "Install, check, test, build, in that order", "explanation": "A typical pipeline for a JavaScript web app installs exact dependency versions, checks types, runs tests, then builds the artifact. Continuous integration, shortened to CI, is an automated service that runs these steps whenever code is proposed or merged. The commands below are generic examples: npm ci installs from the lockfile, which records exact resolved versions; a typecheck script verifies types; the test script runs the test suite; and the build script produces deployable files.", "code": "npm ci\nnpm run typecheck\nnpm test\nnpm run build", "output": "Dependencies install from the lockfile, types and tests are checked, and the build produces the deployable artifact only if earlier steps pass."},
+      {"heading": "Reproducibility and locked versions", "explanation": "Reproducible means the same source and configuration produce the same result on different machines and different days. Locked versions support this: the lockfile pins each dependency to an exact version, so a teammate does not silently receive a newer library with changed behaviour. Commit the lockfile with the code and review its changes like code changes, because a lockfile diff can introduce new external code. Record the runtime version the project expects as well."},
+      {"heading": "Configuration belongs to the environment", "explanation": "Environment-specific configuration means values that differ between development, testing and production, such as database addresses and secret keys, are supplied by the environment rather than hard-coded in source. The same artifact can then run in staging and production with different settings, which proves the exact package being deployed was the one tested. Secrets stay out of the repository, as the version control lesson required, and are injected at run time."}
+    ],
+    "workedExamples": [
+      {"title": "A reproducible build plan for a small web app", "prompt": "Write a build plan for a small campus noticeboard web app, with commands and expected artifacts.", "reasoning": ["Start from a clean checkout of the committed code.", "Install with npm ci from the lockfile, then run typecheck and tests as gates before building.", "Name the expected artifact, such as the build output folder, and state that deployment uses only that artifact with environment-supplied settings."], "solution": "Checkout, npm ci, npm run typecheck, npm test, npm run build. Expected artifact: the generated build folder. Configuration such as the database address comes from environment variables, never from committed files.", "result": "Any teammate or CI server following the plan produces the same tested artifact.", "whyItWorks": "Each step is automated and ordered, so success means something specific instead of depending on one laptop."},
+      {"title": "Spot and fix: the manual release ritual", "prompt": "Releasing involves copying files by hand, editing a settings file on the server, and hoping tests were run. What should change first?", "reasoning": ["Manual copying can miss files or include local experiments.", "Editing settings on the server means production differs from what was tested.", "Automate install, checks, tests and build in CI, deploy the resulting artifact, and supply settings through the environment."], "solution": "Replace the ritual with a CI pipeline running npm ci, typecheck, tests and build, then deploy the built artifact with environment configuration.", "result": "Releases become repeatable, and a failed check stops a broken artifact before students see it.", "whyItWorks": "Automation removes memory and mood from the release process."}
+    ],
+    "guided": [{"prompt": "Write a reproducible build plan for a project you know: list the commands in order, the expected artifact, the locked files you would commit, and two settings supplied by the environment.", "hints": ["Begin with a clean checkout and an install step that respects the lockfile.", "Place type checking and tests before the build step.", "Choose settings that genuinely differ between your laptop and a server."], "solution": "Example: checkout, npm ci, npm run typecheck, npm test, npm run build, producing a build folder. Commit the lockfile with package.json. Environment supplies DATABASE_URL and a session secret by name, with values set outside the repository.", "explanation": "The plan separates source, locked dependencies, artifact and configuration, which is what makes the build reproducible."}],
+    "misconceptions": ["CI is only for large companies: even a student team benefits when checks run the same way for everyone.", "Deleting the lockfile fixes install problems: it removes version pinning and can make builds differ between machines.", "Building successfully means the app is correct: a build proves packaging worked, while tests and review judge behaviour."],
+    "transfer": "Take an earlier project and write its build plan as a checklist a classmate could follow on a clean machine.",
+    "recap": ["Build tools turn source into a deployable artifact and run checks on the way.", "Install from locked versions, then typecheck, test and build in order.", "Keep environment-specific configuration and secrets outside the committed code.", "Next, refactoring improves internal structure while keeping behaviour unchanged."]
+  },
+  "construction-8": {
+    "prerequisites": ["Modularity and clear interfaces", "Basic tests or manual test cases"],
+    "sections": [
+      {"heading": "Afraid to touch the grade code", "explanation": "Every lecturer request about grades takes a week because the threshold logic is copied into four places, and changing one copy while missing another would give students different grades on different pages. Refactoring is changing the internal structure of code while preserving observable behaviour, meaning what users and callers can see stays the same. It is not adding features and not fixing bugs, although it prepares the ground for both. Done well, refactoring turns feared code into code a team can change confidently, which is exactly what the copied grade logic needs before the next policy change arrives.", "checkpoint": "What must stay the same during refactoring, and what is allowed to change?"},
+      {"heading": "Tests first, then small steps", "explanation": "Establish tests before refactoring, because they are the evidence that behaviour survived. If no tests exist, write characterisation tests, which record current behaviour for representative inputs, including boundaries. Then make one small change at a time and verify after each step, so a failure points at the last small edit instead of a day of work. Under this example policy only, 70 and above is A, 60 to 69 is B, 50 to 59 is C, 45 to 49 is D, and below 45 is F.", "code": "def grade_for(score):\n    thresholds = [(70, 'A'), (60, 'B'), (50, 'C'), (45, 'D')]\n    for minimum, grade in thresholds:\n        if score >= minimum:\n            return grade\n    return 'F'\n\nprint([grade_for(s) for s in (85, 70, 59, 45, 20)])", "output": "['A', 'A', 'C', 'D', 'F']"},
+      {"heading": "Common moves: extract, rename, deduplicate", "explanation": "Extracting a function means moving a coherent block of code into a named function, as with the grade thresholds. Renaming replaces a misleading name with an accurate one, using the standards from lesson 1. Deduplication removes repeated logic so a rule lives in exactly one place, which prevents copies drifting apart. Other moves include splitting a long function by responsibility and replacing a chain of conditions with a lookup table when the mapping is genuinely data."},
+      {"heading": "Refactoring is not rewriting", "explanation": "A rewrite discards working code and starts again, losing years of small fixes for edge cases nobody remembers. Refactoring keeps behaviour and improves structure in verified steps, so the system keeps working throughout. Keep refactoring commits separate from feature commits, because reviewers can then check that behaviour truly did not change. If you discover a bug while refactoring, note it and fix it in its own change with its own test, rather than mixing it silently into structural work."}
+    ],
+    "workedExamples": [
+      {"title": "Deduplicating validation before and after", "prompt": "Score validation between 0 and 100 is copied in three forms. Refactor it and show before and after tests.", "reasoning": ["Record current behaviour first: minus 1 invalid, 0 valid, 100 valid, 101 invalid.", "Extract one validate_score function and replace each copy with a call to it.", "Run the same four cases after each replacement and confirm identical results."], "solution": "def validate_score(score):\n    return 0 <= score <= 100. Before and after: validate_score(-1) False, 0 True, 100 True, 101 False.", "result": "One definition of valid score now serves all three forms.", "whyItWorks": "Tests captured behaviour before the move, so deduplication could not quietly change the rule."},
+      {"title": "Spot and fix: the heroic weekend rewrite", "prompt": "A student rewrites the whole registration module over a weekend, changing structure and adding features together, with no tests. It now fails in new ways. What went wrong?", "reasoning": ["Structure and behaviour changed at once, so nobody can tell which edit caused each new failure.", "Without tests first, there is no record of the old behaviour to compare against, including edge cases.", "The remedy is to return to the working version and refactor in small verified steps."], "solution": "Restore the last working commit, add characterisation tests for registration cases, then extract and rename step by step, verifying after each step.", "result": "Improvement proceeds with evidence, and the system stays usable throughout.", "whyItWorks": "Small steps localise failure, while a rewrite bets everything on memory and optimism."}
+    ],
+    "guided": [{"prompt": "Refactor a duplicated validation routine from your own work, or write one duplicated twice and then deduplicate it. Show the before and after code plus at least four test cases with identical results.", "hints": ["Pick boundary values deliberately, such as the smallest and largest valid inputs and one step beyond each.", "Extract the shared rule into one named function and replace copies one at a time.", "Keep the refactor free of new features, even if you spot an improvement you want."], "solution": "Example: two copies checking 1 <= units <= 24 become def valid_units(units): return 1 <= units <= 24. Tests before and after: 0 False, 1 True, 24 True, 25 False.", "explanation": "Identical boundary results prove behaviour survived while the rule now lives in one place."}],
+    "misconceptions": ["Refactoring means improving anything, including features: it specifically preserves observable behaviour.", "Tests slow refactoring down: without them, every structural change is a gamble on memory.", "Cleaner-looking code is automatically better: the test is whether the next change becomes safer and clearer."],
+    "transfer": "Choose a duplicated or feared piece of code in an earlier project.",
+    "recap": ["Refactoring changes internal structure while preserving observable behaviour.", "Establish tests first, make small changes and verify after each step.", "Extract, rename and deduplicate to remove specific pain, not to chase fashion.", "Next, unit testing gives the fast evidence that refactoring and features rely on."]
+  },
+  "construction-9": {
+    "prerequisites": ["Refactoring with behaviour preserved", "Functions and assertions"],
+    "sections": [
+      {"heading": "The boundary nobody tested", "explanation": "A grade function works for obvious scores like 85 and 20, so it ships. Then a student with exactly 50 receives the wrong grade because a threshold comparison used greater-than instead of greater-than-or-equal. Unit testing means testing a small unit of behaviour, usually one function, with controlled inputs and expected outputs. It catches boundary mistakes cheaply, documents how the code is meant to behave, and gives refactoring its safety net. Manual clicking through pages rarely revisits the exact boundary values where defects love to hide, and it cannot be repeated identically after every change.", "checkpoint": "Why are boundary values such as exactly 50 more revealing than obvious values?"},
+      {"heading": "Test public behaviour with controlled inputs", "explanation": "Test through the public interface, meaning the function callers actually use, rather than private internals that may change during refactoring. Give controlled inputs and assert the expected result. An assertion is a statement that fails loudly when reality differs from expectation. Under this example policy only, 70 and above is A, 60 to 69 is B, 50 to 59 is C, 45 to 49 is D, and below 45 is F.", "code": "def grade(score):\n    if score >= 70:\n        return 'A'\n    if score >= 60:\n        return 'B'\n    if score >= 50:\n        return 'C'\n    if score >= 45:\n        return 'D'\n    return 'F'\n\nassert grade(50) == 'C'\nassert grade(49) == 'D'\nassert grade(70) == 'A'\nprint('all grade tests passed')", "output": "all grade tests passed"},
+      {"heading": "Boundaries, failures and determinism", "explanation": "Include boundaries and failures, not only happy paths. For each threshold, test the value itself and one step below. For invalid input, test that the agreed error behaviour happens, such as a validation result for a score of 101, following the contract from lesson 3. Keep tests deterministic, meaning they give the same result every run: avoid depending on the current time, random values without a fixed seed, network services or test execution order."},
+      {"heading": "Do not mock the thing you are testing", "explanation": "A mock is a fake replacement for a collaborator, such as a payment service, used so a test stays fast and controlled. Mocking collaborators can be legitimate, but do not mock the function under test: replacing grade with a fake that returns C proves only that the fake works. Test the real logic with real inputs. Prefer designing modules so policy is separate from I/O, as in lesson 2, because then most tests need no mocks at all."}
+    ],
+    "workedExamples": [
+      {"title": "Six tests around a grade policy", "prompt": "Write six tests around the example grade policy from this lesson, plus a test for an invalid score handled by validation.", "reasoning": ["Choose one value inside each band and the exact threshold values where comparisons could be wrong.", "Add one step below a threshold to prove the boundary sits in the right place.", "For invalid input, assert the validation contract instead of expecting a grade."], "solution": "assert grade(85) == 'A'; grade(70) == 'A'; grade(60) == 'B'; grade(50) == 'C'; grade(45) == 'D'; grade(44) == 'F'. Validation: validate_score(101) is False.", "result": "Every band and the invalid case are pinned.", "whyItWorks": "The tests encode the stated example policy, turning an argument about grades into a checkable fact."},
+      {"title": "Spot and fix: the test that tests nothing", "prompt": "A test replaces calculate_fare with a mock returning 150, then asserts the result is 150. It always passes, even when the real fare rule is broken. Fix it.", "reasoning": ["The mock replaced the function under test, so the real fare logic never ran.", "The assertion only confirms the fake returns what it was told to return.", "Remove the mock, call the real function with known inputs, and assert results calculated by hand from the fare rule."], "solution": "assert calculate_fare(3, True) == 150 and assert calculate_fare(8, False) == 500, using the real function from lesson 2.", "result": "Breaking the fare rule now breaks the test.", "whyItWorks": "Tests must exercise real behaviour; fakes belong around collaborators, not around the subject."}
+    ],
+    "guided": [{"prompt": "Choose a small rule from your work, state its policy in one sentence, and write at least five unit tests including two boundaries and one invalid input. Run them and record the result.", "hints": ["Calculate expected values by hand from the stated policy before running anything.", "Include the exact threshold and one step below it.", "For invalid input, assert the error behaviour your interface promises, not a guessed grade or price."], "solution": "Example policy: hostel fee is 45000 per bed, maximum 4 beds. Tests assert fee(1) 45000, fee(4) 180000, fee(0) invalid, fee(5) invalid, and fee(2) 90000, all passing against the real function.", "explanation": "Stating the policy first makes expectations independent of the code."}],
+    "misconceptions": ["High coverage means the code is correct: coverage shows lines ran, not that expectations were meaningful.", "Tests are only for after coding: writing expectations first clarifies the policy before implementation hardens.", "A failing test is a nuisance to delete: it is evidence that behaviour changed, deliberately or by accident."],
+    "transfer": "Add unit tests to an earlier project covering one rule's boundaries and failures.",
+    "recap": ["Test public behaviour with controlled inputs and hand-calculated expectations.", "Include boundaries and failures, and keep every test deterministic.", "Never mock the function under test; fake collaborators only when needed.", "Next, dependency management weighs the external code your tests and builds rely on."]
+  },
+  "construction-10": {
+    "prerequisites": ["Build tools and lockfiles", "Unit testing basics"],
+    "sections": [
+      {"heading": "The tiny package that owned the project", "explanation": "A team installs a small package to format dates. Months later the package is abandoned, a security flaw is announced, and upgrading breaks three pages because the project now depends on its exact behaviour everywhere. Dependency management is choosing, pinning, updating and sometimes removing external code your project relies on. Every dependency brings maintenance and supply-chain risk, meaning risk from code and publishers outside your control. The question is never only does it work today, but who maintains it, how it will be updated, and what happens to your users when it fails or changes.", "checkpoint": "What risks does a dependency bring beyond whether it works today?"},
+      {"heading": "Check the platform before adding a package", "explanation": "Before adding a package, check whether the language or platform already provides the capability. Modern JavaScript includes internationalisation APIs, built-in tools for locale-aware formatting of dates, numbers and currency. A date formatting package may be unnecessary when those APIs meet the need, as the example shows by formatting a fixed date without any install. Native features still need testing across the environments you support, and they may lack a specific format you require. The comparison should be honest: record what the native option cannot do, rather than installing from habit or refusing packages from pride.", "code": "const day = new Date(Date.UTC(2026, 0, 15));\nconst text = new Intl.DateTimeFormat('en-GB', {\n  day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'\n}).format(day);\nconsole.log(text);", "output": "15 Jan 2026"},
+      {"heading": "Evaluate need, health, licence and risk", "explanation": "Evaluate need first: what problem does this solve, and how much code would you write and maintain without it? Then check supported versions and maintenance health, such as recent releases and responsiveness to issues. Check the licence, which is the legal permission governing use, because some licences impose obligations your project cannot accept. Check known vulnerabilities, which are published security flaws, and how quickly fixes arrive."},
+      {"heading": "Pin, review and update deliberately", "explanation": "Pin exact versions through the lockfile from lesson 7, and review lockfile changes in code review, because they can introduce new external code even when your source barely changed. Adopt an update strategy: apply security fixes promptly, take routine updates in small batches, and run tests after each batch so failures are attributable. Avoid updating everything the night before a deadline. Record a version policy stating which ranges are acceptable and who approves major upgrades, since major versions may break interfaces. Removing unused dependencies also cuts risk and install time."}
+    ],
+    "workedExamples": [
+      {"title": "Native API versus a date package", "prompt": "Compare a native date formatting API with installing a package for showing registration deadlines, and record a version policy.", "reasoning": ["List the actual formats needed, such as 15 Jan 2026, and test whether the native API produces them in supported browsers.", "Check the package's maintenance, licence, size and transitive dependencies against the small benefit it adds.", "Decide and write the policy: prefer native formatting."], "solution": "Use Intl.DateTimeFormat for deadline display, covered by tests for the required formats. Version policy: no new dependency without a recorded need, licence check and lockfile review.", "result": "The project avoids an install, an update stream and supply-chain exposure for a solved problem.", "whyItWorks": "The decision rests on tested need rather than habit."},
+      {"title": "Spot and fix: updating everything at once", "prompt": "Before a demo, a student updates every dependency to the latest version in one commit. The app breaks and nobody knows which update caused it. Fix the approach.", "reasoning": ["Changing many variables at once destroys attribution, the ability to tell which change caused a failure.", "Major version updates may break interfaces, so they deserve individual review and test runs.", "Roll back to the locked versions, then update in small batches, running tests after each batch."], "solution": "Restore the previous lockfile, confirm tests pass, then apply security fixes first and routine updates in small groups, committing each verified batch separately.", "result": "Each update is proven safe or identified as the breaker.", "whyItWorks": "Small verified steps apply the same discipline as refactoring."}
+    ],
+    "guided": [{"prompt": "Compare a native API with a package for one task in your project, such as formatting currency, generating IDs or validating email shape. Record trade-offs and a version policy.", "hints": ["State the exact requirement first, including formats or cases that must work.", "Check licence, maintenance, known vulnerabilities and transitive dependencies for the package option.", "Write who may approve a major upgrade and how security fixes will be handled."], "solution": "Example: native Intl.NumberFormat formats naira amounts for receipts, so no currency package is installed. Policy: pin versions in the lockfile, review lockfile diffs, apply security updates within a week, batch routine updates monthly with tests.", "explanation": "A recorded comparison prevents both needless installs and needless reinvention."}],
+    "misconceptions": ["Popular packages are automatically safe: popularity does not remove licence, maintenance or vulnerability risk.", "Never use dependencies: well-chosen libraries save time and bring tested solutions to hard problems.", "Updating is always good immediately: untested bulk updates can break a working system before a deadline."],
+    "transfer": "Audit the dependencies of an earlier project.",
+    "recap": ["Each dependency brings maintenance and supply-chain risk, not just features.", "Check native platform APIs before installing a package for a solved problem.", "Evaluate need, supported versions, licence, vulnerabilities and update strategy.", "Next, maintainability brings these habits together over a system's whole life."]
+  },
+  "construction-11": {
+    "prerequisites": ["Modularity, tests and refactoring", "Logging and error handling"],
+    "sections": [
+      {"heading": "Software is read and changed more than written", "explanation": "A campus shop stock system built for one semester is still running two years later, but every small change, a new product type, a different receipt, a corrected price rule, takes days because nobody dares touch it. Maintainability is how much effort and risk it takes to understand and change a system. Most software cost arrives after the first release, in fixes, adaptations and new requirements. Code that only its author understands is a liability, because authors graduate, change jobs or simply forget. Building for the next reader is therefore an engineering requirement, not politeness.", "checkpoint": "Why does most software cost arrive after the first release?"},
+      {"heading": "Boundaries, tests and examples reduce uncertainty", "explanation": "Clear boundaries mean each module has one responsibility and a stable interface, so a change stays local. Tests state expected behaviour and warn when a change breaks a promise. Documentation explains why decisions were made, which code alone rarely shows, and worked examples show correct usage faster than abstract description. A business-rule module with examples and tests can be updated independently of page layout, as below: the discount rule changes without touching receipts or screens, and its tests prove the new rule. Useful error reporting completes the picture by showing where reality diverged from expectation.", "code": "def discount_rate(total_spent):\n    if total_spent >= 100000:\n        return 0.10\n    if total_spent >= 50000:\n        return 0.05\n    return 0.0\n\nprint(discount_rate(75000))", "output": "0.05"},
+      {"heading": "Measure maintainability by change, not opinion", "explanation": "Judge maintainability by attempting representative changes and timing them honestly. How long to add a new grade band under a stated example policy, change a fee, or find where a wrong receipt total came from? Count how many files a typical change touches and how often a fix creates a second bug. These observations beat arguing about elegance. Technical debt is shortcut cost that makes future change slower; record and repay it deliberately.", "checkpoint": "How could you measure maintainability instead of arguing about elegance?"},
+      {"heading": "Habits that keep a system changeable", "explanation": "Keep standards enforced, modules cohesive, errors honest, logs structured, dependencies reviewed and reviews genuine, because maintainability is the sum of earlier lessons applied consistently. Delete dead code instead of commenting it out, since readers must still reason about it. Name things after the domain, such as enrolment and hostel bed, so new members map code to reality quickly. Record important decisions briefly where future maintainers will find them, including options rejected and why."}
+    ],
+    "workedExamples": [
+      {"title": "Three changes that cut future cost", "prompt": "Choose a previous project and identify three changes that would reduce future maintenance cost, with reasons.", "reasoning": ["Find where change currently hurts: duplicated rules, missing tests, or unclear boundaries are typical suspects.", "Pick changes that localise future edits, such as extracting a pricing rule into one tested module.", "Estimate benefit by naming a likely future change each improvement makes safer or faster."], "solution": "Extract price rules into one module with boundary tests, replace silent failures with honest error results and structured logs, and document setup plus two key decisions in the project readme.", "result": "A price change, a failure investigation and a new teammate's first day all become measurably easier.", "whyItWorks": "Each change targets a specific future cost rather than pursuing cleanliness in the abstract."},
+      {"title": "Spot and fix: the comment that lies", "prompt": "Code carries a comment saying fees are capped at 20000, but the cap was removed last semester and the comment stayed. A new developer re-adds the cap. What failed?", "reasoning": ["The comment described an old decision, and readers trusted it over the code's actual behaviour.", "No test pinned the current rule, so the re-added cap passed unnoticed until students were undercharged.", "Update or delete stale comments during the change that invalidates them."], "solution": "Remove the stale comment, add a test asserting fees above 20000 are charged in full under current policy, and note the decision in the project documentation.", "result": "Future readers see one consistent story across code.", "whyItWorks": "Maintainability depends on trustworthy signals; a lying comment is worse than none at all."}
+    ],
+    "guided": [{"prompt": "Pick a previous project and perform one maintainability improvement: extract a rule, add boundary tests, fix stale documentation, or delete dead code. Show before and after, and state which future change is now easier.", "hints": ["Choose the improvement tied to a change you genuinely expect.", "Capture current behaviour with tests before restructuring anything.", "Write one sentence in the project documentation explaining the decision you made."], "solution": "Example: receipt code duplicated a 5 percent discount above 50000 in two places. Extracted discount_rate with tests at 49999, 50000 and 100000, both callers updated, results identical. Changing discount bands is now a one-module edit.", "explanation": "The improvement is justified by a named future change and proven safe by tests."}],
+    "misconceptions": ["Maintainability means writing clever, compact code: clarity for the next reader beats brevity that needs decoding.", "Documentation can wait until the end: decisions are forgotten quickly, and stale or missing notes mislead maintainers.", "Only large systems need maintainability: small projects grow, change owners and outlive their first semester."],
+    "transfer": "Audit an earlier project as if you inherited it from a stranger.",
+    "recap": ["Maintainability is the effort and risk of understanding and changing a system.", "Clear boundaries, tests, documentation and honest errors reduce change uncertainty.", "Measure it through representative changes, and repay technical debt deliberately.", "Next, collaborative workflows organise how a team makes these changes together."]
+  },
+  "construction-12": {
+    "prerequisites": ["Version control and branches", "Code reviews and build checks"],
+    "sections": [
+      {"heading": "Five people, one deadline, no shared plan", "explanation": "A final-year team splits a hostel management system by shouting tasks in a group chat. Two members build the same allocation screen, one overwrites the other's fix, and the night before the demo nobody knows which branch holds the working version. Collaborative workflows are the agreed ways a team scopes work, divides it, reviews it and releases it. Talent does not rescue a missing workflow, because coordination failures waste the talent. Agreeing the workflow early, while stakes are low, is cheaper than inventing it during a deadline emergency with tired people.", "checkpoint": "What coordination failures appear when a team has no agreed workflow?"},
+      {"heading": "Issues, branches and ownership", "explanation": "An issue is a tracked unit of work describing a problem or feature, its scope and how completion will be judged. Agree on issue scope before coding, so two people do not solve overlapping halves. Branch ownership means one person or pair is responsible for a branch at a time, named after its issue, and others do not push surprise edits to it. Keep changes small enough to review in one sitting.", "code": "git switch -c fix-hostel-allocation\ngit status --short\ngit diff --staged", "output": "A new branch is created for the issue, changed files are listed, and staged edits are shown for inspection before committing."},
+      {"heading": "Pull requests and release gates", "explanation": "A pull request, often shortened to PR, proposes merging a branch and carries the discussion, review and automated checks for that change. A good PR states the problem, the solution, test evidence and known risks, so a reviewer can judge without interviewing the author. Review requirements define who must approve and what checks must pass. Release gates are conditions that must hold before deployment, such as CI passing, review approval and no unresolved mandatory findings."},
+      {"heading": "Conflicts, communication and credit", "explanation": "Merge conflicts happen when branches edit the same lines; resolve them based on intended behaviour, not by blindly keeping your side or theirs, and run tests on the combined result. Communicate early when scope grows, a dependency blocks you, or a deadline slips, because surprises are what destroy team plans. Write clear commit messages so history explains itself to future members. Credit contributors accurately in documentation and presentations."}
+    ],
+    "workedExamples": [
+      {"title": "A pull request that reviewers can judge", "prompt": "Prepare a PR description for fixing duplicate hostel bed allocation, with problem, solution, test evidence and known risks.", "reasoning": ["State the problem with impact: a student applying twice received two beds.", "Describe the solution briefly: check existing allocation before assigning.", "Attach evidence and risks: new tests for duplicate application and full hostel pass."], "solution": "Problem: duplicate applications created two allocations. Solution: return the existing allocation when one is present. Tests: duplicate and full-hostel cases added and passing, full suite green. Risk: old duplicate records need a one-time cleanup.", "result": "A reviewer can approve or challenge the change from the description and diff alone.", "whyItWorks": "The PR carries its own justification and evidence."},
+      {"title": "Spot and fix: merging by overwriting", "prompt": "Two branches change the fare rule differently. A student resolves the conflict by keeping only their version, without checking the other intent or running tests. The student discount disappears. What went wrong?", "reasoning": ["The conflict signalled two intentions, and discarding one side silently deleted a deliberate feature.", "No tests ran on the combined result, so the missing discount reached users unnoticed.", "Resolve by understanding both intents, combining them deliberately, and verifying with the fare tests."], "solution": "Read both versions, keep the new fare bands and the student discount together, run calculate_fare tests for student and non-student cases, and note the resolution in the PR.", "result": "Both intentions survive, and test evidence proves the merged behaviour.", "whyItWorks": "Conflicts are design questions in disguise; answering them by intended behaviour preserves everyone's work."}
+    ],
+    "guided": [{"prompt": "Prepare a PR description for an earlier project change, real or invented, covering problem, solution, test evidence and known risks. Then request private peer feedback using the review headings from lesson 6.", "hints": ["Keep the change small enough that the description fits on one screen.", "Name the exact tests you ran and their results.", "Ask your reviewer specifically about correctness, security, tests and maintainability."], "solution": "Example PR: Problem, grade page showed F for exactly 45 under the example policy. Solution, corrected the threshold comparison. Tests, boundary tests at 44, 45 and 50 pass. Risk, previously issued results need checking. Peer feedback requested privately with the four review headings.", "explanation": "The description makes the change judgeable, and structured feedback turns a classmate into a real reviewer."}],
+    "misconceptions": ["Workflow slows teams down: agreed scope and gates prevent rework, overwrites and deadline chaos.", "The strongest coder should merge everything alone: concentrated merging creates bottlenecks and unreviewed risk.", "Conflicts mean someone failed: they are a normal signal that two intentions need deliberate combining."],
+    "transfer": "Run a mini team workflow on a small project with one or two classmates: write issues, assign branch ownership, open PRs with evidence, review against the four headings, and merge only through your agreed release gates.",
+    "recap": ["Agree issue scope, branch ownership, review requirements and release gates early.", "Use small changes, clear commit messages and PRs carrying test evidence and risks.", "Resolve conflicts by intended behaviour and verify the combined result.", "This closes Software Construction: you can now build, review, test and ship code as a team."]
+  },
+  "cybersecurity-1": {
+    "prerequisites": ["Basic web requests and responses", "What a database table stores"],
+    "sections": [
+      {
+        "heading": "Start with what can be harmed",
+        "explanation": "A student opens a learning platform and sees another student's private progress, including failed attempts. Nothing was stolen from a bank, yet trust is damaged and the record could affect how lecturers judge that student. Security begins by naming assets, meaning things worth protecting: accounts, progress records, submitted work, passwords, and the service itself. For each asset ask who may see it, who may change it, and what happens if it is unavailable during revision week. Those questions turn vague worry into engineering requirements you can design and test.",
+        "checkpoint": "Name three assets in a course portal and one harm if each is exposed."
+      },
+      {
+        "heading": "Confidentiality, integrity, availability",
+        "explanation": "Confidentiality means only authorised people can read information. Integrity means data and behaviour change only in authorised, expected ways, so a score cannot quietly become a different score. Availability means authorised users can use the service when needed, despite faults, heavy load, or attack. These three goals can pull against each other. Locking every account after one wrong password protects confidentiality but harms availability for a student on a shared phone. Good design states the balance instead of pretending one goal settles everything.",
+        "checkpoint": "For a results page, give one requirement for each of the three goals."
+      },
+      {
+        "heading": "Least privilege and secure defaults",
+        "explanation": "Least privilege means each person, account, and program gets only the access needed for its job, for only as long as needed. A reviewer who marks projects does not need to delete accounts. A database account used by the website does not need permission to drop tables. Secure defaults mean the safe setting is the starting setting: new projects are private, sharing is off until chosen, and extra access must be requested deliberately. Defaults matter because busy people rarely change settings, so the default is often the real policy.",
+        "code": "const canEdit = user.role === 'reviewer' && project.assignedTo === user.id;",
+        "output": "canEdit is true only for the assigned reviewer.",
+        "checkpoint": "Which access would you remove from a support account that only reads tickets?"
+      },
+      {
+        "heading": "Defence in depth, honestly stated",
+        "explanation": "Defence in depth means several independent controls protect the same asset, so one failure does not expose everything. Private study records can have login checks, ownership checks on the server, validated writes, encrypted transport, backups, and logs that record unusual access. No single control guarantees security. A strong password does not fix a page that returns everyone's records, and backups do not stop a leak. State what each control covers, what it does not cover, and how you would notice failure. That honesty is part of professional security work.",
+        "checkpoint": "List two independent controls for submitted coursework and what each one misses."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Protecting private study records",
+        "prompt": "A portal stores progress, notes, and quiz attempts. Identify assets and one control for each security goal.",
+        "reasoning": ["Assets are the records, the accounts that own them, and the service during term time.", "Confidentiality needs server-side ownership checks so students read only their own rows.", "Integrity needs validated writes and availability needs recoverable storage with tested backups."],
+        "solution": "Require login, check ownership on every read and write, validate score ranges, back up the database, and test restoring a copy.",
+        "result": "Each goal has a named control and a way to check it works.",
+        "whyItWorks": "The controls match specific harms instead of adding security features at random."
+      },
+      {
+        "title": "Spot and fix: one big lock",
+        "prompt": "A team says, we added a login page, so the portal is secure. Find the mistake and fix the plan.",
+        "reasoning": ["Login proves who arrived; it says nothing about whose records they may open.", "One control is a single point of failure, against defence in depth.", "Availability and integrity were never considered at all."],
+        "solution": "Keep login, then add ownership checks, least-privilege roles, validated writes, backups, and access logging, each tested separately.",
+        "result": "A failure in one layer no longer exposes every record.",
+        "whyItWorks": "Independent layers cover different harms, so the claim becomes checkable."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "For a departmental notice board where staff post and students read, list assets, three goals, and one least-privilege rule.",
+        "hints": ["Assets include notices, staff accounts, and the posting service.", "Ask who may read, who may change, and when it must be up.", "Students need read access only; posting belongs to named staff."],
+        "solution": "Assets: notices, staff accounts, service. Confidentiality: draft notices stay staff-only. Integrity: only authorised staff publish or edit. Availability: readable during registration week. Least privilege: student accounts cannot post, edit, or delete.",
+        "explanation": "Naming the asset first makes each goal concrete, and the privilege rule follows from the actual jobs people do."
+      }
+    ],
+    "misconceptions": [
+      "Security means only stopping hackers. Accidental exposure, wrong edits, and downtime also cause real harm.",
+      "A login page makes an application secure. It is one control among several that must work together.",
+      "More restrictions always mean more security. Excess friction pushes users toward unsafe workarounds."
+    ],
+    "transfer": "Pick an app you use weekly. List its assets, write one confidentiality, integrity, and availability requirement, then name a privilege you would remove and why.",
+    "recap": [
+      "Start from assets and harms, not from tools or fear.",
+      "Confidentiality, integrity, and availability can trade off; state the balance.",
+      "Least privilege and secure defaults make the safe path the normal path.",
+      "Next, threat modelling turns these principles into a map of where attacks and mistakes can enter."
+    ]
+  },
+  "cybersecurity-2": {
+    "prerequisites": ["Security principles and the three goals", "How a browser talks to an API"],
+    "sections": [
+      {
+        "heading": "Draw before you defend",
+        "explanation": "A campus app worked in testing, then a student changed a number in the address bar and viewed a classmate's project. The team had protected the login page but never mapped the other entry points. Threat modelling is a structured way to ask what can go wrong before release. You identify assets, draw how data flows, mark trust boundaries where data moves from less trusted to more trusted control, list plausible threats, choose mitigations, and test them. A simple diagram on paper beats a long argument from memory.",
+        "checkpoint": "Why is a diagram better than listing threats from memory alone?"
+      },
+      {
+        "heading": "Assets, flows, and trust boundaries",
+        "explanation": "Draw actors such as student, reviewer, and operator, processes such as the web app and API, data stores such as the database, and arrows showing what moves. A trust boundary is crossed when a browser sends a request to your server: everything in that request was chosen by whoever controls the browser, so the server must verify it. The same applies to uploaded files, third-party callbacks, and data read back from storage. Marking boundaries shows exactly where checks belong, instead of scattering checks hopefully through the code.",
+        "code": "Browser --(authenticated request)--> API --(ownership check)--> Database",
+        "output": "The API sits on the trust boundary and must verify every request.",
+        "checkpoint": "Mark the trust boundary when a payment provider sends a callback to your server."
+      },
+      {
+        "heading": "Threats and risk priority",
+        "explanation": "For each flow ask how it could be abused or fail: someone reads another person's record, changes data they should not change, floods the service, or impersonates an account. You do not need exotic scenarios; plausible ones tied to your assets matter most. Prioritise by likelihood and impact. A likely flaw exposing every student's record outranks a rare flaw affecting one draft. Write the reasoning down, because priorities change when features, users, or data change, and the model should be revisited at each significant release.",
+        "checkpoint": "Rank these: rare total outage, likely leak of one record, likely leak of all records."
+      },
+      {
+        "heading": "Mitigations you can test",
+        "explanation": "A mitigation is a control that reduces a named threat, such as checking record ownership on the API, limiting request rates, or expiring sessions. Each mitigation needs a defensive test: a synthetic account tries the forbidden action in your own test environment and must be refused. If you cannot state the test, the mitigation is a hope. Keep the model small enough to maintain: one diagram, a short threat list, owners for each mitigation, and tests that run with the rest of your suite.",
+        "checkpoint": "Write a testable mitigation for students viewing each other's submissions."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Modelling a progress API",
+        "prompt": "A browser sends an authenticated request to an API that returns progress rows. Build the core of a threat model.",
+        "reasoning": ["Asset: private progress rows and the accounts that own them.", "Boundary: browser to API, so the requested record identifier is untrusted input.", "Threat: a signed-in student requests a row belonging to someone else."],
+        "solution": "Derive identity from the verified session, check row ownership on the server, and test with two synthetic accounts that cross-account reads are refused.",
+        "result": "The main threat has a mitigation and a repeatable defensive test.",
+        "whyItWorks": "The diagram placed the check at the boundary where untrusted data arrives."
+      },
+      {
+        "title": "Spot and fix: hiding the button",
+        "prompt": "A team removes the delete button for students and calls the threat handled. Find the mistake.",
+        "reasoning": ["The interface is under the user's control; requests can be sent without the button.", "The threat lives at the API boundary, not on the screen.", "No test proves the server refuses a student delete request."],
+        "solution": "Enforce the role check on the server for every delete request, keep the hidden button as usability only, and add a refused-request test.",
+        "result": "Students cannot delete through any route, not just the visible one.",
+        "whyItWorks": "Controls belong where trust changes, and the test proves the control exists."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Draw a data-flow diagram in words for an educational app with login, lessons, and submissions. List three defensive tests.",
+        "hints": ["Name actors, the app, the API, and the database, then the arrows between them.", "Mark every arrow crossing from browser or third party into your server.", "Tests should cover cross-account access, expired sessions, and invalid input."],
+        "solution": "Student browser to API to database; reviewer browser to API; submissions stored with owner identifiers. Tests: synthetic student B cannot read student A's submission; an expired session is refused; an oversized or wrong-type upload is rejected without storing it.",
+        "explanation": "Each test targets a boundary in the diagram, so the model and the test suite stay connected."
+      }
+    ],
+    "misconceptions": [
+      "Threat modelling is only for large companies. Small apps leak records through exactly these simple paths.",
+      "Threats must be sophisticated to matter. Changing an identifier is plausible and high impact.",
+      "A model is finished once drawn. New features and data require revisiting it."
+    ],
+    "transfer": "Model a hostel booking page: draw flows, mark boundaries, list three threats ranked by likelihood and impact, and write one defensive test per threat.",
+    "recap": [
+      "Threat modelling maps assets, flows, boundaries, threats, and mitigations.",
+      "Data crossing a trust boundary is untrusted until your server verifies it.",
+      "Prioritise plausible threats by likelihood and impact, not by novelty.",
+      "Next, authentication establishes who is making each request that crosses that boundary."
+    ]
+  },
+  "cybersecurity-3": {
+    "prerequisites": ["Threat modelling and trust boundaries", "Cookies and HTTP requests"],
+    "sections": [
+      {
+        "heading": "Who is making this request?",
+        "explanation": "Two students share a phone at a cybercafe near campus. One signs in, checks results, and leaves without signing out. The next person opens the browser and is still inside the first account. Authentication is the process of establishing an identity: proving, to a reasonable standard, which account is acting. It answers who, not what they may do. Every later decision, from showing progress to accepting a submission, depends on that answer being right and on the session ending when it should.",
+        "checkpoint": "Why does a shared device make session expiry a security feature, not a nuisance?"
+      },
+      {
+        "heading": "Sessions after login",
+        "explanation": "Asking for a password on every request would be unusable, so after login the server issues a session token, a long random value that represents the identity for later requests. Prefer opaque tokens, meaning random values with no readable meaning, generated with a secure random source. Store only a hash of the token on the server, so a database leak does not hand out live sessions. Send the token in a cookie marked httpOnly so page scripts cannot read it, Secure so it travels only over HTTPS, and SameSite to limit cross-site sending.",
+        "code": "Set-Cookie: session=TOKEN; HttpOnly; Secure; SameSite=Lax; Path=/",
+        "output": "The browser stores the cookie and page scripts cannot read it.",
+        "checkpoint": "Why store a hash of the session token instead of the token itself?"
+      },
+      {
+        "heading": "Expiry, logout, and attempt limits",
+        "explanation": "Sessions should expire after a sensible idle or absolute period, and logout must invalidate the session on the server, not merely clear the cookie, so a copied token stops working. Login attempts need rate limiting, meaning caps on how many tries are allowed in a period, applied carefully so attackers cannot lock a victim out forever. Error messages should not reveal whether the account exists; say the details did not match. These details decide whether authentication survives real use on shared devices and slow networks.",
+        "checkpoint": "What must logout do on the server for it to mean anything?"
+      },
+      {
+        "heading": "Recovery without weak back doors",
+        "explanation": "Recovery is authentication by another route, so it must be at least as strong as login. If your system sends email, reset links should be single-use, short-lived, and stored hashed. If no email is sent, a sound alternative is a recovery code shown once at registration, which the user saves; store only its hash and replace it after use. Never assume email confirmation happened if your system does not send it. After recovery, invalidate other sessions and tell the user what changed, without revealing secrets.",
+        "checkpoint": "Why is a recovery code shown only once, and what does the server store?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Designing login for a learning platform",
+        "prompt": "Specify login, session, logout, and recovery behaviour for students, some on shared phones.",
+        "reasoning": ["Identity comes from verified credentials, then an opaque session token represents it.", "Shared devices require expiry and server-side logout invalidation.", "No email is sent, so recovery uses a one-time code shown once at registration."],
+        "solution": "Hash passwords properly, issue random tokens stored hashed, set httpOnly Secure SameSite cookies, expire idle sessions, invalidate on logout, rate-limit attempts, and accept the saved recovery code once before issuing a new one.",
+        "result": "Each stage has a defined behaviour that acceptance tests can check.",
+        "whyItWorks": "The design treats session handling and recovery as part of authentication, not extras."
+      },
+      {
+        "title": "Spot and fix: token in page storage",
+        "prompt": "A team stores the session token where any page script can read it, for convenience. Find the mistake.",
+        "reasoning": ["Any script running on the page, including injected content, could copy the token.", "A copied token impersonates the student until expiry.", "Convenience for developers is not a requirement from users."],
+        "solution": "Move the token to an httpOnly Secure SameSite cookie, keep the hashed token server-side, and shorten idle expiry for shared-device safety.",
+        "result": "Page scripts can no longer read the credential that represents the student.",
+        "whyItWorks": "The browser enforces httpOnly, removing a whole class of token theft."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write acceptance tests for login, expiry, logout, and recovery on a course portal.",
+        "hints": ["Cover wrong password, correct password, and repeated failed attempts.", "Test that an expired or logged-out token is refused by the server.", "Test that a recovery code works once and then fails."],
+        "solution": "Wrong details give a generic refusal; repeated failures are rate-limited; correct login sets an httpOnly Secure cookie; after expiry or logout the old token is refused; the recovery code resets access once, invalidates other sessions, and cannot be reused.",
+        "explanation": "Acceptance tests turn authentication promises into behaviour you can prove before release."
+      }
+    ],
+    "misconceptions": [
+      "Authentication decides what a user may access. It only establishes identity; authorisation decides access.",
+      "Logout just clears the cookie. The server must invalidate the session too.",
+      "Recovery can be weaker than login because it is rare. Attackers choose the weakest route."
+    ],
+    "transfer": "Audit an app you built: where is the session token stored, when does it expire, what does logout invalidate, and how does recovery prove identity? Write one fix.",
+    "recap": [
+      "Authentication establishes identity; sessions carry that identity between requests.",
+      "Use opaque random tokens, hashed at rest, in httpOnly Secure SameSite cookies.",
+      "Expiry, server-side logout, and rate limiting protect shared-device users.",
+      "Next, authorisation decides what each authenticated identity may actually do."
+    ]
+  },
+  "cybersecurity-4": {
+    "prerequisites": ["Authentication and verified sessions", "Roles in a multi-user application"],
+    "sections": [
+      {
+        "heading": "Signed in is not allowed",
+        "explanation": "A student signs in correctly, then opens a link to a lecturer's marking page that a friend shared. The login worked perfectly, yet something is wrong. Authorisation is the decision about whether an authenticated actor may perform a specific operation on a specific resource. Authentication says this is Ada's account. Authorisation says Ada may read her own progress, may not read Bola's, and may not publish marks. Confusing the two is one of the most common causes of real data leaks in student-built systems.",
+        "checkpoint": "Give one action that needs authentication and a stricter one that needs authorisation."
+      },
+      {
+        "heading": "Enforce on the server, every time",
+        "explanation": "Authorisation must be enforced at the server or database boundary, not only in the interface. Hiding a button improves usability; it stops nobody who sends a request directly. Derive identity from the verified session, never from an identifier the client supplies about itself, then check the rule for that resource: ownership, role, assignment, or enrolment. Apply the check on every route that reads or writes, including downloads, exports, and background jobs. A single forgotten endpoint can expose everything the careful endpoints protected.",
+        "code": "const row = await db.progress.findFirst({ where: { id, studentId: session.userId } });",
+        "output": "Another student's row is not returned, even if its id is known.",
+        "checkpoint": "Why must identity come from the session rather than the request body?"
+      },
+      {
+        "heading": "Roles, ownership, and least privilege",
+        "explanation": "Roles group permissions: student, reviewer, operator. Ownership narrows them further: a reviewer marks only assigned projects, a student edits only their own submissions. Combine both, and grant the least privilege each role needs. Operators who fix accounts rarely need to read private notes. When access is denied, respond consistently; for private records, many systems return a not-found response so existence is not confirmed to outsiders. Decide that behaviour deliberately and test it, rather than leaking through error messages.",
+        "checkpoint": "A reviewer can mark assigned work. What should they not be able to do?"
+      },
+      {
+        "heading": "Write the matrix, then test denial",
+        "explanation": "An authorisation matrix lists roles against operations and resources, marking allow or deny for each cell. Writing it forces decisions before code: can a reviewer delete a submission, can an operator change a score, can a student read a classmate's draft? Then test the deny cells with synthetic accounts, because allowed paths get tested naturally while denied paths are where leaks hide. Review the matrix whenever a role or feature is added, since new endpoints inherit old assumptions silently.",
+        "checkpoint": "Why test denied access explicitly instead of only successful flows?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Ownership check on a progress row",
+        "prompt": "A progress row belongs to one student. Show how the API should return it safely.",
+        "reasoning": ["Identity is derived from the verified session, not from client-supplied fields.", "The query filters by both row id and owner id together.", "No matching row means a consistent refusal, revealing nothing extra."],
+        "solution": "Look up the row by id and session user id in one query; if absent, return the standard not-found response and log the denied attempt without personal data.",
+        "result": "Knowing another student's row id is not enough to read it.",
+        "whyItWorks": "Ownership is part of the data access itself, so no route can forget it easily."
+      },
+      {
+        "title": "Spot and fix: trusting a supplied user id",
+        "prompt": "An API reads userId from the request and returns that user's records. Find the mistake.",
+        "reasoning": ["The client controls the request, so it can supply anyone's identifier.", "Authentication was checked, but authorisation never was.", "Every signed-in user can read every record by changing one value."],
+        "solution": "Ignore client-supplied identity, take the user id from the verified session, and check ownership or role for the requested resource before returning anything.",
+        "result": "Requests can only reach records the session owner may access.",
+        "whyItWorks": "Identity from the session is verified; identity from the request is merely claimed."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write an authorisation matrix for student, reviewer, and operator over submissions, marks, and account settings.",
+        "hints": ["Rows are operations, columns are roles; mark allow or deny in every cell.", "Add ownership limits, such as own submissions or assigned projects only.", "Operators manage accounts but should not quietly change marks."],
+        "solution": "Student: create and read own submissions, read own marks, edit own settings. Reviewer: read assigned submissions, write marks for assigned work, no account changes. Operator: manage accounts and roles, read operational logs, no mark editing. All other cells deny, tested with synthetic accounts.",
+        "explanation": "The matrix makes least privilege visible, so gaps are found in design rather than after a leak."
+      }
+    ],
+    "misconceptions": [
+      "If a user is logged in, showing data is fine. Authorisation is a separate, per-resource decision.",
+      "Hiding controls in the interface enforces access. Only server-side checks enforce anything.",
+      "Admins should be able to do everything. Broad power increases damage from one compromised account."
+    ],
+    "transfer": "Take a feature you built and write its matrix. Then, with two synthetic accounts in your own test setup, confirm each deny cell is actually refused.",
+    "recap": [
+      "Authentication identifies; authorisation permits or denies specific operations.",
+      "Enforce checks on the server, deriving identity from the verified session.",
+      "Combine roles with ownership and least privilege for narrow access.",
+      "Next, password security protects the credential that authentication depends on."
+    ]
+  },
+  "cybersecurity-5": {
+    "prerequisites": ["Authentication and sessions", "What a hash function does"],
+    "sections": [
+      {
+        "heading": "The database will be copied someday",
+        "explanation": "Imagine a backup of your app's database ends up in the wrong hands, through a misconfigured storage bucket or a stolen laptop. If passwords are stored as plain text, every account is open, and because people reuse passwords, their email and banking accounts may follow. Password security assumes storage can leak and designs so the leak does not reveal usable passwords. That single assumption explains most of the rules in this lesson, and it is why password handling is never a place for home-made shortcuts.",
+        "checkpoint": "Why does password reuse make a leak worse than one app?"
+      },
+      {
+        "heading": "Hashing is not encryption",
+        "explanation": "Encryption is reversible: with the key, ciphertext becomes the original, which is right for data you must read back. Hashing is one-way: you cannot recover the input from the output, which is right for passwords because you only need to check a guess. For passwords use a slow, salted password hashing algorithm such as bcrypt, scrypt, or argon2. A salt is a unique random value per password, stored with the hash, so identical passwords produce different hashes and precomputed tables fail. Slowness makes mass guessing expensive.",
+        "code": "hash = password_hash(password)  # bcrypt, scrypt, or argon2, salted",
+        "output": "Only the salted hash is stored; the password itself is discarded.",
+        "checkpoint": "When would you encrypt data instead of hashing it? Give an example."
+      },
+      {
+        "heading": "Verification and guessing limits",
+        "explanation": "At login, run the same password hashing check against the stored hash; never decrypt anything, because there is nothing to decrypt. Use an established authentication provider or a well-maintained library rather than inventing your own scheme. Online guessing must be rate-limited with delays or temporary caps, and users should be encouraged toward long, unique passwords, ideally with a password manager. Avoid forcing frequent changes or complex symbol rules that push people toward predictable patterns written on sticky notes.",
+        "checkpoint": "Why is a long unique passphrase better than a short complex password?"
+      },
+      {
+        "heading": "Recovery and reset protection",
+        "explanation": "Reset routes are password-changing routes, so protect them like login. If email is sent, reset links should be single-use, short-lived, and stored hashed, and using one should invalidate existing sessions. If no email is sent, a recovery code shown once at registration, stored hashed, serves the same purpose. Never email or display the current password; a system that can show it stored it wrongly. Staff should never ask users for passwords, and support flows must not become a social-engineering shortcut around authentication.",
+        "checkpoint": "What does it prove if a site can email you your current password?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Storing passwords for a course portal",
+        "prompt": "Design password storage and login verification for a new student portal.",
+        "reasoning": ["Assume the database could leak, so stored values must not be usable passwords.", "A slow salted hash from bcrypt, scrypt, or argon2 makes guessing costly.", "Verification compares a fresh derivation against the stored hash."],
+        "solution": "Hash each password with a maintained library at registration, store only the salted hash, verify by the library check at login, and rate-limit repeated failures.",
+        "result": "A leaked database contains hashes, not recoverable plaintext passwords.",
+        "whyItWorks": "One-way, slow, uniquely salted storage matches the actual need: checking guesses."
+      },
+      {
+        "title": "Spot and fix: fast hash, no salt",
+        "prompt": "A team stores passwords with a fast general hash and no salt because it looks scrambled. Find the mistake.",
+        "reasoning": ["Fast hashes let attackers test enormous numbers of guesses quickly.", "Without salts, identical passwords share hashes and precomputed tables apply.", "Looking scrambled is not the same as resisting guessing."],
+        "solution": "Switch to bcrypt, scrypt, or argon2 through a maintained library, rehash on next successful login, and rate-limit attempts meanwhile.",
+        "result": "Each password is uniquely salted and expensive to guess at scale.",
+        "whyItWorks": "Password hashing is designed for this threat; general fast hashes are not."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design a password policy and recovery threat model without collecting real passwords.",
+        "hints": ["Set a generous minimum length and allow password managers and pasting.", "Model guessing, database leak, and recovery abuse as separate threats.", "Decide what happens to sessions after a successful reset."],
+        "solution": "Policy: at least 12 characters, unique per account encouraged, no forced rotation, paste allowed. Threats: online guessing met by rate limits; database leak met by slow salted hashing; recovery abuse met by single-use hashed codes or links and session invalidation after reset.",
+        "explanation": "Each rule answers a named threat, so the policy helps users instead of merely frustrating them."
+      }
+    ],
+    "misconceptions": [
+      "Encrypted passwords are safe storage. If the key leaks with the data, every password is readable.",
+      "Any hash function will do. Passwords need slow, salted, purpose-built algorithms.",
+      "Complex symbol rules create strong passwords. Length and uniqueness matter more in practice."
+    ],
+    "transfer": "Review a project of yours: how are passwords stored, how are guesses limited, and what does recovery require? Write the change you would make first.",
+    "recap": [
+      "Never store plaintext or reversibly encrypted passwords.",
+      "Use slow, uniquely salted hashing: bcrypt, scrypt, or argon2 class.",
+      "Rate-limit guessing and encourage long, unique passwords.",
+      "Next, secure coding applies the same care to every input and output."
+    ]
+  },
+  "cybersecurity-6": {
+    "prerequisites": ["Authorisation checks on the server", "SQL queries and HTML rendering"],
+    "sections": [
+      {
+        "heading": "Every input is a claim",
+        "explanation": "A form asks for a score between 0 and 100. Most students type a number, but the server receives whatever was sent, which could be text, a negative value, a huge number, or fields the form never showed. Secure coding treats all untrusted input as a claim to validate, not a fact to use. Validate type, range, length, and allowed values on the server, even if the browser already checked. Browser checks help honest users; server checks protect the system from everyone else, including honest users with broken clients.",
+        "checkpoint": "Why is browser validation never a security control by itself?"
+      },
+      {
+        "heading": "Keep data and commands separate",
+        "explanation": "Many serious flaws happen when data is mixed into a command and then interpreted as instructions. The defence is separation: parameterised queries send the SQL structure and the values separately, so a value can never change the meaning of the query. The same idea applies to shell commands, file paths, and templates: use the safe API that treats user data as data. Building queries by joining strings with user input is the pattern to remove wherever you find it, in your code and in tutorials you copy.",
+        "code": "db.query('SELECT * FROM progress WHERE id = ?', [id])",
+        "output": "The id is bound as a value and cannot alter the query structure.",
+        "checkpoint": "What does the placeholder guarantee that string joining does not?"
+      },
+      {
+        "heading": "Encode output for its context",
+        "explanation": "Data that was safe to store can be dangerous to display. A student name or comment containing markup characters must be shown as text, not interpreted as HTML. Encode output for the context where it appears: HTML text, an attribute, a URL, or a script each have different rules. Frameworks often escape by default; know when yours does, and treat any raw-HTML feature as a deliberate, reviewed exception. Keep privileged secrets server-side too: API keys in browser code are public, whatever the variable is named.",
+        "code": "element.textContent = comment;",
+        "output": "The comment displays as plain text, markup included.",
+        "checkpoint": "Why does the correct encoding depend on where data is displayed?"
+      },
+      {
+        "heading": "Fail safely and review the edges",
+        "explanation": "Review failure paths as carefully as success paths. Errors should give users a helpful, generic message while detailed context goes to protected logs without passwords, tokens, or personal records. When a check cannot complete, deny rather than allow: if ownership cannot be verified, do not return the record. Check file uploads by type and size and store them outside executable locations. A short secure-coding review of each endpoint, covering validation, ownership, output, secrets, and errors, catches most preventable flaws before release.",
+        "checkpoint": "When a permission check errors, should the request succeed or fail? Why?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "A safe record lookup",
+        "prompt": "An endpoint receives an id and returns a progress record. Write the secure version of the flow.",
+        "reasoning": ["Validate the id format before using it anywhere.", "Bind it as a query parameter so it stays data, never syntax.", "Combine it with the session owner so authorisation is enforced too."],
+        "solution": "Check the id matches the expected pattern, query with a bound parameter plus the session user id, and return a generic not-found response when nothing matches.",
+        "result": "Malformed or foreign identifiers return nothing and reveal nothing.",
+        "whyItWorks": "Validation, parameterisation, and ownership each close a different gap."
+      },
+      {
+        "title": "Spot and fix: joined query string",
+        "prompt": "Code builds a query by joining user input directly into the SQL text. Find the mistake.",
+        "reasoning": ["Input becomes part of the command, so data can change the query's meaning.", "Escaping by hand is fragile and easy to miss in one place.", "The fix is structural, not a longer blocklist of characters."],
+        "solution": "Rewrite the query with placeholders and bound parameters, validate the input shape, and add a test with unusual input expecting a safe refusal or empty result.",
+        "result": "User input is treated as a value only, whatever it contains.",
+        "whyItWorks": "Separation of data and command removes the flaw class, not one example of it."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Review a synthetic API contract for creating a project: title, description, and owner fields. Find validation, ownership, and error gaps.",
+        "hints": ["Ask what types, lengths, and values each field may take.", "Ask who decides the owner: the client or the session?", "Ask what error details the response reveals."],
+        "solution": "Require a non-empty title within a length limit, cap description size, ignore any client-supplied owner and use the session identity, return generic validation errors, and log details without personal data. Reject unexpected fields rather than storing them.",
+        "explanation": "The review follows data from arrival to storage to response, which is where gaps appear."
+      }
+    ],
+    "misconceptions": [
+      "Validating in the browser is enough. Requests can bypass the browser entirely.",
+      "Blocking a list of bad characters prevents injection. Parameterisation is the reliable defence.",
+      "Secrets in front-end code are hidden by minification. Anything sent to the browser is public."
+    ],
+    "transfer": "Pick one endpoint you wrote. Trace its input validation, query construction, output encoding, and error responses, then fix the weakest point and note the test.",
+    "recap": [
+      "Validate untrusted input on the server: type, range, length, allowed values.",
+      "Parameterised queries keep data separate from commands.",
+      "Encode output for its context and keep secrets server-side.",
+      "Next, common web vulnerabilities show these principles failing in named patterns."
+    ]
+  },
+  "cybersecurity-7": {
+    "prerequisites": ["Secure coding: validation and encoding", "Sessions and cookies"],
+    "sections": [
+      {
+        "heading": "Three patterns worth recognising",
+        "explanation": "A comment box, a search field, and a settings page look harmless, yet each maps to a classic web vulnerability class. Injection occurs when data is interpreted as executable syntax, for example inside a database query. Cross-site scripting, often shortened to XSS, arises when untrusted markup or script is executed in another user's browser. Cross-site request forgery, or CSRF, tricks a signed-in browser into making an unintended authenticated action. Naming the pattern matters because each has a known, standard defence you can apply and test.",
+        "checkpoint": "Match each feature to a class: search query, comment display, settings change."
+      },
+      {
+        "heading": "Injection: parameterise, always",
+        "explanation": "Injection happens wherever user data is stitched into a command language: SQL, shell, or similar. The concept to remember is confusion between data and instructions. The defence is parameterised queries and safe APIs that bind values separately, plus validation of shape and least-privilege database accounts so a flaw elsewhere cannot reach every table. Do not rely on filtering suspicious words; legitimate names and search terms contain apostrophes and keywords. Test with unusual but harmless input in your own environment and confirm it is treated as a plain value.",
+        "code": "db.query('SELECT title FROM lessons WHERE topic = ?', [topic])",
+        "output": "The topic is searched as a value, never run as query syntax.",
+        "checkpoint": "Why is blocking suspicious words weaker than parameterisation?"
+      },
+      {
+        "heading": "XSS: display data as data",
+        "explanation": "Stored comments are the classic case: one user saves content, and every later viewer loads it. If the page inserts that content as HTML, markup in the comment can run in viewers' browsers under your site's trust. The defence is contextual output encoding: render user content as text, for example with textContent, or rely on a framework's automatic escaping and avoid raw-HTML options. Sanitising rich text, when truly needed, requires a maintained library and a strict allowlist. Also protect session cookies with httpOnly so script cannot read them.",
+        "code": "commentEl.textContent = comment.body;",
+        "output": "Markup in the comment is shown literally, not executed.",
+        "checkpoint": "Why is stored content riskier than content shown only to its author?"
+      },
+      {
+        "heading": "CSRF: prove the action was intended",
+        "explanation": "Browsers attach cookies automatically, so a request triggered from another site can arrive with your session attached. CSRF defences prove the action was intended by your own pages. SameSite cookies limit cross-site sending and are a strong first layer. For cookie-based authentication, also use anti-CSRF tokens: unpredictable values embedded in your forms and checked on the server for state-changing requests. Require re-authentication for sensitive changes such as password or payout details, and never perform changes through simple links that only read data.",
+        "checkpoint": "Why do state-changing actions need more than a valid session cookie?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Defending a comment form end to end",
+        "prompt": "Students post comments under lessons. List the controls for storage, display, and submission.",
+        "reasoning": ["Submission is a state change, so it needs CSRF protection with cookie auth.", "Storage uses parameterised queries, keeping comment text as data.", "Display uses text encoding so markup is shown, not run."],
+        "solution": "Check session and enrolment on the server, require a CSRF token, store with bound parameters, render with textContent or framework escaping, and keep session cookies httpOnly and SameSite.",
+        "result": "Each vulnerability class meets its standard defence at the right layer.",
+        "whyItWorks": "The three classes attack different layers, so the controls are placed per layer."
+      },
+      {
+        "title": "Spot and fix: raw HTML rendering",
+        "prompt": "A page inserts student comments as raw HTML so formatting looks nice. Find the mistake.",
+        "reasoning": ["Comment authors control the markup every viewer will load.", "Script in a comment would run with the viewer's session and trust.", "Nice formatting does not require trusting raw user HTML."],
+        "solution": "Render comments as text, or pass genuinely needed rich text through a maintained sanitiser with a strict allowlist, and test that markup displays inertly.",
+        "result": "Comments remain readable while their markup cannot execute.",
+        "whyItWorks": "Encoding removes the execution path instead of chasing individual bad inputs."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Identify defensive controls for a comment form, a search endpoint, and an account-setting action.",
+        "hints": ["Comments: think about how stored content is displayed to others.", "Search: think about how the term reaches the database query.", "Settings: think about proving the signed-in user intended the change."],
+        "solution": "Comment form: server authorisation, CSRF token, parameterised storage, text encoding on display. Search: validated term bound as a query parameter with result limits. Settings action: SameSite cookie plus CSRF token, re-authentication for sensitive fields, and authorisation checked on the write.",
+        "explanation": "Each feature's main risk differs, so the leading control differs, with session hygiene underneath all three."
+      }
+    ],
+    "misconceptions": [
+      "Filtering bad words stops injection and XSS. Encoding and parameterisation are the dependable defences.",
+      "XSS only affects the person who typed the content. Stored content reaches every viewer.",
+      "SameSite cookies make CSRF impossible everywhere. Tokens remain the standard extra layer for cookie auth."
+    ],
+    "transfer": "Audit three features of an app you own. For each, name the most relevant class here, the defence present, and a safe test with synthetic data proving it.",
+    "recap": [
+      "Injection confuses data with commands; parameterised queries prevent it.",
+      "XSS executes untrusted markup; contextual encoding and textContent prevent it.",
+      "CSRF abuses automatic cookies; SameSite plus tokens prove intent.",
+      "Next, data privacy asks whether the data behind these features should exist at all."
+    ]
+  },
+  "cybersecurity-8": {
+    "prerequisites": ["Security principles and least privilege", "What personal data your app stores"],
+    "sections": [
+      {
+        "heading": "Data you never collect cannot leak",
+        "explanation": "A course portal asks for date of birth, home address, and phone number at registration, although lessons need none of them. Every extra field is extra risk: more to protect, more to lose in a breach, and more harm to students if exposed. Data privacy starts with collecting only what a stated purpose requires. In Nigeria, the Nigeria Data Protection Act 2023 sets general expectations that personal data be handled lawfully, for defined purposes, and with appropriate safeguards. Designing to that spirit is good engineering anywhere.",
+        "checkpoint": "Which registration fields could a lesson platform drop without losing function?"
+      },
+      {
+        "heading": "Purpose, access, and retention",
+        "explanation": "For each kind of personal data, document why it is collected, who may access it, how long it is kept, and how it is deleted. Retention means a defined lifetime: application drafts deleted after a term, logs rotated after a set period, accounts removable on request with backups expiring on schedule. Restrict access by role and ownership, as with any authorisation. If a purpose ends, the data should end too, rather than lingering because deletion was never designed or because it might be useful someday.",
+        "checkpoint": "Write a retention rule for login logs and one for submitted coursework."
+      },
+      {
+        "heading": "Aggregates instead of identities",
+        "explanation": "Many questions need counts, not people. A dashboard can report aggregate completion counts per lesson without exposing individual identities, and lecturers can see class trends without browsing every student's private notes. Prefer aggregates, remove direct identifiers from analysis data, and be careful with small groups where a count of one identifies someone. The same care applies inside your team: avoid personal records in logs, screenshots, examples, and test fixtures. Synthetic data, invented for testing, should be the default everywhere outside production.",
+        "code": "SELECT lesson_id, COUNT(*) AS completions FROM progress GROUP BY lesson_id;",
+        "output": "Counts per lesson, with no student identities in the result.",
+        "checkpoint": "When can an aggregate count still identify a person?"
+      },
+      {
+        "heading": "Transparency and user control",
+        "explanation": "Tell users, in plain language, what you collect, why, who sees it, and how to correct or delete it. Honour those promises in the product: a delete button that only hides data from the interface while keeping it forever is a broken promise. Plan for requests from users about their data and for mistakes, such as emailing the wrong person, with a calm process. Privacy is therefore both a design property and an operational habit, reviewed whenever a feature adds a new field or a new recipient.",
+        "checkpoint": "What should a delete-account action actually remove, and what may expire later?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "A privacy-respecting dashboard",
+        "prompt": "Lecturers want to know which lessons students finish. Design the report without exposing individuals.",
+        "reasoning": ["The question is about lessons, so counts per lesson answer it.", "Individual identities add risk without improving the decision.", "Small classes need care so tiny counts do not identify students."],
+        "solution": "Aggregate completions by lesson, suppress or merge very small groups, restrict the report to teaching staff, and keep individual progress visible only to its owner and authorised markers.",
+        "result": "Lecturers get the trend they need; students keep their privacy.",
+        "whyItWorks": "Matching data granularity to the actual question removes unnecessary exposure."
+      },
+      {
+        "title": "Spot and fix: real data in test fixtures",
+        "prompt": "A team copies production student records into tests for realism. Find the mistake.",
+        "reasoning": ["Test environments usually have weaker access control and more viewers.", "Real records in fixtures spread personal data beyond its purpose.", "Realism can come from shape and volume, not real identities."],
+        "solution": "Replace fixtures with synthetic accounts and generated records, scrub logs and screenshots of personal data, and delete the copied records from every test system.",
+        "result": "Tests stay realistic while no real student's data is at risk.",
+        "whyItWorks": "Synthetic data serves the purpose without carrying the harm."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a data inventory and retention proposal for a course portal with accounts, progress, submissions, and logs.",
+        "hints": ["List each data type with its purpose and who may access it.", "Give each type a retention period and a deletion method.", "Flag anything collected without a current purpose."],
+        "solution": "Accounts: email and hashed password for login, kept while active, deleted on request. Progress: owner and markers, kept for the course plus one term. Submissions: owner and assigned reviewer, archived per department policy then deleted. Logs: operational fields only, rotated after 90 days. No date of birth or home address collected.",
+        "explanation": "An inventory turns privacy from a promise into specific, reviewable decisions per data type."
+      }
+    ],
+    "misconceptions": [
+      "Privacy is only a legal page. Collection, access, retention, and deletion are engineering decisions.",
+      "Deleting means hiding from the interface. Real deletion removes data on a defined schedule, backups included.",
+      "Internal data is automatically safe to share. Logs and fixtures are common leak paths."
+    ],
+    "transfer": "Inventory an app you use or built: for each personal field, state purpose, access, and retention, then identify one field to stop collecting.",
+    "recap": [
+      "Collect only necessary data for a stated purpose.",
+      "Document access, retention, and deletion for every data type.",
+      "Prefer aggregates and synthetic data over individual records.",
+      "Next, security testing proves these protections hold under deliberate challenge."
+    ]
+  },
+  "cybersecurity-9": {
+    "prerequisites": ["Authorisation matrix and denial testing", "Writing automated tests"],
+    "sections": [
+      {
+        "heading": "Test the refusals, not only success",
+        "explanation": "A demo goes smoothly: a student signs in and sees their progress. Then a classmate, also signed in, requests that same record and receives it, because nobody tested the refusal. Security testing checks that protections behave as required, especially denied access, invalid input, and session expiry. Only test systems you own or are authorised to assess, using synthetic accounts and data. The goal is evidence that controls work, recorded as repeatable tests, not dramatic attempts against other people's services.",
+        "checkpoint": "Why do denied paths need explicit tests when success paths pass?"
+      },
+      {
+        "heading": "Turn requirements into cases",
+        "explanation": "Start from your authorisation matrix and threat model. Each deny cell becomes a test: synthetic student B requests student A's workspace and must be refused; a reviewer opens an unassigned submission and must be refused; an expired session must be refused everywhere. Add invalid input cases, such as oversized fields or wrong types, expecting safe rejection without partial writes. State the expected result before running, including status and what must not appear in the response, so a leak cannot hide inside a vague pass.",
+        "code": "expect(response.status).toBe(404); // cross-account read refused",
+        "output": "The test passes only when the other account's record is withheld.",
+        "checkpoint": "What two things should a denial test assert about the response?"
+      },
+      {
+        "heading": "Regression suites and secure SDLC",
+        "explanation": "A regression suite is a kept set of tests rerun after changes so fixed flaws stay fixed. Security tests belong in that suite and in the secure software development life cycle: threat-model during design, review code for the patterns in earlier lessons, test denial paths before release, and monitor after release. Keep test data synthetic, reset it between runs, and make failures block release for serious cases. When a real flaw is found, add the test that would have caught it before closing the fix.",
+        "checkpoint": "What test do you add immediately after fixing an access flaw?"
+      },
+      {
+        "heading": "Tools support judgement, not replace it",
+        "explanation": "Dependency scanners flag known flaws in libraries, linters catch risky patterns, and headers or configuration checks catch deployment mistakes. Use them, keep dependencies updated, and triage findings by reachability and impact rather than chasing every warning equally. But tools rarely understand your ownership rules, so they cannot replace matrix-based tests. Record what was tested, what was not, and known limits honestly. A short, truthful test report is worth more than a badge claiming the system is secure.",
+        "checkpoint": "Name one flaw a scanner finds well and one it cannot judge."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Cross-account denial suite",
+        "prompt": "Two test accounts attempt to read each other's private workspaces. Specify the suite.",
+        "reasoning": ["Create synthetic accounts A and B, each with a private workspace.", "Each attempts to read, edit, and export the other's workspace.", "Every cross-account request must be rejected with no data leaked."],
+        "solution": "Automate read, update, delete, and export attempts in both directions, assert refusal status and absence of the owner's data, and run the suite on every change to access code.",
+        "result": "Ownership rules are proven continuously, not assumed after one manual check.",
+        "whyItWorks": "The matrix deny cells became executable evidence."
+      },
+      {
+        "title": "Spot and fix: testing only the happy path",
+        "prompt": "A team tests login and viewing own records, then declares access control verified. Find the mistake.",
+        "reasoning": ["Success paths pass even when authorisation is completely absent.", "The risky behaviour is what other accounts can reach.", "No expired-session or invalid-input case was exercised."],
+        "solution": "Add denial tests for cross-account access, wrong roles, expired sessions, and invalid input, each asserting refusal and no leaked fields, before claiming verification.",
+        "result": "The claim now rests on evidence about the dangerous cases.",
+        "whyItWorks": "Security properties are mostly about what must not happen, so tests must try those paths."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Draft an authorisation regression suite for a private project feature with owner, reviewer, and operator roles.",
+        "hints": ["List allow cases briefly, then expand every deny cell from the matrix.", "Include session expiry and a logged-out token case.", "Assert both status and that private fields are absent."],
+        "solution": "Owner reads and edits own project; another student is refused read, edit, delete, and export; unassigned reviewer is refused; assigned reviewer reads but cannot delete; operator manages accounts but cannot edit content; expired and logged-out sessions are refused. All use synthetic data and run in CI.",
+        "explanation": "Covering roles, ownership, and session state together catches the interactions where leaks hide."
+      }
+    ],
+    "misconceptions": [
+      "Passing functional tests proves security. Denied access needs its own deliberate tests.",
+      "Security testing means attacking live services. Test your own systems with authorisation and synthetic data.",
+      "A clean scanner report means the app is safe. Tools miss your specific ownership rules."
+    ],
+    "transfer": "Choose a feature you own. Write five denial tests from its matrix, run them against a test build, and record expected versus actual results.",
+    "recap": [
+      "Security testing proves refusals: denied access, invalid input, expired sessions.",
+      "Derive cases from the authorisation matrix and threat model.",
+      "Keep denial tests as a regression suite inside a secure SDLC.",
+      "Next, incident response prepares for the day a control fails anyway."
+    ]
+  },
+  "cybersecurity-10": {
+    "prerequisites": ["Security testing and regression suites", "Backups, logs, and deployment tokens"],
+    "sections": [
+      {
+        "heading": "Prepare before anything goes wrong",
+        "explanation": "At 11 pm before a Monday deadline, a deployment token appears in a public repository. Panic is understandable, but the response should already be written. Incident response is the organised handling of a security event: prepare, identify, contain, recover, and review. Preparation means knowing who to contact, where logs live, how backups restore, and how credentials are revoked, before you need them under pressure. A one-page checklist kept with the project beats improvisation, especially for a small team or a solo student developer.",
+        "checkpoint": "What four things should be ready before any incident happens?"
+      },
+      {
+        "heading": "Identify and contain first",
+        "explanation": "Confirm what happened using logs and records, separating fact from guesswork. Then contain: revoke or rotate the exposed credential, invalidate affected sessions, disable the compromised account or feature, and block the path being abused. Containment may interrupt service briefly, which is usually better than continued exposure. Preserve evidence as you go: save relevant logs with timestamps, note actions taken and when, and avoid wiping systems before you understand scope. Do not speculate publicly about cause or impact while facts are still being established.",
+        "checkpoint": "Why revoke a leaked token before investigating who used it?"
+      },
+      {
+        "heading": "Recover safely and verify",
+        "explanation": "Recovery means returning to a known-good state: restore from clean backups if data was altered, issue fresh credentials, patch the entry point, and re-run security tests, including denial cases, before restoring full service. Verify with checks that would have caught the problem: the old token must fail, affected accounts must behave normally, and monitoring must show no continued abuse. Communicate with affected users and stakeholders according to your obligations, plainly stating what is known, what was done, and what users should do, without minimising or exaggerating.",
+        "checkpoint": "What must be verified before declaring recovery complete?"
+      },
+      {
+        "heading": "Review and improve the system",
+        "explanation": "After service is stable, hold a blameless review: how did the exposure happen, why did controls not prevent or detect it sooner, and what changes follow? Actions might include secret scanning in version control, shorter-lived tokens, least-privilege deployment accounts, better log alerts, or a new regression test. Assign owners and dates, and update the checklist with what you learned. The course closes here: principles, threat modelling, authentication, authorisation, and testing all feed this moment, and each incident should leave the system stronger than it was.",
+        "checkpoint": "Name two preventive changes a token leak review might produce."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Exposed deployment token",
+        "prompt": "A deployment token was committed to a public repository. Walk through the response.",
+        "reasoning": ["The token must be treated as compromised from the moment of exposure.", "Containment is revocation and rotation, before deeper investigation.", "Logs show whether it was used and what it touched."],
+        "solution": "Revoke the token immediately, issue a new one through the secret store, check logs for use, remove the secret from history as hygiene, add secret scanning, and verify deployments work with only the new token.",
+        "result": "The exposed credential is useless, scope is known, and recurrence is harder.",
+        "whyItWorks": "Speed of revocation limits damage while evidence guides the rest."
+      },
+      {
+        "title": "Spot and fix: deleting the commit only",
+        "prompt": "A developer deletes the commit containing a token and considers the incident closed. Find the mistake.",
+        "reasoning": ["Copies may already exist; deletion does not unexpose a secret.", "The token remains valid until revoked, whoever holds it.", "No log review means scope and misuse stay unknown."],
+        "solution": "Revoke and rotate the token first, review logs for affected access, then clean history, add scanning and least-privilege scoping, and record the incident and lessons.",
+        "result": "The credential is dead, impact is understood, and prevention is in place.",
+        "whyItWorks": "Response targets the live risk, not just the visible artefact."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write an incident checklist for suspected exposure of a deployment token on a student project.",
+        "hints": ["Order steps: contain, investigate, recover, communicate, review.", "Include who to notify and where logs and backups live.", "End with verification that the old token fails."],
+        "solution": "1. Revoke the token and issue a replacement via the secret store. 2. Preserve and review logs for use and affected resources. 3. Rotate related secrets and invalidate suspicious sessions. 4. Notify the team and affected users factually. 5. Verify old token refusal and normal service. 6. Add secret scanning, least-privilege scope, and update this checklist.",
+        "explanation": "A written order prevents the common failure of investigating while exposure continues."
+      }
+    ],
+    "misconceptions": [
+      "Deleting a leaked secret fixes the leak. Only revocation makes it useless.",
+      "Incident response starts when something breaks. Preparation is the first phase.",
+      "Staying silent is always safest. Affected people need timely, factual communication."
+    ],
+    "transfer": "Write a one-page incident checklist for a project you maintain: contacts, log locations, revocation steps, backup restore, and communication draft. Test the restore.",
+    "recap": [
+      "Prepare contacts, logs, backups, and revocation steps in advance.",
+      "Identify facts, contain exposure, and preserve evidence before recovery.",
+      "Recover to a verified known-good state and communicate plainly.",
+      "This closes the course: apply these habits to every system you build from here."
+    ]
+  },
+  "sw-architecture-1": {
+    "prerequisites": [
+      "Basic client and server ideas",
+      "What a database table stores"
+    ],
+    "sections": [
+      {
+        "heading": "Start from a real failure",
+        "explanation": "Course registration opens at 9 a.m. and the portal slows to a crawl, then shows another student a wrong timetable. Software architecture is the set of important structures, responsibilities, relationships and decisions that shape how a system behaves under load, change and failure. It is not the folder layout or the framework logo.",
+        "checkpoint": "Name one failure that architecture, not a single line of code, must prevent."
+      },
+      {
+        "heading": "Boundaries and responsibilities",
+        "explanation": "A boundary separates parts with different responsibilities, owners or trust levels. In a small course portal, accounts, courses and progress can be modules inside one application, sharing one relational database. Each module owns its rules: accounts verify identity, courses define offerings, progress records completion. Clear ownership stops every part editing every table.",
+        "checkpoint": "Which module should own the rule that a student cannot register twice for one course?"
+      },
+      {
+        "heading": "Constraints before fashion",
+        "explanation": "Choose boundaries from requirements and constraints: team size, budget, deadlines, data sensitivity and expected load. Example numbers only: if 5,000 students each make 6 requests in 10 minutes, average load is 30,000 divided by 600 seconds, which is 50 requests per second, with peaks above the average. That estimate, not fashion, sizes the design.",
+        "code": "students = 5000\nrequests_each = 6\nseconds = 10 * 60\nprint(students * requests_each / seconds)",
+        "output": "50.0 requests per second on average",
+        "checkpoint": "Recalculate the average if each student makes 12 requests instead of 6."
+      },
+      {
+        "heading": "Coupling and cohesion",
+        "explanation": "Coupling means how much one part depends on another part's internal details. Cohesion means how closely the work inside one part belongs together. Aim for high cohesion inside a module and low coupling between modules, through small explicit interfaces. Then changing how progress is stored does not force changes in account screens.",
+        "checkpoint": "Give one example of tight coupling between a timetable screen and a database table."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Sketching a course portal context",
+        "prompt": "Draw the context for a small course portal used by students and lecturers, with email notifications.",
+        "reasoning": [
+          "List external actors first: student, lecturer, email provider.",
+          "Place one portal application and one relational database inside the boundary.",
+          "Label each arrow with what crosses it, such as login, results, or email."
+        ],
+        "solution": "Student and lecturer browsers talk to the portal application. The application reads and writes the database, and sends notification requests to the email provider. No browser touches the database directly.",
+        "result": "A context diagram that shows who is outside, what is inside, and which flows cross the boundary.",
+        "whyItWorks": "It exposes trust and dependency questions early, before anyone debates internal classes."
+      },
+      {
+        "title": "Spot and fix: microservices for a tiny team",
+        "prompt": "A two-person team splits a hostel allocation tool into nine separately deployed services, each with its own database, before any student uses it. Spot the mistake and fix it.",
+        "reasoning": [
+          "Nine deployments mean nine pipelines, logs, and failure modes for two people.",
+          "Cross-service allocation rules now need network calls and partial-failure handling.",
+          "Nothing in the requirements yet demands independent scaling or separate teams."
+        ],
+        "solution": "Build one application with modules for applications, rooms and payments, one database, and clear module interfaces. Split a module out only when load, team ownership or release needs prove it necessary.",
+        "result": "The same boundaries, far less operational cost, and allocation stays in one transaction.",
+        "whyItWorks": "Boundaries give most of the benefit; distribution is a separate, expensive decision."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Sketch a context diagram for a results-checking portal and explain two boundaries.",
+        "hints": [
+          "Start with actors: student, exams officer, maybe a payment provider.",
+          "Decide what must never be reachable directly from a browser.",
+          "For each boundary, state what it protects or separates."
+        ],
+        "solution": "Students and exams officers use the portal application; only the application reaches the results database, and only it calls the payment provider. Boundary one separates untrusted browsers from stored results. Boundary two separates payment details from academic records, so a portal bug cannot expose card data.",
+        "explanation": "Each boundary has a stated purpose, which is what makes it an architecture decision rather than a drawing habit."
+      }
+    ],
+    "misconceptions": [
+      "Architecture means choosing a famous pattern or framework before understanding the problem.",
+      "More separately deployed parts always means a more professional system.",
+      "A diagram with many boxes proves the design is complete, even with unlabelled arrows."
+    ],
+    "transfer": "Take a system you use weekly. List its likely modules, one rule each module owns, and one boundary you would defend in a design review, with your reason.",
+    "recap": [
+      "Architecture is the important structures, responsibilities, relationships and decisions in a system.",
+      "Boundaries follow requirements and constraints such as load, team size and trust, not fashion.",
+      "High cohesion inside modules and low coupling between them keeps change local.",
+      "Next, quality attributes turn vague hopes like fast and secure into measurable scenarios."
+    ]
+  },
+  "sw-architecture-2": {
+    "prerequisites": [
+      "Architecture boundaries from lesson 1",
+      "Percentages and simple averages"
+    ],
+    "sections": [
+      {
+        "heading": "Fast is not a requirement",
+        "explanation": "During hostel allocation, students say the portal is slow, but slow compared with what, for whom, and under what load? A quality attribute describes how well a system behaves: performance, availability, security, modifiability or usability. Without numbers and conditions, two engineers can both claim success while students still queue.",
+        "checkpoint": "Rewrite 'the portal must be fast' so a tester could prove it false."
+      },
+      {
+        "heading": "Write measurable scenarios",
+        "explanation": "A quality scenario states the stimulus, the conditions, and the measurable response. Example: at 100 concurrent readers in a defined test environment, 95 percent of catalogue requests complete within 500 milliseconds. That is a percentile claim: in 2,000 measured requests, at most 100 may exceed 500 milliseconds, because 5 percent of 2,000 is 100.",
+        "code": "requests = 2000\nallowed_over = requests * 0.05\nprint(allowed_over)",
+        "output": "100.0 requests may exceed 500 milliseconds",
+        "checkpoint": "How many of 4,000 requests may exceed the limit under the same 95 percent rule?"
+      },
+      {
+        "heading": "Availability and security scenarios",
+        "explanation": "Availability also needs arithmetic. Example: 99.9 percent availability over a 30-day month allows about 43.2 minutes of downtime, since the month has 43,200 minutes and 0.1 percent of that is 43.2. A security scenario might state that an unauthenticated request for another student's result is always rejected and logged, with zero successes in testing.",
+        "checkpoint": "How much downtime does 99.5 percent allow in the same 30-day month?"
+      },
+      {
+        "heading": "Attributes trade against each other",
+        "explanation": "Quality attributes compete. Stronger security checks can add latency. Higher availability can cost more servers and testing. Easier modifiability can mean more interfaces to maintain. Architecture work is choosing which attributes matter most for this system, writing scenarios for them, and accepting the cost openly instead of promising everything.",
+        "checkpoint": "Which attribute would you protect first for a results portal, and which would you relax?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Three scenarios for a student portal",
+        "prompt": "Write measurable scenarios for performance, availability and security for course registration.",
+        "reasoning": [
+          "Performance needs load, percentile and time limit together.",
+          "Availability needs a period and an allowed downtime budget.",
+          "Security needs an attacker action and an expected rejection."
+        ],
+        "solution": "Performance: at 100 concurrent readers, 95 percent of catalogue requests finish within 500 milliseconds. Availability: registration stays available 99.9 percent of the registration week, about 10 minutes of allowed downtime. Security: a logged-in student requesting another student's enrolment record always receives a rejection and the attempt is logged.",
+        "result": "Each scenario can be tested, monitored, and argued about with evidence.",
+        "whyItWorks": "Conditions plus numbers turn opinions into engineering targets."
+      },
+      {
+        "title": "Spot and fix: an untestable promise",
+        "prompt": "A proposal promises '99.99 percent uptime, instant responses, and bank-grade security' for a departmental portal with one server and no monitoring. Spot the mistakes and fix them.",
+        "reasoning": [
+          "No period, load, percentile or test environment is stated for any claim.",
+          "One server cannot survive its own failure, whatever the percentage says.",
+          "'Bank-grade' names no control that anyone can test."
+        ],
+        "solution": "Replace slogans with scenarios the team can afford: for example 99.5 percent availability in term time, 95 percent of page requests under 800 milliseconds at stated load, and named controls such as hashed passwords, authorisation checks and audit logs.",
+        "result": "Honest targets the design and budget can actually meet.",
+        "whyItWorks": "A measurable modest target protects students better than an impressive untestable one."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write three measurable quality scenarios for a student portal covering performance, modifiability and usability.",
+        "hints": [
+          "Give each scenario a stimulus, conditions and a measurable response.",
+          "For modifiability, name a change and a time or effort limit.",
+          "For usability, name a task, a user group and a success rate."
+        ],
+        "solution": "Performance: at 100 concurrent readers, 95 percent of catalogue requests finish within 500 milliseconds. Modifiability: adding a new course category touches only the courses module and its tests, within one working day. Usability: at least 9 of 10 first-time students complete registration unaided within 5 minutes in a moderated test.",
+        "explanation": "Each scenario can fail clearly, which is exactly what makes it useful for design decisions."
+      }
+    ],
+    "misconceptions": [
+      "A quality attribute is satisfied because the chosen framework advertises it.",
+      "Average response time alone describes user experience, hiding the slowest requests.",
+      "Every attribute can be maximised at once if the team works harder."
+    ],
+    "transfer": "Pick a campus system and write one scenario each for performance, availability and security. Include load, period or attacker action, and show any arithmetic you use.",
+    "recap": [
+      "Quality attributes describe how well a system behaves, not only what it does.",
+      "A scenario needs stimulus, conditions and a measurable response.",
+      "Percentiles and downtime budgets make claims testable with simple arithmetic.",
+      "Next, requirements and decisions records capture why a design was chosen."
+    ]
+  },
+  "sw-architecture-3": {
+    "prerequisites": [
+      "Measurable quality scenarios",
+      "Relational tables and uniqueness"
+    ],
+    "sections": [
+      {
+        "heading": "Decisions evaporate without records",
+        "explanation": "Six months after launch, a new developer asks why progress is stored on the server instead of the phone, and nobody remembers. An architecture decision record, or ADR, captures one significant decision: its context, the alternatives considered, the choice, and the consequences. It preserves reasoning, not just the final answer.",
+        "checkpoint": "What question would an ADR answer that code comments usually cannot?"
+      },
+      {
+        "heading": "Requirements drive the choice",
+        "explanation": "Start from requirements, especially quality scenarios and hard constraints. Example: enrolment must never duplicate, and every enrolment must reference a real student and course. That favours a relational database, where a unique constraint and foreign keys enforce both rules in storage, over a document store where the application must police them alone.",
+        "checkpoint": "Which requirement would push you away from a relational database, if any?"
+      },
+      {
+        "heading": "Write the ADR honestly",
+        "explanation": "A useful ADR is short: title, status, context, options, decision, consequences, and what would trigger a revisit. Consequences include costs, such as needing migrations when the schema changes. Recording rejected options matters, because a future team may revisit them when assumptions change, for example when offline use becomes essential.",
+        "code": "ADR 004: Store progress on the server\nStatus: accepted\nContext: students switch phones; results must agree\nOptions: local-only, server writes, local plus sync\nDecision: server writes with queued retries\nConsequences: needs connectivity; one source of truth\nRevisit if: offline use becomes a requirement",
+        "output": "A one-page record a new developer can read in minutes",
+        "checkpoint": "Name one assumption in your last project that could change within a year."
+      },
+      {
+        "heading": "Decisions have owners and expiry",
+        "explanation": "An ADR is not a law forever. Give it an owner, a date, and review triggers such as load growth, a new regulation, or repeated incidents. When a decision changes, write a new ADR that supersedes the old one instead of silently editing history, so the team can see how thinking evolved.",
+        "checkpoint": "Why keep a superseded ADR instead of deleting it?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "ADR: relational store for enrolments",
+        "prompt": "Decide between a relational database and a document store for course enrolment, and record it.",
+        "reasoning": [
+          "Central rules: no duplicate enrolment, enrolments reference real students and courses.",
+          "Relational constraints enforce both rules even if application code has a bug.",
+          "Document storage is flexible, but the application must enforce integrity itself."
+        ],
+        "solution": "Decision: use a relational database with a unique constraint on student plus course, and foreign keys to students and courses. Consequences: schema changes need migrations; reporting queries stay straightforward. Revisit if enrolment data becomes mostly unstructured documents.",
+        "result": "Integrity is enforced where the data lives, not only in one code path.",
+        "whyItWorks": "The choice follows the hardest requirement, not tool popularity."
+      },
+      {
+        "title": "Spot and fix: deciding by fashion",
+        "prompt": "A team chooses a document store for hostel payments because a blog called it modern, then discovers duplicate payments and payments pointing at deleted rooms. Spot the mistake and fix it.",
+        "reasoning": [
+          "The decision started from fashion, not from payment integrity requirements.",
+          "No alternatives or consequences were recorded, so nobody challenged it.",
+          "Duplicate and orphaned payments are exactly what constraints prevent."
+        ],
+        "solution": "Pause, write the requirements, and record an ADR comparing both stores. For payments, choose relational storage with unique payment references and foreign keys, or add equivalent enforced checks and tests if staying with documents.",
+        "result": "Integrity rules become explicit and testable instead of hoped for.",
+        "whyItWorks": "An ADR forces the hard requirement into the open before data is at risk."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write an ADR for local-first progress versus immediate server writes in a learning app.",
+        "hints": [
+          "State the context: connectivity, device switching, and who trusts the record.",
+          "Compare both options against consistency, offline use and complexity.",
+          "End with consequences and a revisit trigger."
+        ],
+        "solution": "Context: students lose connectivity and switch phones, but lecturers need trustworthy completion records. Local-first works offline but risks conflicts and lost devices. Server writes give one source of truth but fail offline. Decision: save locally, sync to the server when online, server record wins on conflict. Revisit if sync conflicts exceed a small agreed rate.",
+        "explanation": "The decision balances offline reality against record trust, and names when to reopen it."
+      }
+    ],
+    "misconceptions": [
+      "An ADR is bureaucracy, so decisions should live only in chat messages.",
+      "Recording a decision means it can never be changed later.",
+      "The best database is whichever one the team used most recently."
+    ],
+    "transfer": "Write an ADR for a real choice in a project you know: context, two options, decision, consequences, and one trigger that would make you revisit it.",
+    "recap": [
+      "An ADR records context, alternatives, choice and consequences for one decision.",
+      "Hard requirements such as uniqueness and referential integrity should drive storage choices.",
+      "Supersede old ADRs instead of erasing them, and name revisit triggers.",
+      "Next, layered architecture separates presentation, policy and persistence."
+    ]
+  },
+  "sw-architecture-4": {
+    "prerequisites": [
+      "Modules and boundaries",
+      "HTTP routes and database queries"
+    ],
+    "sections": [
+      {
+        "heading": "One file that does everything",
+        "explanation": "A registration route reads the form, checks prerequisites, calculates fees, writes three tables and builds HTML. Any change risks breaking everything, and testing one rule needs the whole stack. Layered architecture separates concerns into layers, commonly presentation, application policy and persistence, so each kind of change has an obvious home.",
+        "checkpoint": "Which part of that route is policy, and which part is presentation?"
+      },
+      {
+        "heading": "What each layer owns",
+        "explanation": "Presentation handles input format and display. The application layer owns policy: who may register, prerequisite rules, fee calculation. Persistence stores and retrieves records through repositories, which are objects that hide storage details behind methods like findEnrolment. A route validates input shape, calls a registration service, and the service uses a repository.",
+        "checkpoint": "Where should the rule 'a student needs the prerequisite grade' live?"
+      },
+      {
+        "heading": "Dependencies point one way",
+        "explanation": "Layers only help if dependencies are controlled: presentation may call application services, services may call repositories, but persistence must not call presentation, and screens must not query tables directly. Interfaces between layers are contracts: method names, inputs, outputs and error meanings that other layers can rely on without seeing internals.",
+        "code": "route -> registrationService.register(studentId, courseId)\nservice -> enrolmentRepository.save(enrolment)\nrepository -> INSERT INTO enrolments ...",
+        "output": "Each layer calls only the layer beneath it",
+        "checkpoint": "What breaks if a screen reads database columns directly?"
+      },
+      {
+        "heading": "Layers cost something too",
+        "explanation": "Extra layers are useful only when they clarify responsibility. A tiny script with five pass-through layers adds files without adding clarity, and every new field must be copied through each layer. Add a layer when it isolates a real concern, such as storage technology or external payments, not to look enterprise.",
+        "checkpoint": "Name a layer you would remove from a small class project, and why."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Three layers for a task manager",
+        "prompt": "Design presentation, application and persistence layers for a personal task manager, with contracts.",
+        "reasoning": [
+          "Presentation: screens and routes that validate title length and due-date format.",
+          "Application: a task service enforcing ownership and completion rules.",
+          "Persistence: a repository with create, listByOwner and markDone methods."
+        ],
+        "solution": "Routes call taskService.createTask(ownerId, title, dueDate), which checks ownership rules and calls taskRepository.create(task). The repository returns a task object, never raw rows, so screens depend on the contract, not column names.",
+        "result": "Rules are testable without a browser or a real database.",
+        "whyItWorks": "Each layer can change internally while its contract stays stable."
+      },
+      {
+        "title": "Spot and fix: database rows leak to the UI",
+        "prompt": "A results screen receives raw database rows, including internal flags and a password hash column added by a join, and formats them directly. Spot the mistake and fix it.",
+        "reasoning": [
+          "The screen now depends on column names, so schema changes break display code.",
+          "Internal and sensitive fields travel further than they should.",
+          "Formatting rules and storage details are tangled together."
+        ],
+        "solution": "Have the service return a small result view object with only course code, title and grade. The repository maps rows to domain objects, and the service maps those to what the screen may see.",
+        "result": "The UI depends on a stable, safe contract instead of table shape.",
+        "whyItWorks": "Mapping at the boundary stops both breakage and accidental data exposure."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A fee-checking feature must show whether a student may register. Place each responsibility in a layer and define the contracts.",
+        "hints": [
+          "Separate input validation, eligibility policy and data access.",
+          "Name the service method, its inputs and its possible outcomes.",
+          "Decide what the screen receives: raw rows or a small view object."
+        ],
+        "solution": "Presentation validates the student identifier format and displays the outcome. The application service checkEligibility(studentId, term) applies fee and prerequisite policy and returns eligible or a list of reasons. Repositories fetch payments and results. The screen receives only the eligibility result and reasons, never payment rows.",
+        "explanation": "Policy sits in one testable place, and sensitive payment data stays behind the service boundary."
+      }
+    ],
+    "misconceptions": [
+      "Layered architecture means every feature needs exactly the same number of layers.",
+      "A repository is just a place to paste SQL where screens can also reach it.",
+      "If code is in separate folders, dependencies are automatically controlled."
+    ],
+    "transfer": "Take a feature you have built. List its presentation, policy and persistence responsibilities, then find one dependency that points the wrong way and describe the fix.",
+    "recap": [
+      "Layers separate presentation, application policy and persistence concerns.",
+      "Dependencies should point one way, through explicit interface contracts.",
+      "Repositories hide storage; screens receive view objects, not raw rows.",
+      "Next, modular systems draw boundaries around capabilities, not only technical layers."
+    ]
+  },
+  "sw-architecture-5": {
+    "prerequisites": [
+      "Layered architecture",
+      "Coupling and cohesion"
+    ],
+    "sections": [
+      {
+        "heading": "Layers alone do not bound features",
+        "explanation": "A portal can have perfect layers and still tangle accounts, courses and payments in every service. Modular systems divide by capability: each module encapsulates a cohesive responsibility, such as accounts or courses, and exposes an explicit interface. Inside a module there may still be layers; the module boundary is about ownership of rules and data.",
+        "checkpoint": "Which capability owns the rule for refunding a hostel fee?"
+      },
+      {
+        "heading": "The modular monolith",
+        "explanation": "A modular monolith deploys modules together as one application while enforcing boundaries between them. Accounts and courses are separate modules with controlled data access: courses asks accounts 'is this student active?' through an interface instead of reading account tables. You get clear boundaries without network overhead, distributed transactions or nine deployments.",
+        "code": "courses module -> accounts.isActive(studentId)\ncourses module -> coursesRepository (own tables only)\naccounts module -> accountsRepository (own tables only)",
+        "output": "Modules cooperate through interfaces, not shared tables",
+        "checkpoint": "What does courses lose by not reading account tables directly?"
+      },
+      {
+        "heading": "Permitted dependencies, written down",
+        "explanation": "Boundaries decay unless permitted dependencies are listed and checked. Write them plainly: registration may depend on accounts and courses; accounts depends on nothing else; payments may depend on accounts but not on courses. Cycles, where two modules depend on each other, signal a boundary drawn in the wrong place or a missing shared concept.",
+        "checkpoint": "Why is a dependency cycle between payments and registration a warning sign?"
+      },
+      {
+        "heading": "When services earn their cost",
+        "explanation": "Distributed services help when teams must deploy independently, parts scale very differently, or failure isolation is worth paying for. They cost network latency, partial failures, data consistency work and far more operations. For most student and early-stage systems, a modular monolith is the honest default; split later with evidence.",
+        "checkpoint": "Name evidence that would justify splitting payments into its own service."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Module boundaries for a portal",
+        "prompt": "Propose modules and permitted dependencies for accounts, courses, registration and notifications.",
+        "reasoning": [
+          "Each module owns its tables and rules; others use its interface.",
+          "Registration needs student status and course capacity, so it depends on accounts and courses.",
+          "Notifications should react to events, not be called by everyone directly."
+        ],
+        "solution": "Modules: accounts, courses, registration, notifications. Registration depends on accounts and courses. Notifications depends on none of them; it consumes registration-confirmed events. Accounts and courses depend on no other module. No module reads another module's tables.",
+        "result": "A dependency list a reviewer can check against the code.",
+        "whyItWorks": "Acyclic, explicit dependencies keep modules replaceable and testable."
+      },
+      {
+        "title": "Spot and fix: a monolith in name only",
+        "prompt": "One application contains accounts, courses and payments folders, but every folder queries every table and imports internal helpers from the others. Spot the mistake and fix it.",
+        "reasoning": [
+          "Folder names are not boundaries when data access is unrestricted.",
+          "Any schema change can break distant features without warning.",
+          "Ownership of rules is unclear, so fixes land in random places."
+        ],
+        "solution": "Give each module ownership of its tables, expose a small public interface, forbid cross-module table access, and add a simple check, such as import rules in review or tooling, that fails when boundaries are crossed.",
+        "result": "The same single deployment, but with real, enforceable boundaries.",
+        "whyItWorks": "Encapsulation, not deployment count, is what makes a system modular."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Propose module boundaries for a hostel allocation system and list permitted dependencies.",
+        "hints": [
+          "Group by capability: applications, rooms, payments, notifications.",
+          "Decide which module owns room capacity and allocation rules.",
+          "Check your dependency list for cycles."
+        ],
+        "solution": "Applications owns student applications, rooms owns room capacity, allocation owns matching rules and depends on applications and rooms, payments depends on allocation outcomes through an interface, notifications consumes events. No module reads another's tables, and no dependency cycle exists.",
+        "explanation": "Allocation policy sits in one owner, while data ownership stays with each capability."
+      }
+    ],
+    "misconceptions": [
+      "A monolith is automatically badly structured, and services are automatically modular.",
+      "Modules should share tables freely because they deploy together.",
+      "Splitting into services removes the need for clear boundaries."
+    ],
+    "transfer": "Draw modules for a system you know, list permitted dependencies, and mark any cycle. For one cycle, propose how you would break it, naming which module should own the shared rule and which interface would replace the direct dependency between the two modules involved.",
+    "recap": [
+      "Modules encapsulate cohesive capabilities behind explicit interfaces.",
+      "A modular monolith gives boundaries without network and operations overhead.",
+      "Permitted dependencies should be written, acyclic and checked.",
+      "Next, client-server systems add the network, with its delays and failures."
+    ]
+  },
+  "sw-architecture-6": {
+    "prerequisites": [
+      "HTTP requests and responses",
+      "Timeouts and retries at a basic level"
+    ],
+    "sections": [
+      {
+        "heading": "The network is not a function call",
+        "explanation": "A student taps Register, the spinner runs, then the connection drops. Did registration happen? In client-server systems, a client requests services and presents results, while servers enforce shared rules and coordinate persistent state. Unlike a local function call, a network request can fail, be delayed, or succeed without the client hearing back.",
+        "checkpoint": "Why is 'no response' different from 'the server said no'?"
+      },
+      {
+        "heading": "Design request states explicitly",
+        "explanation": "Every request needs designed states: idle, sending, succeeded, failed safely, and unknown. The unknown state matters most for writes: the server may have committed before the reply was lost. The interface should say 'checking your registration' and query status, rather than inviting a second tap that creates a duplicate.",
+        "code": "states: idle -> sending -> confirmed\n                       -> rejected (server said no)\n                       -> unknown (no reply; check status)",
+        "output": "Unknown is a designed state, not an error message",
+        "checkpoint": "What should the button do while a registration request is unknown?"
+      },
+      {
+        "heading": "Timeouts, retries and idempotency",
+        "explanation": "Set explicit timeouts so clients do not wait forever. Retrying a safe read, such as a catalogue GET, is fine. Retrying a write needs idempotency, meaning repeating the same request has the same effect as doing it once, usually via a client-generated idempotency key the server records. Without that, each retry can create another enrolment or payment.",
+        "checkpoint": "Which is safe to retry blindly: GET catalogue, or POST payment? Why?"
+      },
+      {
+        "heading": "Payloads and pagination protect clients",
+        "explanation": "Response size is an architecture concern, especially on slow connections. Example numbers: a catalogue of 200 courses at about 2 kilobytes each is roughly 400 kilobytes, while one page of 20 courses is about 40 kilobytes. Paginating and returning only needed fields makes the portal usable on modest phones and data plans.",
+        "checkpoint": "How large is a page of 50 courses at the same example size?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Request states for enrolment",
+        "prompt": "Define client states and API behaviour for course enrolment on an unreliable connection.",
+        "reasoning": [
+          "Separate confirmed, rejected and unknown outcomes in the interface.",
+          "Give each enrolment attempt an idempotency key generated by the client.",
+          "On unknown, query enrolment status before allowing another attempt."
+        ],
+        "solution": "The client sends POST enrolments with an idempotency key. A confirmed reply shows success; a conflict reply explains the duplicate; a timeout moves to unknown, disables the button, and polls status. The server stores the key so a retried POST returns the original result.",
+        "result": "No duplicate enrolments from double taps or lost replies.",
+        "whyItWorks": "Idempotency plus an unknown state handles the failure the network guarantees."
+      },
+      {
+        "title": "Spot and fix: retrying a non-idempotent POST",
+        "prompt": "An app automatically retries a failed payment POST three times with no idempotency key, and a student is charged twice after a lost reply. Spot the mistake and fix it.",
+        "reasoning": [
+          "The first POST may have succeeded; only the reply was lost.",
+          "Each retry is a brand-new payment as far as the server knows.",
+          "Automatic retry turned a network hiccup into a money problem."
+        ],
+        "solution": "Send an idempotency key with the payment, have the server record key plus outcome, and return the stored outcome on repeats. Retry only with the same key, or check payment status first.",
+        "result": "Retries become safe: one payment, however many attempts.",
+        "whyItWorks": "Idempotency makes the effect happen once even when delivery happens more than once."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Define request states for a course enrolment screen and its API, including a lost reply.",
+        "hints": [
+          "List idle, sending, confirmed, rejected and unknown states.",
+          "Decide what the server stores to make retries safe.",
+          "Say what the student sees in the unknown state."
+        ],
+        "solution": "Idle: button enabled. Sending: button disabled, spinner shown. Confirmed: success message with course details. Rejected: server reason shown, such as course full. Unknown: message says the result is being checked, the client queries status using the idempotency key, and the server returns the original outcome instead of enrolling again.",
+        "explanation": "Every network outcome has a designed response, so uncertainty never becomes duplication."
+      }
+    ],
+    "misconceptions": [
+      "If a request times out, the server definitely did not process it.",
+      "Retrying any request three times is a safe default.",
+      "The client can enforce shared rules alone because its code is hidden in the app."
+    ],
+    "transfer": "Choose a write operation in an app you use. Describe its unknown state, how retries stay safe, and what the user should see while status is checked.",
+    "recap": [
+      "Clients present; servers enforce shared rules and own persistent state.",
+      "Network requests can fail, delay, or succeed without a reply reaching the client.",
+      "Retry reads freely; retry writes only with idempotency or a status check.",
+      "Next, event-driven architecture decouples parts that react to facts."
+    ]
+  },
+  "sw-architecture-7": {
+    "prerequisites": [
+      "Client-server request states",
+      "Idempotency keys"
+    ],
+    "sections": [
+      {
+        "heading": "When everyone calls everyone",
+        "explanation": "Registration succeeds, then the code must update metrics, send email, notify the lecturer and refresh a dashboard. Each new reaction edits the registration path, and a slow email provider slows registration. Event-driven architecture lets a producer publish a fact that occurred, such as enrolment-created, and interested consumers react independently.",
+        "checkpoint": "What fact does enrolment-created state, in past tense?"
+      },
+      {
+        "heading": "Events, producers and consumers",
+        "explanation": "An event describes something that already happened, with an identifier, a type, a timestamp and the needed data. Producers and consumers are decoupled: registration does not know who listens. That freedom helps change, but debugging now means tracing an event across parts instead of reading one call stack.",
+        "code": "{\n  \"eventId\": \"evt_9f31\",\n  \"type\": \"enrolment.created\",\n  \"occurredAt\": \"2026-12-13T09:00:00Z\",\n  \"studentId\": \"stu_1042\",\n  \"courseId\": \"csc301\"\n}",
+        "output": "One fact, identified so duplicates can be recognised",
+        "checkpoint": "Why should an event say enrolment-created, not create-enrolment?"
+      },
+      {
+        "heading": "Delivery is at-least-once, so deduplicate",
+        "explanation": "Many event systems deliver at-least-once: a message may arrive more than once, and order may vary. Consumers must therefore be idempotent. A metrics consumer that counts enrolments should record processed event identifiers and ignore repeats, so a duplicate enrolment-created event never increases the count twice.",
+        "checkpoint": "What happens if the metrics consumer counts first and records the identifier later?"
+      },
+      {
+        "heading": "Eventual consistency, stated plainly",
+        "explanation": "Eventual consistency means parts may disagree briefly, then converge: registration is confirmed while the dashboard count lags by seconds. That is acceptable for metrics and email, dangerous for seat capacity, where two students must not take the last place. Choose per rule: strong consistency where correctness is immediate, events where delay is tolerable.",
+        "checkpoint": "Which portal numbers may lag, and which must never lag?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Deduplicating enrolment metrics",
+        "prompt": "An enrolment-created event updates aggregate metrics, but delivery may duplicate it. Design the consumer.",
+        "reasoning": [
+          "Each event carries a unique eventId chosen by the producer.",
+          "The consumer stores processed identifiers with the count update in one transaction.",
+          "A repeat delivery finds its identifier already stored and does nothing."
+        ],
+        "solution": "On receiving an event, the consumer checks its processed-events table. If the identifier is absent, it inserts it and increments the course count in the same transaction. If present, it acknowledges and skips. Example: three deliveries of one event still produce a count increase of one.",
+        "result": "Metrics stay correct under duplicate delivery.",
+        "whyItWorks": "Recording identity with the effect makes processing idempotent."
+      },
+      {
+        "title": "Spot and fix: assuming exactly-once delivery",
+        "prompt": "A team builds a payment-receipt consumer that sends a receipt per delivery, assuming each event arrives exactly once. Students receive three receipts. Spot the mistake and fix it.",
+        "reasoning": [
+          "At-least-once delivery makes duplicates normal, not exceptional.",
+          "The consumer kept no record of events already handled.",
+          "Side effects like email cannot be unsent after a duplicate."
+        ],
+        "solution": "Store processed event identifiers before or with the side effect, check them on every delivery, and make the receipt record unique per payment. Test by delivering the same event twice and asserting one receipt.",
+        "result": "Duplicate deliveries become harmless no-ops.",
+        "whyItWorks": "Designing for duplicates is cheaper than apologising for them."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design an event payload and deduplication strategy for hostel room allocation.",
+        "hints": [
+          "Name the event as a past-tense fact with a unique identifier.",
+          "Include only data consumers need, not the whole student record.",
+          "State how a consumer ignores a second delivery."
+        ],
+        "solution": "Event room.allocated carries eventId, occurredAt, studentId, roomId and term. The notifications consumer records processed eventIds in a table with a unique constraint; on delivery it inserts the identifier and sends the message only if the insert succeeds, otherwise it skips. Payloads exclude sensitive fields consumers do not need.",
+        "explanation": "Identity plus a unique record turns at-least-once delivery into a once-only effect."
+      }
+    ],
+    "misconceptions": [
+      "Events are commands telling other parts what to do next.",
+      "A good event system guarantees each event arrives exactly once, in order.",
+      "Eventual consistency means data may stay wrong forever, rather than converging once delayed events have been processed by every consumer."
+    ],
+    "transfer": "Pick a workflow with side effects, such as results release. List two events, their consumers, and how each consumer survives a duplicate delivery, and state what a student would wrongly see if deduplication were missing from that consumer.",
+    "recap": [
+      "Events state facts that occurred; producers and consumers stay decoupled.",
+      "At-least-once delivery means consumers must deduplicate and be idempotent.",
+      "Eventual consistency suits metrics and email, not last-seat capacity.",
+      "Next, API design makes contracts between clients and servers explicit."
+    ]
+  },
+  "sw-architecture-8": {
+    "prerequisites": [
+      "HTTP methods and status codes",
+      "JSON request and response bodies"
+    ],
+    "sections": [
+      {
+        "heading": "An API is a promise",
+        "explanation": "A mobile app, a web portal and a partner system all depend on your endpoints. API design defines stable contracts: resource identity, methods, status codes, authentication and pagination. Once clients depend on fields, removing or renaming them breaks real users, so prefer compatible, additive changes and version deliberately when you must break.",
+        "checkpoint": "Which change is safer: adding a field, or renaming one?"
+      },
+      {
+        "heading": "Resources, methods and pagination",
+        "explanation": "Name resources as nouns: GET /courses lists courses, GET /courses/csc301 reads one, POST /enrolments creates an enrolment. Paginate lists: GET /courses?limit=20 returns one page plus a cursor or page information. Example: 237 courses at limit 20 need 12 pages, because 11 full pages hold 220 and the last page holds 17.",
+        "code": "GET /courses?limit=20&cursor=abc123\n200 OK\n{ \"items\": [ ... 20 courses ... ], \"nextCursor\": \"def456\" }",
+        "output": "A bounded page, with a way to fetch the next one",
+        "checkpoint": "How many pages hold 237 courses at limit 50?"
+      },
+      {
+        "heading": "Status codes that mean something",
+        "explanation": "Use codes precisely. 200 means success with a body, 201 means a resource was created, 204 means success with no body. 400 means a malformed request, 401 means not authenticated, 403 means authenticated but not allowed, 404 means not found, 409 means a conflict such as duplicate enrolment, 422 means well-formed but invalid data, and 500 means a server fault. Error bodies should carry a stable code and a human message.",
+        "checkpoint": "A student enrols twice in one course. Which code fits, and why not 400?"
+      },
+      {
+        "heading": "Safety: auth, validation, idempotency",
+        "explanation": "Authenticate who is calling, authorise what they may do, and validate every input on the server, whatever the client checked. For unsafe retries, accept an idempotency key on POST /enrolments so a repeated submission returns the original enrolment instead of a duplicate or a confusing conflict.",
+        "checkpoint": "Why is client-side validation never enough for an API?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Endpoints for course registration",
+        "prompt": "Specify endpoints and error examples for course registration.",
+        "reasoning": [
+          "List and read courses with pagination; create enrolments with POST.",
+          "Duplicate enrolment is a state conflict, so it returns 409.",
+          "Unauthenticated and forbidden cases must differ: 401 versus 403."
+        ],
+        "solution": "GET /courses?limit=20 returns a page. POST /enrolments with a course identifier and idempotency key returns 201 with the enrolment. A duplicate returns 409 with code already_enrolled. Missing login returns 401; enrolling another student returns 403; an unknown course returns 404.",
+        "result": "Clients can react differently to each failure because meanings are stable.",
+        "whyItWorks": "Precise codes plus stable error codes make the contract programmable."
+      },
+      {
+        "title": "Spot and fix: 200 for every outcome",
+        "prompt": "An API returns 200 with {\"ok\": false} for duplicates, missing logins and server crashes, so clients guess what happened. Spot the mistake and fix it.",
+        "reasoning": [
+          "Clients and monitors cannot distinguish success, user error and server fault.",
+          "Retry logic cannot tell a safe retry from a permanent rejection.",
+          "Every client invents its own parsing of the ok flag."
+        ],
+        "solution": "Return 201 for created enrolments, 409 for duplicates, 401 for missing authentication, 422 for invalid fields and 500 only for server faults, each error with a stable code and message. Keep 200 for successful reads.",
+        "result": "Failures become machine-readable and retry decisions become safe.",
+        "whyItWorks": "Status codes are part of the contract, not decoration."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Specify endpoints and two error examples for hostel application submission.",
+        "hints": [
+          "Use noun resources and correct methods.",
+          "Include pagination if you list anything.",
+          "Choose distinct codes for unauthenticated, duplicate and invalid input."
+        ],
+        "solution": "POST /hostel-applications with an idempotency key returns 201 and the application. GET /hostel-applications?limit=20 lists the student's applications. Errors: 401 when not logged in, 409 with code application_exists for a second application in one term, and 422 when the preferred block value is not an allowed choice.",
+        "explanation": "Each outcome has one clear meaning a client can handle without guessing."
+      }
+    ],
+    "misconceptions": [
+      "Returning 200 with an error flag is friendlier for clients.",
+      "Pagination is optional because returning every record is simpler.",
+      "Renaming a response field is a small change clients will absorb."
+    ],
+    "transfer": "Design three endpoints for a library or results feature. For each, give method, path, success code, and two error codes with example error bodies.",
+    "recap": [
+      "APIs are stable contracts; prefer additive, compatible changes.",
+      "Paginate lists and bound response sizes from the start.",
+      "Use 200, 201, 204, 400, 401, 403, 404, 409, 422 and 500 precisely.",
+      "Next, architecture diagrams show these structures to different audiences."
+    ]
+  },
+  "sw-architecture-9": {
+    "prerequisites": [
+      "Modules, clients and servers",
+      "Trust boundaries at a basic level"
+    ],
+    "sections": [
+      {
+        "heading": "One diagram cannot answer everything",
+        "explanation": "A lecturer, a developer and a security reviewer ask different questions of the same portal. Architecture diagrams work when each serves one audience and one question. Context diagrams show external actors and the system boundary. Container diagrams show deployable parts such as web app, API and database. Sequence diagrams show interaction order over time.",
+        "checkpoint": "Which diagram answers 'who can reach our system from outside?'"
+      },
+      {
+        "heading": "Context and container views",
+        "explanation": "A context diagram keeps the system as one box, with students, lecturers and external providers around it. A container diagram opens the box: browser application, API service, database, background worker and email provider, each labelled with its technology role and the flows between them. Label trust boundaries, where data crosses from less trusted to more trusted zones.",
+        "code": "[Student browser] -> [Portal API] -> [Database]\n                         |\n                         v\n                   [Email provider]\nTrust boundary: everything left of the API is untrusted",
+        "output": "Deployable parts and flows, with the boundary named",
+        "checkpoint": "Where is the trust boundary between a student browser and the API?"
+      },
+      {
+        "heading": "Sequence diagrams show order and failure",
+        "explanation": "A sequence diagram lists participants across the top and messages in time order down the page. It shines for flows like password recovery: request reset, store a hashed token with expiry, send email, submit token, set new password, invalidate sessions. Add the failure branch: an expired token is rejected without revealing whether the account exists.",
+        "checkpoint": "Why must the reset response not reveal whether an email is registered?"
+      },
+      {
+        "heading": "Diagrams must stay honest",
+        "explanation": "Label every arrow with what flows and in which direction. Date the diagram, name its owner, and update it when the system changes, or it becomes confident fiction. Prefer a small accurate diagram over a grand one nobody maintains. ASCII diagrams in a repository are fine when they are accurate and versioned with the code.",
+        "checkpoint": "What makes an old diagram worse than no diagram?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Context and sequence for password recovery",
+        "prompt": "Create context and sequence views for password recovery with fictional components.",
+        "reasoning": [
+          "Context: student, portal, email provider; the database stays inside.",
+          "Sequence: request, token stored hashed, email sent, token submitted, password changed.",
+          "Include expiry and a neutral response for unknown emails."
+        ],
+        "solution": "Context: student browser talks to the portal; the portal talks to its database and the email provider. Sequence: student requests reset; portal stores a hashed, expiring token; email provider delivers the link; student submits a new password with the token; portal verifies, updates, and invalidates old sessions.",
+        "result": "Two small views answer boundary and ordering questions separately.",
+        "whyItWorks": "Each diagram has one job, so each stays readable and checkable."
+      },
+      {
+        "title": "Spot and fix: the everything diagram",
+        "prompt": "One diagram shows every class, table, server, user role and network cable, with unlabelled arrows crossing everywhere. Nobody can review it. Spot the mistake and fix it.",
+        "reasoning": [
+          "Mixed abstraction levels hide the boundary and flow questions reviewers ask.",
+          "Unlabelled arrows cannot be checked for direction or data sensitivity.",
+          "Detail at this scale is stale within weeks."
+        ],
+        "solution": "Split it: a context diagram for actors and boundary, a container diagram for deployable parts and trust boundaries, and one sequence diagram per risky flow such as password recovery. Label arrows and date each view.",
+        "result": "Three answerable diagrams replace one impressive poster.",
+        "whyItWorks": "Diagrams earn trust by answering specific questions accurately."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Draw context and container views for a results portal, labelling trust boundaries and data flows.",
+        "hints": [
+          "Context first: students, exams officers, external providers.",
+          "Then open the box: web app, API, database, worker.",
+          "Label each arrow with the data that crosses it."
+        ],
+        "solution": "Context: students and exams officers use the results portal; the portal may call a payment provider. Container view: browser application calls the API over HTTPS; the API reads and writes the database and queues notification jobs for a worker. The trust boundary sits at the API: browsers are untrusted, the database accepts connections only from the API and worker.",
+        "explanation": "Reviewers can see who reaches what, and where sensitive results data flows."
+      }
+    ],
+    "misconceptions": [
+      "A good architecture diagram shows every internal class and table.",
+      "Arrows do not need labels if the boxes are well named.",
+      "Diagrams are drawn once at project start and never updated."
+    ],
+    "transfer": "For a system you know, draw one context view and one sequence view for its riskiest flow. Label trust boundaries, flows, and one failure branch.",
+    "recap": [
+      "Context shows actors, containers show deployable parts, sequences show order.",
+      "Label trust boundaries, data flows and arrow directions.",
+      "Small, dated, maintained diagrams beat grand stale ones.",
+      "Next, design trade-offs compare options under explicit assumptions."
+    ]
+  },
+  "sw-architecture-10": {
+    "prerequisites": [
+      "Quality attribute scenarios",
+      "Caching at a basic level"
+    ],
+    "sections": [
+      {
+        "heading": "Every gain has a price",
+        "explanation": "Caching the course catalogue makes pages faster, until a lecturer changes a venue and students see the old room. No architecture optimises every quality attribute. Design trade-offs compare options under explicit assumptions, estimate costs and risks, and measure uncertain claims instead of repeating them.",
+        "checkpoint": "Name one gain and one price of caching catalogue data."
+      },
+      {
+        "heading": "Make the comparison arithmetic",
+        "explanation": "Example numbers only: suppose 1,000 catalogue requests arrive and a cache serves 900 of them. The hit ratio is 90 percent, and only 100 requests reach the origin server. If a cache hit takes 20 milliseconds and an origin request takes 200, the average is 0.9 times 20 plus 0.1 times 200, which is 38 milliseconds.",
+        "code": "hits, total = 900, 1000\nprint(hits / total)          # hit ratio\nprint(0.9 * 20 + 0.1 * 200)  # average milliseconds",
+        "output": "0.9 hit ratio; 38.0 milliseconds average",
+        "checkpoint": "What is the average if the hit ratio falls to 50 percent?"
+      },
+      {
+        "heading": "Freshness is part of the design",
+        "explanation": "A cache without a freshness and invalidation policy is a stale-data generator. Decide how long entries live, what event invalidates them, and which data must never be cached, such as another student's results. Public catalogue data tolerates minutes of staleness; seat counts and balances usually do not.",
+        "checkpoint": "Which portal data would you cache, and for how long?"
+      },
+      {
+        "heading": "Compare options on the same criteria",
+        "explanation": "List criteria from your quality scenarios: offline support, consistency, cost, operational effort and risk. Score each option against the same criteria with stated assumptions, then record the decision in an ADR. If a performance claim decides the choice, measure it with a small test before committing the whole design.",
+        "checkpoint": "Which assumption in a trade-off table most deserves a measurement?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Local-first versus server-first progress",
+        "prompt": "Compare local-first and server-first learning progress on offline support, consistency and cost.",
+        "reasoning": [
+          "Local-first: works offline, but conflicts and lost devices threaten the record.",
+          "Server-first: one source of truth, but unusable without connectivity.",
+          "Hybrid: local queue with server confirmation costs sync complexity."
+        ],
+        "solution": "For students with unreliable connectivity, choose local saving with queued sync and server records as the trusted copy. Offline support is strong, consistency is eventual with a stated conflict rule, and cost is the sync code plus tests. Record assumptions in an ADR.",
+        "result": "A decision tied to stated criteria, not preference.",
+        "whyItWorks": "Same-criteria comparison exposes what each option sacrifices."
+      },
+      {
+        "title": "Spot and fix: cache without invalidation",
+        "prompt": "A team caches course venues forever to cut database load. Venue changes never appear, and students go to wrong halls. Spot the mistake and fix it.",
+        "reasoning": [
+          "The cache has no expiry and no invalidation on venue updates.",
+          "Speed was measured; staleness harm was never considered.",
+          "Users now distrust correct data elsewhere in the portal."
+        ],
+        "solution": "Give catalogue entries a short lifetime, invalidate the entry when a course or venue changes, and show a last-updated time where staleness matters. Measure hit ratio and origin load after the change to confirm the benefit survives.",
+        "result": "Fast reads with bounded, visible staleness.",
+        "whyItWorks": "A cache is a consistency decision, not only a performance trick."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Compare caching versus direct database reads for a public course catalogue, with numbers.",
+        "hints": [
+          "State example request counts and label them as examples.",
+          "Compute hit ratio, origin requests and average latency.",
+          "Add a freshness rule and name data you would not cache."
+        ],
+        "solution": "Example: 2,000 requests, 1,800 cache hits gives a 90 percent hit ratio and 200 origin requests. At 20 milliseconds per hit and 200 per origin request, average latency is 38 milliseconds. Entries expire after five minutes and invalidate on course edits. Student-specific results are never cached.",
+        "explanation": "Arithmetic plus a freshness policy makes the trade-off reviewable."
+      }
+    ],
+    "misconceptions": [
+      "A trade-off table proves the winning option has no downsides.",
+      "Caching always improves a system, so invalidation can come later.",
+      "Performance claims from blogs transfer directly to your workload."
+    ],
+    "transfer": "Take two options for a feature you know. Compare them on three quality criteria with stated assumptions, and measure or estimate one number honestly, showing your working so another student can repeat the calculation and challenge the assumptions behind it.",
+    "recap": [
+      "No architecture optimises every quality attribute at once.",
+      "Hit ratio arithmetic shows cache benefit and remaining origin load.",
+      "Freshness and invalidation are part of any caching design.",
+      "Next, architecture reviews test designs against failure and security cases."
+    ]
+  },
+  "sw-architecture-11": {
+    "prerequisites": [
+      "Quality scenarios and ADRs",
+      "Failure states and idempotency"
+    ],
+    "sections": [
+      {
+        "heading": "A diagram is not a review",
+        "explanation": "A registration design looks clean on slides, then enrolment week reveals duplicate records and a database timeout nobody planned for. Architecture reviews test a design against requirements, failure cases, security boundaries and operations. Approving a diagram alone approves a picture, not a system.",
+        "checkpoint": "What question would you ask first about a registration design?"
+      },
+      {
+        "heading": "Review against scenarios and failures",
+        "explanation": "Walk each quality scenario through the design: peak load, a student double-tapping, the database timing out after commit, the email provider being down. For each, ask what the user sees, what state remains, and how the system recovers. Unresolved assumptions get owners and dates, not shrugs.",
+        "code": "Review checklist:\n[ ] duplicate submission prevented?\n[ ] timeout after commit handled?\n[ ] authorisation checked on server?\n[ ] recovery steps written and owned?",
+        "output": "Questions a reviewer can answer yes or no",
+        "checkpoint": "What state remains if the database commits but the reply is lost?"
+      },
+      {
+        "heading": "Security and operations belong in review",
+        "explanation": "Check trust boundaries: who is authenticated, who is authorised, what data crosses where, and what is logged. Then operations: how is it deployed, monitored, backed up and restored, and who is paged when it fails? A design with no restore test has a backup hope, not a backup plan.",
+        "checkpoint": "Why test restoring a backup instead of only taking one?"
+      },
+      {
+        "heading": "Findings need severity and owners",
+        "explanation": "Record findings as risks with mitigations, severity and an owner. Example: duplicate enrolment under retries is high severity; mitigation is a unique constraint plus idempotency keys; owner is the registration lead; evidence is a test delivering the same request twice. A review ends with decisions, not comments.",
+        "checkpoint": "Turn 'security might be weak' into a reviewable finding."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Reviewing registration duplicates",
+        "prompt": "Review whether a registration design prevents duplicates and handles a database timeout after commit.",
+        "reasoning": [
+          "Duplicates can come from double taps, retries and concurrent requests.",
+          "A unique constraint on student plus course stops duplicates in storage.",
+          "Timeout after commit needs a status check or idempotency key, not a blind retry."
+        ],
+        "solution": "Finding one: the design relies on hiding the button, so retries can duplicate; add a unique constraint and idempotency keys. Finding two: timeout handling retries the POST blindly; change it to query enrolment status first. Both findings get owners and duplicate-delivery tests as evidence.",
+        "result": "Two concrete risks with mitigations and proof plans.",
+        "whyItWorks": "Failure-case questions found what the happy-path diagram hid."
+      },
+      {
+        "title": "Spot and fix: approving the picture",
+        "prompt": "A review meeting admires the architecture diagram, asks no failure questions, and approves a results portal with no backup restore test. Spot the mistake and fix it.",
+        "reasoning": [
+          "Requirements and quality scenarios were never walked through the design.",
+          "Security boundaries and operations were absent from the agenda.",
+          "No findings, owners or evidence were recorded."
+        ],
+        "solution": "Re-run the review against scenarios: peak results traffic, unauthorised result access, database failure and restore. Record risks with severity, mitigation and owner, and require a timed restore test before launch approval.",
+        "result": "Approval now rests on evidence about behaviour under stress.",
+        "whyItWorks": "A review tests claims; it does not applaud drawings."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Review a fictional learning platform and identify four risks with mitigations.",
+        "hints": [
+          "Probe duplicates, timeouts, authorisation and operations.",
+          "Give each risk a severity and a concrete mitigation.",
+          "Name the evidence that would prove each mitigation works."
+        ],
+        "solution": "Risk one: duplicate progress records from retries; mitigate with idempotency keys and unique constraints, proven by duplicate-delivery tests. Risk two: students reading others' results; mitigate with server authorisation checks, proven by access tests. Risk three: email provider outage blocking registration; mitigate by queueing notifications. Risk four: untested backups; mitigate with scheduled restore drills and timed results.",
+        "explanation": "Each risk pairs a failure with a mitigation and a way to verify it."
+      }
+    ],
+    "misconceptions": [
+      "A review is complete when senior people like the diagram.",
+      "Failure cases are implementation details to sort out after approval.",
+      "Findings without owners will still get fixed eventually, simply because the team discussed them once during the review meeting."
+    ],
+    "transfer": "Review a design you know against four prompts: duplicates, timeout after commit, unauthorised access and restore. Write one risk, mitigation and owner for each.",
+    "recap": [
+      "Reviews test designs against requirements, failures, security and operations.",
+      "Timeout after commit and duplicate delivery are standard review probes.",
+      "Findings need severity, mitigation, owner and evidence.",
+      "Next, documentation keeps these decisions usable after the review ends."
+    ]
+  },
+  "sw-architecture-12": {
+    "prerequisites": [
+      "ADRs and architecture diagrams",
+      "Runbooks at a basic level"
+    ],
+    "sections": [
+      {
+        "heading": "The system nobody can operate",
+        "explanation": "At 2 a.m. before registration, the portal fails and the only person who knows the restart order is asleep with a dead phone. Documentation is the memory of the system: context, decisions, interfaces, deployment, operational procedures and known constraints, kept concise and updated when behaviour changes.",
+        "checkpoint": "Which fact about your last project exists only in someone's head?"
+      },
+      {
+        "heading": "The small set that earns its keep",
+        "explanation": "A README covers setup, running tests and where things live. ADRs explain key choices and their consequences. Interface documentation states API contracts and error meanings. A context and container diagram show boundaries. Together these answer most questions a new developer or operator asks in their first week.",
+        "code": "README: setup, tests, layout\nADR folder: decisions and consequences\nAPI doc: endpoints, codes, errors\nRunbook: symptoms, checks, recovery",
+        "output": "Four small documents, each with one job",
+        "checkpoint": "Which document answers 'why is progress stored this way?'"
+      },
+      {
+        "heading": "Runbooks for the bad day",
+        "explanation": "A runbook describes recovery steps for known failures: symptoms, checks, actions, escalation and verification. Example: registration errors rising; check database connections, then queue depth, then recent deploys; restart the worker only after confirming no enrolment writes are in flight; verify with a test enrolment. Steps must be safe for a tired person at night.",
+        "checkpoint": "What makes a runbook step dangerous at 2 a.m.?"
+      },
+      {
+        "heading": "Living documents, owned and dated",
+        "explanation": "Documentation rots when behaviour changes without it. Update docs in the same change as code, date operational pages, name an owner, and delete or mark superseded material. Short and current beats long and stale: a one-page architecture document that is true helps more than a forty-page one that is not.",
+        "checkpoint": "How would you notice a runbook has gone stale?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "One-page architecture document",
+        "prompt": "Produce the outline of a one-page architecture document for a course portal.",
+        "reasoning": [
+          "Purpose and users first, then context and container views.",
+          "Key decisions link to ADRs instead of repeating them.",
+          "Known constraints and quality scenarios close the page."
+        ],
+        "solution": "Sections: purpose and users; context diagram; container diagram with trust boundary; module list with permitted dependencies; quality scenarios; links to ADRs and API contracts; deployment and backup summary; known constraints. One page, dated, with a named owner.",
+        "result": "A new developer can orient in minutes and follow links for depth.",
+        "whyItWorks": "Concise structure plus links keeps the page maintainable."
+      },
+      {
+        "title": "Spot and fix: documentation as archaeology",
+        "prompt": "A project has a forty-page design document from two years ago describing services that no longer exist, and no runbook. Spot the mistake and fix it.",
+        "reasoning": [
+          "Stale documents mislead more than missing ones, because they sound authoritative.",
+          "Operational knowledge lives in one person's memory.",
+          "Nobody owns updating the document, so it keeps rotting."
+        ],
+        "solution": "Replace it with a dated one-page architecture document, current diagrams, ADRs for live decisions and a runbook for the top failures. Mark the old document superseded, assign an owner, and update docs in the same change as behaviour.",
+        "result": "Short, true documents people can act on under pressure.",
+        "whyItWorks": "Documentation value comes from currency, not volume."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Produce a one-page architecture document outline and a runbook entry for a previous project.",
+        "hints": [
+          "Cover purpose, context, modules, decisions and constraints.",
+          "For the runbook, pick one real failure: symptoms, checks, actions, verification.",
+          "Add owner and date to both."
+        ],
+        "solution": "Document: purpose and users, context and container diagrams, module dependencies, quality scenarios, ADR and API links, deployment summary, known constraints, owner and date. Runbook entry: symptom, registration errors rising; checks, database connections and recent deploys; actions, drain and restart the worker; verification, a test enrolment succeeds and error rate falls; escalation contact named.",
+        "explanation": "The pair covers understanding the system and recovering it, which are different jobs."
+      }
+    ],
+    "misconceptions": [
+      "Good documentation means writing everything down once, at the end.",
+      "A runbook is unnecessary if the code is clean.",
+      "Long documents are more professional than short current ones, even when nobody has checked them against the running system recently."
+    ],
+    "transfer": "Write a one-page architecture document and one runbook entry for a project you built. Date both, name yourself owner, and note one stale fact you corrected.",
+    "recap": [
+      "Living documentation covers context, decisions, interfaces, deployment and operations.",
+      "READMEs, ADRs, diagrams and runbooks each answer a different question.",
+      "Update documents with behaviour changes, and mark superseded material.",
+      "This closes the course: you can now design, justify, review and document an architecture."
+    ]
   }
 };
