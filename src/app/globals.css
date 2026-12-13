@@ -34,7 +34,7 @@ textarea.editor { @apply block w-full resize-y bg-ink-950 p-3 font-mono text-[13
 @media print { .no-print { display: none !important; } }
 
 /* Keep interactive editors and forms usable on touch screens. */
-@media (max-width: 639px) { .card { padding: 1rem; } input.input, select.input, textarea.input, textarea.editor { font-size: 16px; } .btn { min-height: 40px; } }
+@media (max-width: 639px) { .card { padding: 1rem; } input.input, select.input, textarea.input { font-size: 16px; } textarea.editor { font-size: 14px; line-height: 1.55; } .btn { min-height: 40px; } }
 
 /* Shared responsive primitives: keep text and nested grids within the viewport. */
 .card, .card-tight { min-width: 0; overflow-wrap: anywhere; }
