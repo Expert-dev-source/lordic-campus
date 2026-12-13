@@ -50,7 +50,18 @@ export async function signOut(){
  await locked(()=>rawAccount("session","POST",{action:"logout"}));generation++;publish(null);authChannel()?.postMessage("changed");
 }
 let boot:Promise<Session|null>|null=null;
-async function locked<T>(fn:()=>Promise<T>):Promise<T>{return typeof navigator!=="undefined"&&navigator.locks? navigator.locks.request("campus-auth-v3",fn):fn();}
+export async function locked<T>(fn:()=>Promise<T>):Promise<T>{
+ if(typeof navigator==="undefined"||!navigator.locks)return fn();
+ let started=false;
+ try{
+  return await navigator.locks.request("campus-auth-v3",{signal:AbortSignal.timeout(3000)},async()=>{started=true;return fn();});
+ }catch(e){
+  // A hung tab must not block sign-in forever. If the lock was never
+  // granted, run without it; generation checks still guard session state.
+  if(!started&&e instanceof Error&&e.name==="AbortError")return fn();
+  throw e;
+ }
+}
 export function resumeSession():Promise<Session|null>{
  if(boot)return boot;
  const old=getSession();const start=generation;
