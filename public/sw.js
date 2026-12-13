@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "lordic-campus-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v7`;
-const PAGE_CACHE = `${CACHE_PREFIX}pages-v7`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v8`;
+const PAGE_CACHE = `${CACHE_PREFIX}pages-v8`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
 const publicNavigation=path=>["/","/courses","/preview","/javascript-sandbox.html","/ide-sandbox.html","/runner/python"].includes(path);
