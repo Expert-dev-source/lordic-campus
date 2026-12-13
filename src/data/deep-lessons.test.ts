@@ -29,7 +29,7 @@ describe("expanded beginner teaching content", () => {
     expect(lesson.transfer).toContain("Python interpreter");
   });
 
-  it("covers every Problem Solving, Intro Computing, Intro SE, Programming II, Algorithms, Data Structures, DBMS, Web Technologies, Operating Systems and Testing QA lesson in depth", () => {
+  it("covers every guided lesson in depth, with no shallow guided lessons remaining", () => {
     const expectedCounts: Record<string, number> = {
       "problem-solving": 12,
       "intro-computing": 12,
@@ -41,6 +41,9 @@ describe("expanded beginner teaching content", () => {
       "web-db": 14,
       "operating-systems": 12,
       "testing-qa": 14,
+      construction: 12,
+      cybersecurity: 10,
+      "sw-architecture": 12,
     };
     for (const [courseId, count] of Object.entries(expectedCounts)) {
       const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
@@ -67,6 +70,11 @@ describe("expanded beginner teaching content", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "web-db-1")?.deep).toBe(DEEP_LESSONS["web-db-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "operating-systems-1")?.deep).toBe(DEEP_LESSONS["operating-systems-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "testing-qa-1")?.deep).toBe(DEEP_LESSONS["testing-qa-1"]);
-    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "construction-1")?.deep).toBeUndefined();
+    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "construction-1")?.deep).toBe(DEEP_LESSONS["construction-1"]);
+    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "cybersecurity-1")?.deep).toBe(DEEP_LESSONS["cybersecurity-1"]);
+    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "sw-architecture-1")?.deep).toBe(DEEP_LESSONS["sw-architecture-1"]);
+    expect(ACADEMIC_LESSONS.length).toBe(152);
+    expect(Object.keys(DEEP_LESSONS).length).toBe(152);
+    for (const lesson of ACADEMIC_LESSONS) expect(lesson.deep, lesson.id).toBeDefined();
   });
 });
