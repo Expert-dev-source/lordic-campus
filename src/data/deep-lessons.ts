@@ -94,6 +94,283 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
     transfer: "Choose a small feature you could implement. Draw or describe its components, identify one boundary that isolates a likely change, and write the input, success output, and failure behaviour for that boundary.",
     recap: ["Design connects requirements to components and interactions.", "Focused responsibilities improve cohesion; unnecessary dependencies increase coupling.", "Interfaces define expected behaviour, including failures.", "Implementation should be tested and revised when evidence contradicts the design."]
   },
+  "intro-se-6": {
+    prerequisites: ["Testable requirements and acceptance criteria from module 3", "Components and interfaces from module 5"],
+    sections: [
+      {
+        heading: "When working code still lets students down",
+        explanation: "Imagine a hostel portal where each room holds at most 30 students for a hall event, as an example policy. The code runs without crashing, yet accepts a 31st booking, so students arrive to find no space. Verification asks: did we build the product right, meaning does it match its specification? Validation asks: did we build the right product, meaning does it meet the real need of its users? A system can pass verification against a wrong specification and still fail validation.",
+        checkpoint: "A portal follows its specification exactly, but students say the specification solves the wrong problem. Is that a verification or a validation failure?"
+      },
+      {
+        heading: "Choosing tests from requirements and risk",
+        explanation: "Good tests start from requirements, not from whatever is easy to click. For each requirement, ask what could go wrong and how bad it would be, then test the riskiest behaviour first. Boundary value analysis means testing at the edges of an allowed range, because mistakes cluster there: for a capacity of 30, try 29, 30 and 31. Equivalence partitioning means grouping inputs that should behave alike, such as valid student numbers, empty input and letters where digits belong, then testing one from each group. Also test missing input and double submission, because real users mistype and lose network midway."
+      },
+      {
+        heading: "Unit, integration and system testing",
+        explanation: "A unit test checks one small piece, such as a function that calculates whether a room is full, in isolation. An integration test checks cooperating modules together, for example registration, payment confirmation and timetable checking exchanging data correctly. A system test exercises the whole application as a user would, from login to confirmed registration. Units find logic errors quickly, integration finds mismatched interfaces, and system tests reveal broken journeys. Parts that pass alone can still disagree about what a field means.",
+        checkpoint: "Payment succeeds and registration succeeds alone, but together a paid student is never enrolled. Which test level should catch this?"
+      },
+      {
+        heading: "Regression tests and a plan you can defend",
+        explanation: "A regression test is kept and rerun to confirm that behaviour which once worked has not broken again after a change. Every bug you fix deserves one, written so it fails on the old code and passes on the new. A test plan ties this together: each requirement, the risk if it fails, its tests, expected result and actual result. That record shows what was checked and what was not, instead of trusting a claim that everything was tested."
+      }
+    ],
+    workedExamples: [
+      {
+        title: "Testing a room capacity limit",
+        prompt: "An example rule says a tutorial room holds at most 30 students. Design tests for the booking function.",
+        reasoning: ["Find the boundary: 30 is the largest allowed number.", "Test just below, exactly at and just above the boundary: 29, 30 and 31.", "Add invalid cases: 0, a negative number and an empty submission.", "State each expected result first, so pass or fail is unambiguous."],
+        solution: "29 accepted, the 30th accepted and the room marked full, the 31st rejected with a clear message. Zero and negative counts are rejected.",
+        result: "Five tests cover the normal case, exact limit and first failure beyond it.",
+        whyItWorks: "Off-by-one errors, such as less-than where less-than-or-equal was needed, show up exactly at the boundary."
+      },
+      {
+        title: "Spot the mistake: testing only the happy path",
+        prompt: "A team tests course registration with one valid student, sees success and declares the feature done. What is wrong?",
+        reasoning: ["The single test only proves one ideal journey works.", "It says nothing about a full course, a duplicate registration or a dropped connection during submission.", "Those cases cause complaints during real registration week."],
+        solution: "Keep the happy-path test, then add a full course, registering twice, an invalid course code and resubmitting after network failure, each with an expected result.",
+        result: "The team now has evidence about failure, not only success.",
+        whyItWorks: "Users judge a system by how it handles trouble; success-only testing hides harmful faults."
+      }
+    ],
+    guided: [
+      {
+        prompt: "A campus transport app sells seats on an 18-seat bus, as an example. List tests including boundaries and one integration concern.",
+        hints: ["Start with the seat limit and test around it.", "What if two students buy the last seat simultaneously?", "Which module must agree with booking, such as payment?"],
+        solution: "Test buying 1 seat, filling to 17 then 18, attempting a 19th, buying 0, and two simultaneous purchases of the final seat where only one succeeds. Integration: successful payment creates exactly one booking, failed payment creates none.",
+        explanation: "Boundary tests cover capacity, the simultaneous purchase covers a race, and integration checks booking and payment agree."
+      }
+    ],
+    misconceptions: [
+      "Testing proves software has no bugs. It only reveals faults the chosen tests expose.",
+      "If the code matches the specification, users must be satisfied. That is verification; validation separately checks the real need.",
+      "More tests automatically mean better quality. Duplicated easy tests add little; risky coverage matters more."
+    ],
+    transfer: "Pick a system you use, such as a data bundle purchase flow. Write five tests: one normal case, two boundary cases, one invalid input and one where two parts must cooperate. State each expected result first, and note which requirement or risk it protects.",
+    recap: ["Verification checks the specification; validation checks the real user need.", "Boundary values such as 29, 30 and 31 expose off-by-one faults.", "Unit, integration and system tests catch different kinds of failure.", "Next, module 7 shows how testing protects software during maintenance and change."]
+  },
+  "intro-se-7": {
+    prerequisites: ["Testing and regression tests from module 6", "The software lifecycle from module 2"],
+    sections: [
+      {
+        heading: "Software lives longer than its first release",
+        explanation: "A registration portal that worked in September faces new courses in January, a changed grading rule, a new server and reports that a grade calculation is wrong. Maintenance means changing software after delivery to fix faults, adapt to its environment or improve it. Evolution is the longer story: over years, managing change well becomes as important as building the first version.",
+        checkpoint: "Why is release day the start of maintenance rather than the end of the work?"
+      },
+      {
+        heading: "Four kinds of maintenance",
+        explanation: "Corrective maintenance fixes a fault, such as a wrong grade calculation. Adaptive maintenance responds to a changed environment, such as a new operating system, browser or payment provider, while the purpose stays the same. Perfective maintenance improves the product, for example faster search or a clearer hostel form. Preventive maintenance reduces future trouble, such as restructuring tangled code before it becomes a security risk. Naming the type clarifies urgency and who should approve the work."
+      },
+      {
+        heading: "Designing a safe change",
+        explanation: "Reproduce the problem and understand the affected code before editing. Make the smallest change that solves the real cause, because large rewrites smuggle in new faults. Add tests, including a regression test that would have caught the original fault, then run the wider suite. Plan who is affected, whether data must be converted, and how to roll back, meaning return to the previous working version, if something goes wrong."
+      },
+      {
+        heading: "Evolution, debt and knowing when to stop patching",
+        explanation: "Technical debt is the extra future cost created by shortcuts, such as copied code in five places that must all change together. Small debts can be sensible to meet a deadline, but unpaid debt makes later changes slower and riskier. Preventive work pays it down. Watch for rising bug reports after each release and features nobody dares to touch. Sometimes replacing a component beats patching it forever, a decision that needs evidence, not frustration."
+      }
+    ],
+    workedExamples: [
+      {
+        title: "Classifying three change requests",
+        prompt: "Classify these for a campus app: (a) totals on receipts are sometimes wrong, (b) the app must run on a newer Android version, (c) students want search results sorted by price.",
+        reasoning: ["Ask what triggered each request: a fault, an environment change or a desire for improvement.", "Wrong totals mean existing behaviour is incorrect, so that is corrective.", "A new Android version changes the environment, not the purpose, so that is adaptive.", "Sorting by price improves a working feature, so that is perfective."],
+        solution: "(a) Corrective, (b) adaptive, (c) perfective. The corrective fix is most urgent because users are being misled now.",
+        result: "Each request gets a type, an urgency and a sensible place in the queue.",
+        whyItWorks: "Classification separates emergencies from improvements, so a team does not polish search while receipts stay wrong."
+      },
+      {
+        title: "Spot the mistake: patching the symptom",
+        prompt: "Grades are wrong for some students. A developer manually edits those records in the database and closes the report. What is wrong?",
+        reasoning: ["The stored values look right today, but the faulty calculation remains.", "Next semester the same fault produces new wrong grades.", "No regression test exists, so nobody can tell whether a later change reintroduces it."],
+        solution: "Find the faulty calculation, fix the cause, add a regression test using the failing marks, then correct affected records and verify totals again.",
+        result: "Both the existing damage and its source are dealt with, and the fault is guarded against returning.",
+        whyItWorks: "Corrective maintenance must remove the fault, not only its visible effects, otherwise the failure simply returns."
+      }
+    ],
+    guided: [
+      {
+        prompt: "Your hostel portal must move to a new server operating system before the old one is retired, as an example scenario. Outline a safe plan.",
+        hints: ["Name the maintenance type first.", "Think about what could behave differently on the new system, such as file paths or library versions.", "Plan testing, data movement and a way back if the move fails."],
+        solution: "This is adaptive maintenance. Inventory dependencies, run the full test suite on the new system in staging, rehearse moving a data copy, switch in a quiet period, keep the old server for rollback and monitor logs afterwards.",
+        explanation: "The purpose is unchanged but the environment is new, so safety comes from rehearsing the move and keeping a tested route back."
+      }
+    ],
+    misconceptions: [
+      "Maintenance only means fixing bugs. Adaptive, perfective and preventive work are equally real and need planned time.",
+      "A quick patch is always cheaper. Patches that ignore the cause create repeat failures and technical debt.",
+      "Old code should always be rewritten. Rewrites discard hard-won fixes; improving in place is often safer."
+    ],
+    transfer: "Choose an app you use weekly and invent three change requests for it: one corrective, one adaptive and one perfective. For the corrective one, describe how you would reproduce the fault, the smallest safe fix, the regression test you would add and how you would roll back if the fix misbehaved in production.",
+    recap: ["Corrective fixes faults, adaptive follows environment change, perfective improves, preventive reduces future risk.", "Safe change means reproduce, fix the cause small, test and plan rollback.", "Regression tests stop yesterday's fault returning tomorrow.", "Next, module 8 covers the team workflow that makes such changes reviewable."]
+  },
+  "intro-se-8": {
+    prerequisites: ["Design components and interfaces from module 5", "Regression testing from module 6"],
+    sections: [
+      {
+        heading: "Four students, one zip file, total confusion",
+        explanation: "A project team emails a zip file around; two members edit the same login page, one overwrites the other's work, and nobody knows which copy is current. Version control records every change to files, who made it and why, so a team shares one history instead of many copies. Git is the most common such system. Used well, each person works separately, then proposes changes for inspection before they join the shared code.",
+        checkpoint: "What problem does a shared history solve that sending files around does not?"
+      },
+      {
+        heading: "Commits and branches",
+        explanation: "A commit is a recorded snapshot of a focused change, with a message explaining it. A useful commit does one thing, such as fixing the seat-count check, and its message says what and why, not just update. A branch is a separate line of work where a feature can grow without disturbing the main branch, the shared version the team trusts. Small, focused commits are easier to review, easier to undo and easier to blame correctly when a fault appears. Mixing a bug fix, a redesign and formatting into one commit hides all three."
+      },
+      {
+        heading: "Pull requests, review and done",
+        explanation: "A pull request is a proposal to merge one branch into another, showing the exact differences for review. Reviewers should prioritise correctness, safety and maintainability: does it work, could it leak data or break something, and will the next person understand it? Style comments come after those. A definition of done is the team's agreed checklist for finished work, for example tests pass, review approved, documentation updated and the feature checked against its requirement. Agreeing it in advance prevents arguments about whether work is truly complete."
+      },
+      {
+        heading: "Merge conflicts without panic",
+        explanation: "A merge conflict happens when two branches change the same lines and Git cannot decide which version wins. It is normal teamwork, not a failure. Resolve it by reading both versions, talking to the other author if the intent is unclear and combining them deliberately, never by blindly deleting one side. Afterwards, rerun the tests and checks, because the combined code is new code that neither branch tested. The same applies after any merge: the result, not the pieces, is what users will run."
+      }
+    ],
+    workedExamples: [
+      {
+        title: "Turning a messy commit into reviewable work",
+        prompt: "A student commits login fixes, a new colour scheme and a renamed folder together with the message stuff. Improve this.",
+        reasoning: ["Three unrelated changes in one commit cannot be reviewed or undone separately.", "Split them: one commit for the login fix, one for colours, one for the rename.", "Write messages that state the change and its reason."],
+        solution: "Commits such as: fix login rejecting valid student numbers; apply new colour scheme to dashboard; rename images folder to assets. Each is proposed in its own pull request or clearly separated.",
+        result: "A reviewer can approve the login fix quickly and question the colours without blocking it.",
+        whyItWorks: "Focused, described changes keep review fast and make history readable months later."
+      },
+      {
+        title: "Spot the mistake: winning a conflict by deletion",
+        prompt: "During a merge conflict, a developer accepts only their version, discards a teammate's validation code and merges without running tests. What is wrong?",
+        reasoning: ["The discarded code existed for a reason, probably to reject invalid input.", "Deleting it silently reintroduces the fault it prevented.", "Skipping tests means the merged result was never checked as a whole."],
+        solution: "Read both sides, ask the teammate about intent, combine the changes so both behaviours survive, then rerun the full checks before merging.",
+        result: "The merged code keeps both contributions and is verified in its combined form.",
+        whyItWorks: "Conflicts mark places where two intents meet; resolving them is a design decision, not a contest."
+      }
+    ],
+    guided: [
+      {
+        prompt: "Your team of four must add a lost-and-found feature to a campus app in two weeks. Sketch the workflow from starting work to done.",
+        hints: ["Decide how branches and commits will be organised.", "Write a short definition of done before coding starts.", "Include review and what happens after a merge conflict."],
+        solution: "Each member branches from main for one small piece, commits focused changes with clear messages, and opens a pull request. A teammate reviews for correctness, safety and maintainability. Done means tests pass, review is approved and the help page is updated. Conflicts are resolved by discussing intent, then checks are rerun on the merged result.",
+        explanation: "The workflow keeps work parallel but visible, and the agreed definition of done removes guesswork at the end."
+      }
+    ],
+    misconceptions: [
+      "Git is just a backup tool. Its real value is shared history, parallel branches and reviewable change.",
+      "Code review is mainly about style. Correctness, safety and maintainability matter more than formatting taste.",
+      "A merge conflict means someone made an error. It usually means two people legitimately touched the same area."
+    ],
+    transfer: "Take a group project you have done or will do. Write its definition of done in four items, draft three commit messages for focused changes, and describe resolving a conflict in a shared file, including checks to rerun before calling the merge finished.",
+    recap: ["A commit is a focused, described change in a shared history.", "Pull request review prioritises correctness, safety and maintainability.", "A definition of done states when work is truly finished.", "Next, module 9 asks what responsibilities come with building software for people."]
+  },
+  "intro-se-9": {
+    prerequisites: ["Requirements and stakeholders from module 3", "Team review habits from module 8"],
+    sections: [
+      {
+        heading: "Your app holds other people's lives",
+        explanation: "A campus app might store phone numbers, hostel rooms, payment records and location. If that data leaks or the app excludes some students, real people are harmed. Ethics means reasoning about right and wrong in design choices; professional responsibility means a duty of care to users and the public, not only to whoever pays. Nigeria's Data Protection Act 2023 sets legal expectations for personal data, but your duty starts when you decide what to collect."
+      },
+      {
+        heading: "Privacy begins with collecting less",
+        explanation: "Data minimisation, also spelled data minimization, means collecting only the personal data a feature genuinely needs, keeping it only as long as needed and sharing it only for the stated purpose. A hostel maintenance form needs a room number and the fault, not a date of birth or contact list. Every extra field is extra risk if breached. Ask of each field: what decision does this enable, who sees it, and when is it deleted? If nobody can answer, remove it.",
+        checkpoint: "Why is deleting an unnecessary field stronger protection than encrypting it?"
+      },
+      {
+        heading: "Safety and accessibility are design duties",
+        explanation: "Accessibility means people with different abilities can use the system: full keyboard access, clear text labels for screen readers, enough colour contrast and never meaning by colour alone. These shape layout and code from the start, not decoration at the end. Safety runs alongside: if a system could cause serious harm, such as wrong payment records, escalate the risk, meaning pass it to someone with authority to act, rather than quietly shipping."
+      },
+      {
+        heading: "Reasoning through a hard choice",
+        explanation: "When interests clash, work through the decision openly. Identify who is affected, including people with no voice in the project. List options and consequences, check them against law, professional standards and your organisation's rules, then choose the option you could defend to those affected. Document the reasoning and escalate when risk exceeds your authority. Deadline or client pressure does not erase responsibility; explain a refusal, offer a safer alternative and keep a record."
+      }
+    ],
+    workedExamples: [
+      {
+        title: "Trimming a maintenance request form",
+        prompt: "A proposed hostel repair form asks for full name, matriculation number, room, phone, date of birth, hometown and a photo of the student. Decide what stays.",
+        reasoning: ["The repair team needs to find the room, understand the fault and contact the student.", "Name, room, phone and a fault description serve that purpose.", "Date of birth, hometown and a photo enable no repair decision and increase breach harm."],
+        solution: "Keep name, room, phone and fault details, with matriculation number only if needed to verify residency. Remove date of birth, hometown and photo, and state how long requests are kept.",
+        result: "The form still works for repairs while holding far less sensitive data.",
+        whyItWorks: "Data minimisation reduces harm by removing data that could leak, rather than only guarding data that should never exist."
+      },
+      {
+        title: "Spot the mistake: collect now, justify later",
+        prompt: "A developer adds location tracking to a shop app just in case it helps marketing someday, without telling users. What is wrong?",
+        reasoning: ["There is no current purpose, so consent cannot be informed.", "Continuous location is sensitive and a breach exposes movements.", "Just in case collection reverses minimisation: data first, justification later."],
+        solution: "Remove the tracking. If a real feature later needs location, explain the purpose, ask permission, collect the least precise data that works and set a deletion period.",
+        result: "Users are not silently tracked, and any future collection has a stated, testable purpose.",
+        whyItWorks: "Purpose must come before collection, because users cannot agree to uses nobody has named."
+      }
+    ],
+    guided: [
+      {
+        prompt: "You are building a campus transport booking page. Give two privacy choices and two accessibility choices you would make, with reasons.",
+        hints: ["Ask what data a seat booking truly needs.", "Imagine booking using only a keyboard.", "Think about labels a screen reader would announce."],
+        solution: "Privacy: collect name and phone for the booking, not date of birth; delete old booking records after an agreed period. Accessibility: every control reachable and operable by keyboard with a visible focus outline; clear text labels such as Choose departure time instead of unlabelled icons, and seat availability shown in words, not colour alone.",
+        explanation: "Each choice either reduces data at risk or removes a barrier, and both are cheaper to build in now than to retrofit."
+      }
+    ],
+    misconceptions: [
+      "Privacy is only about passwords and hackers. What you collect, why and for how long matters just as much.",
+      "Accessibility helps a tiny group, so it can wait. Keyboard access and clear labels also help anyone with a broken mouse, bright sunlight or a cheap phone.",
+      "If a client asks for it, responsibility is theirs. Professionals keep their own duty to users and the public."
+    ],
+    transfer: "Examine an app or form you used recently and list the personal data it requested. For each item, write the purpose it serves or mark it unjustified. Then check one accessibility point, such as keyboard access or label clarity, and propose a specific fix with a reason a developer could act on.",
+    recap: ["Data minimisation means collecting only what a stated purpose needs.", "Accessibility includes keyboard access, clear labels and meaning beyond colour.", "Serious safety risks must be escalated, not quietly shipped.", "Next, module 10 covers documenting decisions so others can trust and continue the work."]
+  },
+  "intro-se-10": {
+    prerequisites: ["Team workflow and definition of done from module 8", "Recording decisions from module 9"],
+    sections: [
+      {
+        heading: "It works on my laptop is not a handover",
+        explanation: "A final-year team graduates, and new maintainers cannot even start the hostel portal: nobody recorded which versions it needs, how to configure it or how to run its tests. Documentation is the written knowledge that lets another person install, use, change and support a system without guessing. Handover is the deliberate transfer of that knowledge, plus access and open issues, to another team. Code alone rarely explains why choices were made."
+      },
+      {
+        heading: "The README: a reproducible starting point",
+        explanation: "A README is the first document in a project, usually shown on its repository page. A useful one states what the project does, what must be installed first, exact setup commands, how to run it, how to run the tests and where to get help. Reproducible means a fresh reader following the steps gets the same result, so include versions and example configuration with secrets removed, never real passwords. If setup needs a database or environment variables, name them and give safe example values.",
+        code: "npm install\nnpm test\nnpm run dev",
+        checkpoint: "Which of these belong in a README: exact test command, a real database password, required software versions?"
+      },
+      {
+        heading: "ADRs: remembering why",
+        explanation: "An ADR, an architecture decision record, is a short document capturing one significant decision: the context, the options considered, the choice made, its reasoning and its consequences. Six months later, when someone asks why the team chose one database over another, the ADR answers with evidence instead of folklore. Keep each record brief, number them in order and never rewrite history; if a decision changes, add a new record that supersedes the old one. User guides and interface documentation serve different readers, so label who each document is for."
+      },
+      {
+        heading: "Release evidence and a real handover",
+        explanation: "A release should carry evidence: what changed, which tests were run and their results, known issues, upgrade or rollback steps and who approved it. Handover then combines documents with access transfer, a walkthrough of the riskiest areas and a list of unfinished work with honest status. The strongest test of documentation is a fresh reader: give the README to someone new, watch silently while they set the project up, and fix every place they stumble. Their confusion is data about the document, not a fault in the reader."
+      }
+    ],
+    workedExamples: [
+      {
+        title: "Writing a README outline that works",
+        prompt: "Outline a README for a small course registration prototype built by your team.",
+        reasoning: ["Start with purpose so readers know they are in the right place.", "List prerequisites with versions before any commands.", "Give setup, run and test commands exactly as typed, plus example configuration without secrets.", "End with known limitations and where to ask questions."],
+        solution: "Sections: Overview; Prerequisites (Node version, database); Setup commands; Configuration example; Running locally; Running tests; Project structure; Known issues; Contributors and support contact.",
+        result: "A new teammate can install, run and test the prototype without asking the original authors.",
+        whyItWorks: "Reproducible steps replace tribal knowledge, so setup succeeds for a fresh reader, not only the author."
+      },
+      {
+        title: "Spot the mistake: documentation as decoration",
+        prompt: "A README says only: install dependencies and run it, works fine. The project is handed over. What is wrong?",
+        reasoning: ["Which dependencies, which versions and which command are all unstated.", "Configuration and test instructions are missing, so nobody can verify the system.", "The author tested on a machine already configured, hiding every missing step."],
+        solution: "Rewrite with prerequisites and versions, exact install, run and test commands, example configuration, and then have a fresh reader follow it on a clean setup and report every gap.",
+        result: "Setup becomes reproducible and the handover can be checked rather than trusted.",
+        whyItWorks: "Documentation proves itself when a stranger succeeds with it; the author's own machine proves nothing."
+      }
+    ],
+    guided: [
+      {
+        prompt: "Your team chose to store hostel applications in a relational database instead of spreadsheets. Draft the core of an ADR for that choice.",
+        hints: ["State the context and the problem first.", "Name at least one alternative you rejected and why.", "Include consequences, including a downside you accepted."],
+        solution: "Context: applications were kept in shared spreadsheets, causing overwritten rows and no validation. Options: keep spreadsheets with stricter rules, or use a relational database. Decision: relational database, because concurrent applications need transactions and enforced fields. Consequences: setup and backups become the team's duty, and reporting needs queries instead of manual sorting.",
+        explanation: "The record preserves the reasoning and trade-offs, so future maintainers can revisit the decision with evidence rather than guesswork."
+      }
+    ],
+    misconceptions: [
+      "Good code needs no documentation. Code shows what happens, rarely why, and never how to set the system up.",
+      "Longer documentation is better documentation. Outdated pages mislead; short, current and tested documents win.",
+      "Documentation is written at the end if time remains. Decisions recorded as they happen are accurate; reconstructed ones are fiction."
+    ],
+    transfer: "Take a project you have built and write or repair its README with prerequisites, exact setup and test commands and example configuration. Ask a friend who has never run it to follow only the document, note where they hesitate, and revise until they succeed unaided.",
+    recap: ["A README gives reproducible setup, run and test commands.", "An ADR preserves a decision, its alternatives and its reasoning.", "Release evidence and fresh-reader checks make handover trustworthy.", "Apply all of this in your team projects and later courses, where documentation carries work between people."]
+  },
   "problem-solving-1": {
     prerequisites: ["No coding is required. Be ready to describe a real task and its desired outcome."],
     sections: [
@@ -498,5 +775,852 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
     misconceptions: ["Renaming a file extension does not convert its format or repair a corrupt file.", "A backup you have never opened is a hope, not a backup.", "Screenshots of code are not a substitute for the runnable project files."],
     transfer: "Create a Campus Code project, modify all three files, run it, test the button, and export the working HTML file. Then write the README lines a classmate would need to repeat your test exactly.",
     recap: ["One named folder per project, with clear file names and kept structure.", "Extensions label formats; paths locate files; working directories anchor relative paths.", "READMEs and checked backups make work reproducible and recoverable.", "You have the foundations now: hardware, software, data, networks, people, ethics, and lab craft."]
+  },
+  "prog2-1": {
+    "prerequisites": [
+      "Writing and calling basic functions",
+      "Lists, dictionaries and loops",
+      "Returning values instead of only printing"
+    ],
+    "sections": [
+      {
+        "heading": "A function needs a contract",
+        "explanation": "Imagine a course registration page where three different programmers calculate whether a student may add a course. One returns True, another prints a message, and the third quietly changes the student's list. The page becomes impossible to trust. A contract is the promise a function makes: what inputs it accepts, what it returns, what it changes, and what errors it may raise. Write that promise in the name, parameters and a short docstring, which is documentation text inside the function.",
+        "code": "def can_add_course(current_units, course_units, limit=24):\n    \"\"\"Return True if adding course_units stays within limit.\"\"\"\n    return current_units + course_units <= limit\n\nprint(can_add_course(18, 3))\nprint(can_add_course(22, 3))\nprint(can_add_course(20, 3, limit=21))",
+        "output": "True\nFalse\nFalse",
+        "checkpoint": "What does can_add_course return?"
+      },
+      {
+        "heading": "Default and keyword arguments",
+        "explanation": "A default argument is a value Python uses when the caller leaves that parameter out. Defaults suit choices that are usually the same, such as a normal unit limit, while unusual choices can be passed explicitly. A keyword argument names the parameter at the call site, as in limit=21, so readers do not have to memorise positions. Put parameters without defaults before parameters with defaults, because Python must know which required values are missing.",
+        "code": "def fare_message(destination, fare, currency=\"NGN\"):\n    return f\"{destination}: {currency} {fare}\"\n\nprint(fare_message(\"Campus gate\", 300))\nprint(fare_message(\"Hostel\", 500, currency=\"NGN\"))",
+        "output": "Campus gate: NGN 300\nHostel: NGN 500"
+      },
+      {
+        "heading": "Functions can receive and return functions",
+        "explanation": "In Python a function is a value that can be stored, passed or returned. Passing a function lets the caller supply the rule while shared code handles the repetition. For example, one routine can total only the scores a chosen rule accepts. Returning a function is useful for building a specialised tool, such as a discount calculator that remembers its rate. That remembered access is called a closure.",
+        "code": "def make_discount(rate):\n    def discounted(price):\n        return price - price * rate // 100\n    return discounted\n\nstudent_price = make_discount(10)\nprint(student_price(2000))\nprint(make_discount(25)(2000))",
+        "output": "1800\n1500",
+        "checkpoint": "Why does student_price remember rate?"
+      },
+      {
+        "heading": "The mutable default trap",
+        "explanation": "Default values are evaluated once, when the def statement runs, not fresh on every call. That is harmless for numbers and strings because they cannot be changed in place. It is dangerous for a list or dictionary, called mutable because its contents can change. Every call that relies on the default shares the same object, so items from one student can leak into another student's record. Use None as the default instead. None means no value was supplied, and the function creates a new list inside each call that needs one.",
+        "code": "def add_course(course, chosen=None):\n    if chosen is None:\n        chosen = []\n    chosen.append(course)\n    return chosen\n\nprint(add_course(\"CSC201\"))\nprint(add_course(\"MTH201\"))",
+        "output": "['CSC201']\n['MTH201']"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choosing a rule for totals",
+        "prompt": "A shop needs the total value of items in stock and, separately, only items below a reorder level. Avoid copying the loop.",
+        "reasoning": [
+          "The repeated work is visiting items and adding a chosen amount.",
+          "The changing part is which items count, so pass a small function as the rule.",
+          "A lambda is a short anonymous function, suitable for a one-line rule.",
+          "Keep the item dictionaries unchanged."
+        ],
+        "solution": "def total_where(items, include):\n    return sum(item[\"price\"] * item[\"stock\"] for item in items if include(item))\n\nitems = [{\"name\": \"Rice\", \"price\": 1000, \"stock\": 4}, {\"name\": \"Beans\", \"price\": 800, \"stock\": 2}]\nprint(total_where(items, lambda item: True))\nprint(total_where(items, lambda item: item[\"stock\"] < 3))",
+        "result": "5600\n1600",
+        "whyItWorks": "total_where owns the loop; each lambda supplies only the selection rule, so new reports need no copied loop."
+      },
+      {
+        "title": "Spot and fix: registrations leak between students",
+        "prompt": "This function sometimes returns courses belonging to an earlier student. Find the bug and fix it.",
+        "reasoning": [
+          "Buggy code: def register(course, chosen=[]): chosen.append(course); return chosen",
+          "The empty list is created once at def time, so both calls append to the same list.",
+          "Calling register('CSC201') then register('MTH201') would return both courses the second time.",
+          "Replace the list default with None and create the list inside the function."
+        ],
+        "solution": "def register(course, chosen=None):\n    if chosen is None:\n        chosen = []\n    chosen.append(course)\n    return chosen\n\nprint(register(\"CSC201\"))\nprint(register(\"MTH201\"))",
+        "result": "['CSC201']\n['MTH201']",
+        "whyItWorks": "None marks not supplied, and each call creates its own list. That is why None, not [], is the safe default."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write make_multiplier(factor) returning a function that multiplies its input by factor. Then create triple and use it on 7.",
+        "hints": [
+          "Define an inner function inside make_multiplier.",
+          "The inner function should return value * factor.",
+          "Return the inner function itself, without calling it."
+        ],
+        "solution": "def make_multiplier(factor):\n    def multiply(value):\n        return value * factor\n    return multiply\n\ntriple = make_multiplier(3)\nprint(triple(7))",
+        "explanation": "triple remembers factor=3 through a closure. Calling triple(7) runs the inner function with that remembered value, giving 21."
+      }
+    ],
+    "misconceptions": [
+      "A default list is recreated on every call. It is created once when the function is defined.",
+      "Passing a function means writing its name with brackets. Brackets call it immediately; the bare name passes the function itself.",
+      "Keyword arguments are only decoration. They prevent mix-ups between similar parameters."
+    ],
+    "transfer": "Design a hostel fee calculator applying a caller supplied late-payment rule without changing the original bill. State its contract, choose safe defaults, and explain where a closure helps if hostels use different rates.",
+    "recap": [
+      "A contract states inputs, return value and side effects.",
+      "Defaults suit usual choices; keyword arguments make calls readable.",
+      "Functions can be passed, returned and remember data through closures.",
+      "Use None, not a mutable default. Next, recursion calls itself on a smaller problem."
+    ]
+  },
+  "prog2-2": {
+    "prerequisites": [
+      "Functions and return values",
+      "Conditionals and loops",
+      "Lists and slicing"
+    ],
+    "sections": [
+      {
+        "heading": "When a problem contains a smaller copy of itself",
+        "explanation": "Suppose a department office must count every file in a folder, including files inside subfolders, whose subfolders may contain more folders. A fixed number of loops cannot match an unknown depth. Recursion solves this by having a function call itself on a smaller version of the same problem. Two parts are essential. The base case is the smallest problem answered directly, without another call. The recursive case reduces the problem and combines the smaller answer.",
+        "code": "def countdown(n):\n    if n == 0:\n        print(\"Go\")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)",
+        "output": "3\n2\n1\nGo",
+        "checkpoint": "Which line is the base case in countdown?"
+      },
+      {
+        "heading": "Progress must be guaranteed",
+        "explanation": "Termination means the function eventually finishes. It happens only when every recursive call moves measurably closer to a base case that will actually be reached. Counting down by one reaches zero; counting down by two from an odd number skips zero, so a base case checking only equality with zero would fail. Safer base cases often use a range, such as n <= 0. Always ask: what gets smaller, by how much, and can it jump over the stopping point?",
+        "code": "def sum_to(n):\n    if n <= 0:\n        return 0\n    return n + sum_to(n - 1)\n\nprint(sum_to(5))\nprint(sum_to(0))",
+        "output": "15\n0"
+      },
+      {
+        "heading": "The call stack remembers unfinished work",
+        "explanation": "Each call gets its own frame holding local variables and its return point. Frames pile up on the call stack while inner calls run, then unwind as answers return. For sum_to(3), Python waits inside sum_to(3) for sum_to(2), which waits for sum_to(1). The deepest call returns first. Python sets a recursion limit, commonly around one thousand frames, to stop runaway calls from exhausting memory. Exceeding it raises RecursionError.",
+        "code": "def depth(items):\n    if not items:\n        return 0\n    return 1 + depth(items[1:])\n\nprint(depth([\"a\", \"b\", \"c\", \"d\"]))",
+        "output": "4",
+        "checkpoint": "Which depth call returns first?"
+      },
+      {
+        "heading": "Choose a loop when it is clearer",
+        "explanation": "Recursion shines on naturally nested data, such as folders, family trees or nested menus, where the shape of the data mirrors the calls. For a simple sequence, a loop usually uses less memory, avoids the recursion limit, and is easier to trace. Summing fares, scanning grades or counting stock rarely needs recursion. If you do recurse, keep the reduction obvious and test the base case, one step above it, and a larger case."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Total units in nested course groups",
+        "prompt": "Course groups may contain subgroups. Each course is a dictionary with units; each group is a list. Find the total units.",
+        "reasoning": [
+          "A group is a list whose items are either course dictionaries or smaller lists.",
+          "The base case is an empty list, contributing zero.",
+          "For a dictionary, add its units. For a list, recurse into it.",
+          "The structure shrinks each time because subgroups are strictly inside the current group."
+        ],
+        "solution": "def total_units(group):\n    total = 0\n    for item in group:\n        if isinstance(item, list):\n            total += total_units(item)\n        else:\n            total += item[\"units\"]\n    return total\n\nplan = [{\"code\": \"CSC201\", \"units\": 3}, [{\"code\": \"MTH201\", \"units\": 2}, {\"code\": \"GST201\", \"units\": 2}]]\nprint(total_units(plan))",
+        "result": "7",
+        "whyItWorks": "The function mirrors the nested data; subgroups shrink and empty groups stop the descent."
+      },
+      {
+        "title": "Spot and fix: the countdown that skips its base case",
+        "prompt": "countdown_by_two(5) never prints Go. Explain and repair it.",
+        "reasoning": [
+          "Buggy code checks if n == 0, then calls countdown_by_two(n - 2).",
+          "From 5 the calls visit 3, 1, -1, -3, skipping zero forever.",
+          "The reduction is fine but the base case is too narrow for the step size.",
+          "Widen the base case to n <= 0 so any overshoot still stops."
+        ],
+        "solution": "def countdown_by_two(n):\n    if n <= 0:\n        print(\"Go\")\n        return\n    print(n)\n    countdown_by_two(n - 2)\n\ncountdown_by_two(5)",
+        "result": "5\n3\n1\nGo",
+        "whyItWorks": "Each call still reduces n, and now the stopping condition covers every value the reduction can reach, including negative overshoot. Progress plus a reachable base case gives termination."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write recursive count_down_to(n) returning how many integers from n down to 1 inclusive, with count_down_to(0) returning 0. Test with 4.",
+        "hints": [
+          "The base case is n <= 0, returning 0.",
+          "Otherwise the answer is 1 plus the count for n - 1.",
+          "Check that each call reduces n by exactly one."
+        ],
+        "solution": "def count_down_to(n):\n    if n <= 0:\n        return 0\n    return 1 + count_down_to(n - 1)\n\nprint(count_down_to(4))\nprint(count_down_to(0))",
+        "explanation": "count_down_to(4) expands to 1 + 1 + 1 + 1 + 0. The base case supplies the final zero and the waiting frames add their ones as the stack unwinds."
+      }
+    ],
+    "misconceptions": [
+      "Recursion is automatically faster than a loop. It usually uses more memory because every call keeps a frame.",
+      "A base case alone guarantees stopping. Calls must also make progress that reaches it.",
+      "Python allows unlimited recursion. A recursion limit exists and exceeding it raises RecursionError."
+    ],
+    "transfer": "A faculty menu contains sections inside sections, and you must list every page title. Sketch the recursive function, naming its base case and how each call receives a smaller structure. Then say what input shape would make you switch to an explicit stack or a plain loop instead.",
+    "recap": [
+      "Recursion needs a base case and a smaller subproblem.",
+      "Termination requires progress that reaches the base case.",
+      "Unfinished calls wait on the limited call stack.",
+      "Loops suit flat data; recursion suits nested data. Next, modules split code across files."
+    ]
+  },
+  "prog2-3": {
+    "prerequisites": [
+      "Functions and contracts",
+      "Running Python files",
+      "Lists and dictionaries"
+    ],
+    "sections": [
+      {
+        "heading": "One file stops being enough",
+        "explanation": "A student records program that validates grades, calculates averages, saves files and prints reports in one huge file becomes risky to change: fixing the report might break saving. A module is a single Python file whose functions and data can be reused by other files. Splitting by responsibility, such as grades.py for calculations and storage.py for files, lets each part be read, tested and replaced separately."
+      },
+      {
+        "heading": "Importing brings names into your file",
+        "explanation": "Importing loads a module and makes its names available. Writing import grades keeps names qualified, as in grades.average, which shows where each function came from. Writing from grades import average brings one name directly into your file, convenient but easier to clash with your own names. Importing runs the module's top-level code once. That is why modules should mainly define functions and constants, not start asking the user questions the moment they are imported by a test or another program.",
+        "code": "import math\nfrom math import ceil\n\nprint(math.floor(7.9))\nprint(ceil(7.1))",
+        "output": "7\n8",
+        "checkpoint": "How do math.floor and ceil differ here?"
+      },
+      {
+        "heading": "The main guard separates running from importing",
+        "explanation": "Every module has a special variable, __name__. When you run a file directly, Python sets it to the string '__main__'. When another file imports it, __name__ is the module's name instead. The main guard, if __name__ == '__main__':, therefore runs startup code only for direct execution. This lets tests import your functions without triggering menus, input prompts or file writes. Put a small main() function under the guard so the program's starting steps are named and easy to follow.",
+        "code": "# grades.py\ndef average(scores):\n    return sum(scores) / len(scores)\n\ndef main():\n    print(average([70, 80, 90]))\n\nif __name__ == \"__main__\":\n    main()",
+        "output": "80.0"
+      },
+      {
+        "heading": "Circular imports signal tangled boundaries",
+        "explanation": "A circular import happens when module A imports B while B imports A, so neither finishes loading first. Python may then report that a name does not exist, because it was only partly defined. The fix is rarely a clever import trick; it is better design. Move the shared piece into a third module both can import, or pass data as a function argument instead of reaching across modules. If two modules constantly need each other's internals, they probably belong together or the boundary between them is drawn in the wrong place.",
+        "code": "# pricing.py\ndef with_tax(price):\n    return price + price * 5 // 100\n\n# shop.py would use: from pricing import with_tax\nprint(with_tax(2000))",
+        "output": "2100"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Splitting a grade tool into modules",
+        "prompt": "A single file mixes grade rules, file saving and a menu. Propose a module layout and show the entry point.",
+        "reasoning": [
+          "Grade rules such as average and grade letter belong in grades.py with no printing.",
+          "Saving and loading records belong in storage.py, the only file touching the disk.",
+          "The menu in main.py imports both and coordinates them.",
+          "Each module can then be tested alone: rules with plain lists, storage with a temporary file."
+        ],
+        "solution": "# grades.py\ndef letter(score):\n    return \"A\" if score >= 70 else \"B\" if score >= 60 else \"C\"\n\n# main.py\n# from grades import letter\ndef main():\n    print(letter(74))\n\nif __name__ == \"__main__\":\n    main()",
+        "result": "A",
+        "whyItWorks": "The rule lives in one place, returns a value, and importing it has no side effects."
+      },
+      {
+        "title": "Spot and fix: importing starts the menu",
+        "prompt": "A test imports shop.py to check a price function, but the program immediately asks for input and hangs. Fix it.",
+        "reasoning": [
+          "Buggy layout: shop.py defines total() then calls input() at top level.",
+          "Importing runs top-level code, so the prompt fires during the test import.",
+          "Move interactive code into main() and call it under the main guard.",
+          "Definitions stay at top level; behaviour starts only when run directly."
+        ],
+        "solution": "def total(prices):\n    return sum(prices)\n\ndef main():\n    print(\"Shop ready\", total([300, 500]))\n\nif __name__ == \"__main__\":\n    main()",
+        "result": "Shop ready 800",
+        "whyItWorks": "Run directly, __name__ is '__main__' and main() runs. Imported by a test, __name__ is 'shop', the guard is false, and only the function definitions load. That is the purpose of the main guard."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a module-style file with a function fare(distance) returning distance * 50, a main() printing fare(6), and a main guard.",
+        "hints": [
+          "Define fare first, returning a value.",
+          "Define main() to print the result.",
+          "Call main() only inside if __name__ == '__main__':."
+        ],
+        "solution": "def fare(distance):\n    return distance * 50\n\ndef main():\n    print(fare(6))\n\nif __name__ == \"__main__\":\n    main()",
+        "explanation": "Running the file prints 300. Importing it elsewhere defines fare and main without printing, so other code can reuse fare safely."
+      }
+    ],
+    "misconceptions": [
+      "Importing a module only reads its function definitions. It runs all top-level code once.",
+      "The main guard is required syntax in every file. It is a convention that separates running from importing.",
+      "Circular imports are fixed by importing harder. They usually mean the module boundaries need redesign."
+    ],
+    "transfer": "Your hostel allocation program has grown to include payment checks, room assignment and SMS-style notifications printed to screen. Propose three modules, state what each owns, what each imports, and which one holds the main guard. Explain how you would test room assignment without triggering payments.",
+    "recap": [
+      "Modules split code by responsibility.",
+      "Importing runs top-level code once.",
+      "The main guard runs startup code only when executed directly.",
+      "Circular imports reveal tangled boundaries. Next, nested data structures model records."
+    ]
+  },
+  "prog2-4": {
+    "prerequisites": [
+      "Lists, dictionaries and sets from Programming I",
+      "Loops and membership tests with in",
+      "Functions returning values"
+    ],
+    "sections": [
+      {
+        "heading": "Real records are nested",
+        "explanation": "A student's record is not a flat list. It has a name, a matric number, a list of registered courses, and perhaps a dictionary of scores by course code. Nesting means placing collections inside collections, such as a list of dictionaries or a dictionary whose values are lists. Choose the shape from the questions you must answer. If you look students up by matric number, a dictionary keyed by that number fits. If order of registration matters, keep a list.",
+        "code": "students = {\n    \"CSC/2026/001\": {\"name\": \"Ada\", \"courses\": [\"CSC201\", \"MTH201\"]},\n    \"CSC/2026/002\": {\"name\": \"Bello\", \"courses\": [\"CSC201\"]},\n}\nprint(students[\"CSC/2026/001\"][\"courses\"])\nprint(len(students))",
+        "output": "['CSC201', 'MTH201']\n2",
+        "checkpoint": "Why key by matric number, not name?"
+      },
+      {
+        "heading": "Keys must be stable and unique",
+        "explanation": "A dictionary key identifies a record, so it must be unique and stable, meaning it does not change while stored. Matric numbers and course codes qualify; names may repeat or be corrected. Keys must also be hashable, a technical term meaning Python can compute a fixed fingerprint for fast lookup. Strings, numbers and tuples of those work; lists and dictionaries do not, because their contents can change. Dictionaries remember insertion order, so iterating visits keys in the order first added, which helps when printing records in registration sequence.",
+        "code": "stock = {\"rice\": 12, \"beans\": 5}\nstock[\"yam\"] = 8\nprint(list(stock.keys()))\nprint(\"beans\" in stock)",
+        "output": "['rice', 'beans', 'yam']\nTrue"
+      },
+      {
+        "heading": "Sets answer uniqueness and membership",
+        "explanation": "A set stores each value at most once and answers membership questions quickly. That makes it ideal for collecting unique course IDs from many registrations, or checking whether a course code is already chosen. Adding a duplicate changes nothing, which can hide double registration. Sets do not guarantee any iteration order, so never print a set expecting sorted or insertion order. Convert to a sorted list when order matters for display.",
+        "code": "chosen = {\"CSC201\", \"MTH201\", \"CSC201\"}\nprint(len(chosen))\nprint(sorted(chosen))\nprint(\"GST201\" in chosen)",
+        "output": "2\n['CSC201', 'MTH201']\nFalse",
+        "checkpoint": "Why print sorted(chosen), not the set?"
+      },
+      {
+        "heading": "Validate before the structure fills with rubbish",
+        "explanation": "Nested structures fail quietly when bad data slips in: a score stored as text, a missing course list, a duplicate matric number overwriting another student. Validation means checking data against rules before accepting it. Confirm required keys exist, types are right, numbers fall in range, and identifiers are not already present when they must be unique. Reject loudly with a clear message rather than storing a record that crashes reports weeks later.",
+        "code": "def add_student(records, matric, name):\n    if matric in records:\n        return \"duplicate\"\n    if not name.strip():\n        return \"missing name\"\n    records[matric] = {\"name\": name, \"courses\": []}\n    return \"added\"\n\nrecords = {}\nprint(add_student(records, \"001\", \"Ada\"))\nprint(add_student(records, \"001\", \"Bello\"))",
+        "output": "added\nduplicate"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Unique courses across a class",
+        "prompt": "Given registrations as a list of (student, course) pairs, list each course once, sorted, and count registrations per course.",
+        "reasoning": [
+          "A set collects course codes, automatically removing duplicates.",
+          "Sorting the set gives a stable display order.",
+          "Counts need a dictionary because each course maps to a number.",
+          "One pass can update both structures."
+        ],
+        "solution": "registrations = [(\"Ada\", \"CSC201\"), (\"Bello\", \"MTH201\"), (\"Chidi\", \"CSC201\")]\ncourses = set()\ncounts = {}\nfor student, course in registrations:\n    courses.add(course)\n    counts[course] = counts.get(course, 0) + 1\nprint(sorted(courses))\nprint(counts[\"CSC201\"])",
+        "result": "['CSC201', 'MTH201']\n2",
+        "whyItWorks": "The set gives unique course IDs; the dictionary gives counts. Each structure does what it does best."
+      },
+      {
+        "title": "Spot and fix: duplicate keys erase a student",
+        "prompt": "Two students named Ada register, but only one record survives. Find the design bug and fix it.",
+        "reasoning": [
+          "Buggy code keys the dictionary by name: records[name] = courses.",
+          "Names are not unique, so the second Ada overwrites the first silently.",
+          "No error appears; data simply disappears, the worst kind of bug.",
+          "Key by matric number instead, and keep the name inside the record."
+        ],
+        "solution": "records = {}\nfor matric, name in [(\"001\", \"Ada\"), (\"002\", \"Ada\")]:\n    records[matric] = {\"name\": name, \"courses\": []}\nprint(len(records))\nprint(records[\"002\"][\"name\"])",
+        "result": "2\nAda",
+        "whyItWorks": "Unique, stable matric numbers let both records coexist without silent overwriting."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "From codes = ['CSC201', 'MTH201', 'CSC201', 'GST201'], produce the sorted list of unique codes and print how many there are.",
+        "hints": [
+          "Convert the list to a set to remove duplicates.",
+          "Use sorted() for a dependable order.",
+          "len() on the set gives the unique count."
+        ],
+        "solution": "codes = [\"CSC201\", \"MTH201\", \"CSC201\", \"GST201\"]\nunique = set(codes)\nprint(sorted(unique))\nprint(len(unique))",
+        "explanation": "The set keeps each code once, so four entries become three. Sorting gives a predictable display order that the set itself does not guarantee."
+      }
+    ],
+    "misconceptions": [
+      "Sets print in the order items were added. Set iteration order is not guaranteed; sort for display.",
+      "Dictionary keys can be lists. Keys must be hashable, and lists are not.",
+      "Adding a duplicate to a set raises an error. It silently does nothing, which may hide double entries."
+    ],
+    "transfer": "A shop tracks stock by product code, each product holding a price and a list of supplier names. Design the nested structure, choose its key, say where a set helps with suppliers, and list three validation checks you would run before accepting a new product into the records.",
+    "recap": [
+      "Nest collections to match your questions.",
+      "Keys must be unique, stable and hashable; insertion order is kept.",
+      "Sets give uniqueness and membership, with no guaranteed order.",
+      "Validate at entry. Next, classes bundle data with protective behaviour."
+    ]
+  },
+  "prog2-5": {
+    "prerequisites": [
+      "Dictionaries and nested records",
+      "Functions, contracts and validation",
+      "Modules and imports"
+    ],
+    "sections": [
+      {
+        "heading": "When data and rules travel together",
+        "explanation": "A bank-style campus wallet stored as a plain dictionary invites trouble: any code can set the balance negative, forget the owner's name, or spell a key differently. A class is a blueprint describing data and the operations allowed on it. An instance is one object built from that blueprint, such as one student's wallet. Object-oriented programming means organising code around such objects, so the rules protecting the data live beside the data instead of being scattered across every function that touches it.",
+        "code": "class Wallet:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self.balance\n\nada = Wallet(\"Ada\", 500)\nprint(ada.deposit(250))\nprint(ada.owner)",
+        "output": "750\nAda",
+        "checkpoint": "In this code, what is the class and what is the instance?"
+      },
+      {
+        "heading": "__init__ sets up a valid object",
+        "explanation": "The __init__ method runs automatically when an instance is created. A method is a function defined inside a class; its first parameter, self, refers to the particular instance being used. Attributes such as self.balance belong to that instance, so two wallets hold separate balances. __init__ should establish an invariant, a condition that must always hold, such as balance never starting negative. Rejecting invalid construction immediately means every existing object can be trusted, and later methods only need to preserve the invariant, not re-check everything.",
+        "code": "class Course:\n    def __init__(self, code, units):\n        if units <= 0:\n            raise ValueError(\"units must be positive\")\n        self.code = code\n        self.units = units\n\ncsc = Course(\"CSC201\", 3)\nprint(csc.code, csc.units)",
+        "output": "CSC201 3"
+      },
+      {
+        "heading": "Methods guard the invariant",
+        "explanation": "Methods provide controlled doors: a withdraw method checks funds before subtracting and refuses politely when the balance is too small. The object stays valid after every operation. This is encapsulation, bundling data with the operations that keep it consistent. Treat methods as the public contract.",
+        "code": "class Wallet:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            return \"insufficient funds\"\n        self.balance -= amount\n        return self.balance\n\nw = Wallet(1000)\nprint(w.withdraw(400))\nprint(w.withdraw(900))",
+        "output": "600\ninsufficient funds"
+      },
+      {
+        "heading": "Composition before inheritance",
+        "explanation": "Inheritance means a class extends another, reusing and specialising its behaviour, such as a SavingsWallet based on Wallet. Composition means an object contains other objects, such as a Student who has a Wallet and a list of Courses. Prefer composition when the relationship is has-a; reserve inheritance for genuine is-a relationships where the subclass can be used anywhere the parent can. Deep inheritance chains become fragile because changing a parent surprises distant children. Composition keeps parts independent and easier to test or replace."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "A student composed of parts",
+        "prompt": "Model a student who has a wallet and registered courses, and can report total units.",
+        "reasoning": [
+          "Student has-a Wallet and has-a list of Course objects: composition.",
+          "Each part keeps its own rules; Student coordinates them.",
+          "total_units sums the units attribute of each course.",
+          "No inheritance is needed because a student is not a kind of wallet."
+        ],
+        "solution": "class Course:\n    def __init__(self, code, units):\n        self.code = code\n        self.units = units\n\nclass Student:\n    def __init__(self, name):\n        self.name = name\n        self.courses = []\n\n    def total_units(self):\n        return sum(c.units for c in self.courses)\n\nada = Student(\"Ada\")\nada.courses.append(Course(\"CSC201\", 3))\nada.courses.append(Course(\"MTH201\", 2))\nprint(ada.total_units())",
+        "result": "5",
+        "whyItWorks": "Student contains Course objects: a composition example keeping each class focused."
+      },
+      {
+        "title": "Spot and fix: shared course list between students",
+        "prompt": "Every new student mysteriously shares the same course list. Find and fix the bug.",
+        "reasoning": [
+          "Buggy code defines courses = [] at class level, outside __init__.",
+          "Class attributes are shared by all instances, so appends affect everyone.",
+          "This is the mutable sharing trap in object form.",
+          "Create the list inside __init__ so each instance owns its own."
+        ],
+        "solution": "class Student:\n    def __init__(self, name):\n        self.name = name\n        self.courses = []\n\nada = Student(\"Ada\")\nbello = Student(\"Bello\")\nada.courses.append(\"CSC201\")\nprint(ada.courses)\nprint(bello.courses)",
+        "result": "['CSC201']\n[]",
+        "whyItWorks": "Attributes assigned through self in __init__ belong to the individual instance. Ada's registration no longer leaks into Bello's record."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a HostelRoom class with capacity and occupants count starting at 0, plus an add_occupant method returning False when full, otherwise increasing the count and returning True. Test capacity 2 with three attempts.",
+        "hints": [
+          "Store capacity and occupants in __init__.",
+          "In add_occupant, compare occupants with capacity first.",
+          "Only increase the count when there is space."
+        ],
+        "solution": "class HostelRoom:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.occupants = 0\n\n    def add_occupant(self):\n        if self.occupants >= self.capacity:\n            return False\n        self.occupants += 1\n        return True\n\nroom = HostelRoom(2)\nprint(room.add_occupant(), room.add_occupant(), room.add_occupant())",
+        "explanation": "The method guards the invariant that occupants never exceed capacity. The third attempt returns False and leaves the count at 2."
+      }
+    ],
+    "misconceptions": [
+      "A class and an instance are the same thing. The class is the blueprint; instances are the built objects.",
+      "Inheritance is the main tool of OOP. Composition is often simpler and safer.",
+      "self is a keyword. It is a convention naming the current instance, though you should always use it."
+    ],
+    "transfer": "Design classes for a transport booking service where a Trip has a vehicle, a route and passenger bookings. State each class's invariant, one method guarding it, and explain one place you chose composition over inheritance and why that keeps the design easier to change.",
+    "recap": [
+      "Classes bundle data with protective methods.",
+      "__init__ establishes invariants; methods preserve them.",
+      "Instance attributes are per object; class attributes are shared.",
+      "Prefer composition for has-a, inheritance for is-a. Next, files make records survive."
+    ]
+  },
+  "prog2-6": {
+    "prerequisites": [
+      "Dictionaries, lists and validation",
+      "Functions and modules",
+      "Basic string methods"
+    ],
+    "sections": [
+      {
+        "heading": "Programs forget; files remember",
+        "explanation": "When a shop program closes, stock counts held only in variables vanish. File processing means saving data to disk and loading it back so work survives between runs. The safest habit is opening files with the with statement, which creates a context manager: a helper that guarantees cleanup. The file is closed automatically when the block ends, even if an error occurs inside. Unclosed files can lose buffered data or stay locked.",
+        "code": "with open(\"note.txt\", \"w\") as f:\n    f.write(\"CSC201 register closed\\n\")\n\nwith open(\"note.txt\") as f:\n    print(f.read().strip())",
+        "output": "CSC201 register closed",
+        "checkpoint": "Why does with protect data better?"
+      },
+      {
+        "heading": "Choosing JSON or CSV",
+        "explanation": "JSON stores nested structures such as lists of dictionaries, matching Python data closely, though keys become strings and tuples become lists. It suits records like students with course lists. CSV stores flat rows and columns, like a spreadsheet, suiting grade sheets that lecturers may open elsewhere. CSV values are always text, so numbers must be converted and validated on loading. Choose JSON when structure matters, CSV when humans or spreadsheets must edit rows. Never invent a fragile home-made format with commas inside names waiting to break it.",
+        "code": "import json\n\nrecord = {\"name\": \"Ada\", \"courses\": [\"CSC201\", \"MTH201\"]}\nwith open(\"student.json\", \"w\") as f:\n    json.dump(record, f)\n\nwith open(\"student.json\") as f:\n    loaded = json.load(f)\nprint(loaded[\"name\"], len(loaded[\"courses\"]))",
+        "output": "Ada 2"
+      },
+      {
+        "heading": "Loaded data is untrusted data",
+        "explanation": "A file may have been edited by hand, truncated by a power cut, or produced by an older version of your program. Treat loaded data as untrusted until validated: check required keys exist, numbers are numbers, and values fall in sensible ranges. Report which record failed instead of crashing with a mysterious error deep in a report. Validation also protects against silent damage, such as a score of 900 entering averages. The file is an input boundary, just like keyboard input, and boundaries are where checks belong.",
+        "code": "import csv\n\nrows = [{\"code\": \"CSC201\", \"score\": \"74\"}, {\"code\": \"MTH201\", \"score\": \"oops\"}]\nfor row in rows:\n    try:\n        print(row[\"code\"], int(row[\"score\"]))\n    except ValueError:\n        print(row[\"code\"], \"invalid score\")",
+        "output": "CSC201 74\nMTH201 invalid score"
+      },
+      {
+        "heading": "Never overwrite your only copy carelessly",
+        "explanation": "Opening a file in write mode empties it immediately, before you know whether the new data is ready. If the program crashes mid-save, both old and new data are gone. Safer saving writes to a temporary file first, then replaces the original once writing succeeds, ideally keeping a backup of the previous version. For coursework, even copying records.json to records_backup.json before saving is a real improvement. Ask of every save routine: if power fails halfway, what survives? Design so the answer is never nothing."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Saving and reloading shop stock",
+        "prompt": "Save a stock dictionary as JSON, reload it, and print the rice quantity.",
+        "reasoning": [
+          "Stock maps product codes to quantities, a flat dictionary JSON handles well.",
+          "Use with for both writing and reading so files always close.",
+          "json.dump writes; json.load reads back an equal dictionary.",
+          "Validate the loaded value is a dictionary before trusting it."
+        ],
+        "solution": "import json\n\nstock = {\"rice\": 12, \"beans\": 5}\nwith open(\"stock.json\", \"w\") as f:\n    json.dump(stock, f)\n\nwith open(\"stock.json\") as f:\n    loaded = json.load(f)\nprint(isinstance(loaded, dict), loaded[\"rice\"])",
+        "result": "True 12",
+        "whyItWorks": "JSON preserves the dictionary structure and integer values. The with blocks guarantee both files close, flushing data to disk even if an error interrupted the block."
+      },
+      {
+        "title": "Spot and fix: the file that never closes",
+        "prompt": "A save routine sometimes produces an empty file. Spot the fault and repair it.",
+        "reasoning": [
+          "Buggy code: f = open('data.txt', 'w'); f.write(text) with no close.",
+          "Written data may sit in a buffer and be lost when the program ends abruptly.",
+          "Manual close is also skipped if an exception occurs between open and close.",
+          "Wrap the work in with so closing is guaranteed on every path."
+        ],
+        "solution": "with open(\"data.txt\", \"w\") as f:\n    f.write(\"saved safely\")\n\nwith open(\"data.txt\") as f:\n    print(f.read())",
+        "result": "saved safely",
+        "whyItWorks": "The with statement closes the file when the block exits, normally or through an error, flushing buffered data. That guarantee is exactly why with ensures close."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write code that saves grades = {'CSC201': 74, 'MTH201': 61} to grades.json, loads it back, and prints the CSC201 grade.",
+        "hints": [
+          "Import json first.",
+          "Use with open in write mode and json.dump.",
+          "Reopen in read mode and use json.load."
+        ],
+        "solution": "import json\n\ngrades = {\"CSC201\": 74, \"MTH201\": 61}\nwith open(\"grades.json\", \"w\") as f:\n    json.dump(grades, f)\n\nwith open(\"grades.json\") as f:\n    loaded = json.load(f)\nprint(loaded[\"CSC201\"])",
+        "explanation": "The dictionary round-trips through JSON unchanged because keys are strings and values are integers, the types JSON represents natively."
+      }
+    ],
+    "misconceptions": [
+      "Closing files is optional because Python tidies up. Buffered data can be lost and locks can linger.",
+      "CSV numbers load as numbers. Every CSV field arrives as text and needs conversion.",
+      "Write mode appends to existing content. It truncates the file immediately; append mode is 'a'."
+    ],
+    "transfer": "A hostel office keeps allocations in a file edited by two staff members. Choose JSON or CSV with reasons, describe your save routine so a crash cannot destroy the only copy, and list the validation checks you would run on loading before showing rooms as occupied.",
+    "recap": [
+      "Use with open so files close and flush on every path.",
+      "JSON preserves nesting; CSV suits flat rows.",
+      "Validate loaded data as untrusted input.",
+      "Back up before replacing the only copy. Next, exception handling for foreseeable failures."
+    ]
+  },
+  "prog2-7": {
+    "prerequisites": [
+      "Conditionals and validation",
+      "File processing with with",
+      "Functions and contracts"
+    ],
+    "sections": [
+      {
+        "heading": "Some failures are expected",
+        "explanation": "A student types 'seventy' for a score, or a data file is missing. These are not shocking bugs; they are expected failures your program should handle gracefully. An exception is Python's signal that something went wrong, carrying a type such as ValueError and a message. Handling exceptions well means catching the failures you anticipated, telling the user what happened in context, and letting genuine programming errors surface loudly instead of disguising them as normal behaviour.",
+        "code": "text = \"seventy\"\ntry:\n    score = int(text)\nexcept ValueError:\n    print(\"Please enter a whole number score\")",
+        "output": "Please enter a whole number score",
+        "checkpoint": "Why catch ValueError here?"
+      },
+      {
+        "heading": "Catch narrowly, report with context",
+        "explanation": "Catch the narrowest exception type that matches the expected failure. A bare except, or catching Exception, also traps typos, keyboard interrupts and bugs you need to see during development. When you catch, report context: which file, which record, what value caused trouble. 'Invalid score for MTH201: oops' helps a user fix data; 'error occurred' helps nobody. Decide deliberately whether to retry, skip the record, use a safe default, or stop.",
+        "code": "def parse_score(code, text):\n    try:\n        return int(text)\n    except ValueError:\n        print(f\"Invalid score for {code}: {text!r}\")\n        return None\n\nprint(parse_score(\"MTH201\", \"oops\"))\nprint(parse_score(\"CSC201\", \"74\"))",
+        "output": "Invalid score for MTH201: 'oops'\nNone\n74"
+      },
+      {
+        "heading": "finally and cleanup",
+        "explanation": "The finally block runs whether the try block succeeded, failed or returned early. It suits cleanup that must always happen, such as releasing a resource or recording that an operation ended. In modern Python, with statements handle files and similar resources more cleanly, so finally is reserved for cleanup without a context manager. An else clause on try runs only when no exception occurred, keeping success-only code separate from the risky line. Keeping the try block small matters: wrap only the lines that can raise the expected error.",
+        "code": "def divide_units(total, courses):\n    try:\n        return total // courses\n    except ZeroDivisionError:\n        return 0\n    finally:\n        print(\"calculation attempted\")\n\nprint(divide_units(12, 4))\nprint(divide_units(12, 0))",
+        "output": "calculation attempted\n3\ncalculation attempted\n0"
+      },
+      {
+        "heading": "Do not swallow errors",
+        "explanation": "Swallowing an exception means catching it and doing nothing, often with pass. The program continues with missing or half-built data and fails later somewhere unrelated, or worse, silently produces wrong results. If a failure truly does not matter, say so in a comment explaining why. Otherwise log it, inform the user, or re-raise it so a higher level can decide. Raising your own exceptions with clear messages is also part of design: a function that cannot honour its contract should say so, not return a fake value."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Loading records that may not exist yet",
+        "prompt": "On first run, records.json does not exist. Start with an empty list instead of crashing, but report other problems.",
+        "reasoning": [
+          "A missing file on first run is expected, so catch FileNotFoundError specifically.",
+          "Other errors, such as corrupt JSON, should not be hidden behind an empty list.",
+          "Returning an empty list is a deliberate, documented policy for this case.",
+          "Context in the message tells the user a fresh start happened."
+        ],
+        "solution": "import json\n\ndef load_records(path):\n    try:\n        with open(path) as f:\n            return json.load(f)\n    except FileNotFoundError:\n        print(\"No saved records yet, starting fresh\")\n        return []\n\nprint(load_records(\"missing_records.json\"))",
+        "result": "No saved records yet, starting fresh\n[]",
+        "whyItWorks": "Only the anticipated failure is caught. A corrupt file would raise a different error and surface, instead of pretending all records vanished."
+      },
+      {
+        "title": "Spot and fix: the silent except",
+        "prompt": "Scores sometimes become zero for no visible reason. Find the fault and fix it.",
+        "reasoning": [
+          "Buggy code wraps int(text) in try and a bare except that returns 0.",
+          "Every failure, including bugs, becomes a believable zero score.",
+          "Nobody learns the data was bad, so averages are quietly wrong.",
+          "Catch ValueError only, report the offending value, return None to signal failure."
+        ],
+        "solution": "def parse_score(text):\n    try:\n        return int(text)\n    except ValueError:\n        print(f\"Bad score value: {text!r}\")\n        return None\n\nprint(parse_score(\"eighty\"))\nprint(parse_score(\"80\"))",
+        "result": "Bad score value: 'eighty'\nNone\n80",
+        "whyItWorks": "The expected failure is caught narrowly and reported with context, while unexpected errors still crash visibly during development. Callers can distinguish failure, None, from a real zero."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write safe_divide(a, b) returning a // b, or None with a printed message when b is zero. Test with (10, 2) and (10, 0).",
+        "hints": [
+          "Wrap only the division in try.",
+          "Catch ZeroDivisionError specifically.",
+          "Print context including both numbers before returning None."
+        ],
+        "solution": "def safe_divide(a, b):\n    try:\n        return a // b\n    except ZeroDivisionError:\n        print(f\"Cannot divide {a} by zero\")\n        return None\n\nprint(safe_divide(10, 2))\nprint(safe_divide(10, 0))",
+        "explanation": "Division by zero is the expected failure, so it is caught and explained. Any other error, such as passing text, would still surface instead of being disguised."
+      }
+    ],
+    "misconceptions": [
+      "Catching Exception is safest because nothing crashes. It also hides bugs you need to fix.",
+      "Exceptions are only for rare disasters. Expected input and file failures are normal control flow to plan for.",
+      "Returning 0 or an empty value after any error is friendly. It fabricates data and corrupts later results."
+    ],
+    "transfer": "A transport fare importer reads rows from a file that may contain blank fares, missing routes and one duplicated header line. For each failure, decide whether to skip, stop or ask, name the exception type you would catch, and write the exact message a clerk would see.",
+    "recap": [
+      "Catch expected failures narrowly; let bugs surface.",
+      "Report context: record, value, next step.",
+      "finally always runs; with handles most cleanup.",
+      "Never swallow errors. Next, algorithms from contract to tested code."
+    ]
+  },
+  "prog2-8": {
+    "prerequisites": [
+      "Loops, lists, sets and dictionaries",
+      "Functions and contracts",
+      "Validation and exceptions"
+    ],
+    "sections": [
+      {
+        "heading": "Start from the contract, not the code",
+        "explanation": "Two programmers asked to find duplicate course registrations produce different programs because nobody defined duplicate: same student twice, or same course appearing for different students? Algorithm implementation begins with a contract: exact inputs, exact output, and rules for edge cases such as empty input. An algorithm is simply a precise step-by-step method. Writing the contract first, with small examples, prevents solving the wrong problem quickly. A correct slow program can be improved; a fast program answering the wrong question is worthless.",
+        "code": "def has_duplicate(codes):\n    \"\"\"Return True if any course code appears more than once.\"\"\"\n    seen = set()\n    for code in codes:\n        if code in seen:\n            return True\n        seen.add(code)\n    return False\n\nprint(has_duplicate([\"CSC201\", \"MTH201\"]))\nprint(has_duplicate([\"CSC201\", \"CSC201\"]))",
+        "output": "False\nTrue",
+        "checkpoint": "Which edge cases belong in this contract?"
+      },
+      {
+        "heading": "Build a simple baseline first",
+        "explanation": "A baseline is the simplest version that could work, even if slow. For duplicates, compare every pair of codes. It is obviously correct, easy to test, and gives expected answers for checking cleverer versions. Only then consider improvements, measuring whether the simple version is actually too slow for realistic input sizes.",
+        "code": "def has_duplicate_slow(codes):\n    for i in range(len(codes)):\n        for j in range(i + 1, len(codes)):\n            if codes[i] == codes[j]:\n                return True\n    return False\n\nprint(has_duplicate_slow([\"a\", \"b\", \"c\"]))\nprint(has_duplicate_slow([\"a\", \"b\", \"a\"]))",
+        "output": "False\nTrue"
+      },
+      {
+        "heading": "How work grows, in plain terms",
+        "explanation": "Growth intuition asks how running time changes as input grows. The pairwise checker compares roughly n squared pairs: doubling registrations roughly quadruples comparisons. The set-based checker visits each code once, so doubling input roughly doubles work. You do not need heavy formalism to use this: count how often the inner step runs. Choose based on realistic size, and remember memory is a cost too, since the set stores every code seen.",
+        "code": "def count_pairs(n):\n    return n * (n - 1) // 2\n\nfor n in [10, 100, 1000]:\n    print(n, count_pairs(n))",
+        "output": "10 45\n100 4950\n1000 499500"
+      },
+      {
+        "heading": "Edge cases decide correctness",
+        "explanation": "Most algorithm bugs hide at boundaries: empty lists, a single item, all items identical, duplicates at the very start or end, and input that must not be modified. Sorting a caller's list in place to check duplicates would surprise them by reordering their data. Test each boundary deliberately and compare against your baseline on many small random inputs. Correctness before optimisation is the rule: first prove the answer is right for the contract, then make it faster only if realistic sizes demand it."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Comparing two duplicate checkers",
+        "prompt": "Show that the pairwise and set-based checkers agree on several inputs, including edge cases.",
+        "reasoning": [
+          "List cases covering empty, single, unique, duplicate at start and duplicate at end.",
+          "Run both implementations on each case.",
+          "Agreement with the obvious baseline builds confidence in the faster version.",
+          "Any disagreement points at a contract misunderstanding or a bug to investigate."
+        ],
+        "solution": "def slow(codes):\n    return any(codes[i] == codes[j] for i in range(len(codes)) for j in range(i + 1, len(codes)))\n\ndef fast(codes):\n    return len(set(codes)) != len(codes)\n\ncases = [[], [\"a\"], [\"a\", \"b\"], [\"a\", \"a\"], [\"a\", \"b\", \"b\"]]\nfor case in cases:\n    print(case, slow(case) == fast(case))",
+        "result": "[] True\n['a'] True\n['a', 'b'] True\n['a', 'a'] True\n['a', 'b', 'b'] True",
+        "whyItWorks": "The set version is shorter and grows linearly, while the baseline is transparently correct. Checking them against each other on boundary cases is strong evidence both honour the contract."
+      },
+      {
+        "title": "Spot and fix: optimised but wrong",
+        "prompt": "A fast checker sorts the caller's list and sometimes reports duplicates that are not there. Diagnose it.",
+        "reasoning": [
+          "Buggy code sorts codes in place, then checks neighbours with >= instead of ==.",
+          "Sorting mutates the caller's data, breaking the contract's expectations.",
+          "The >= comparison flags any increasing neighbours as duplicates.",
+          "Fix by comparing set size with list size, leaving input untouched."
+        ],
+        "solution": "def has_duplicate(codes):\n    return len(set(codes)) != len(codes)\n\ncodes = [\"MTH201\", \"CSC201\"]\nprint(has_duplicate(codes))\nprint(codes)",
+        "result": "False\n['MTH201', 'CSC201']",
+        "whyItWorks": "The set removes duplicates without touching the original list. Equal sizes mean no duplicates existed. Correctness and respect for the caller's data come before cleverness."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write first_duplicate(codes) returning the first code that repeats, or None if none repeat. Test with ['CSC201', 'MTH201', 'CSC201'] and ['a', 'b'].",
+        "hints": [
+          "Keep a set of codes seen so far.",
+          "When a code is already in the set, return it immediately.",
+          "Return None after the loop finishes."
+        ],
+        "solution": "def first_duplicate(codes):\n    seen = set()\n    for code in codes:\n        if code in seen:\n            return code\n        seen.add(code)\n    return None\n\nprint(first_duplicate([\"CSC201\", \"MTH201\", \"CSC201\"]))\nprint(first_duplicate([\"a\", \"b\"]))",
+        "explanation": "Scanning once with a set finds the earliest repeat in a single pass. Returning None clearly signals no duplicate, distinct from any real code."
+      }
+    ],
+    "misconceptions": [
+      "Faster code is better code. Correctness against the contract comes first, always.",
+      "Edge cases are rare in real data. Empty and single-item inputs occur constantly.",
+      "Big inputs are the only concern. Mutating the caller's data can break small programs too."
+    ],
+    "transfer": "A data bundle seller must find customers who bought the same plan twice in one day from a list of purchases. Write the contract, a baseline method, three edge cases, and explain in plain words how the work grows for the baseline versus a set-based version.",
+    "recap": [
+      "Define the contract before coding.",
+      "Build a baseline; improve only with evidence.",
+      "Pairwise work grows with n squared; one pass grows with n.",
+      "Test boundaries, preserve input. Next, code organisation."
+    ]
+  },
+  "prog2-9": {
+    "prerequisites": [
+      "Modules and the main guard",
+      "Functions, classes and validation",
+      "File processing and exceptions"
+    ],
+    "sections": [
+      {
+        "heading": "Keep input and output at the boundaries",
+        "explanation": "A grade calculator that asks questions with input() in the middle of its arithmetic can only be tested by a human typing answers. Boundaries are the edges of your program where it talks to the outside world: keyboard, screen, files, network. Keep those conversations in a thin outer layer, and let the inner rules receive plain values and return plain values. The same rule function then serves a console menu today, a file importer tomorrow, and automated tests tonight, without modification.",
+        "code": "def grade_letter(score):\n    if score >= 70:\n        return \"A\"\n    if score >= 60:\n        return \"B\"\n    return \"C\"\n\nprint(grade_letter(74))\nprint(grade_letter(55))",
+        "output": "A\nC",
+        "checkpoint": "Why is grade_letter automatically testable?"
+      },
+      {
+        "heading": "Pure functions are easy to trust",
+        "explanation": "A pure function returns the same output for the same input and changes nothing outside itself: no printing, no file writes, no mutating arguments. Purity makes behaviour predictable and tests trivial, because you compare return values directly. Not every function can be pure; something must eventually print and save. The skill is confining impurity to a few clearly named places, such as save_records or show_menu, so the bulk of the logic stays pure and verifiable. When a bug appears, pure code narrows the search enormously.",
+        "code": "def add_course(courses, code):\n    return courses + [code]\n\nmine = [\"CSC201\"]\nupdated = add_course(mine, \"MTH201\")\nprint(mine)\nprint(updated)",
+        "output": "['CSC201']\n['CSC201', 'MTH201']"
+      },
+      {
+        "heading": "Names and layout carry meaning",
+        "explanation": "Module names should state responsibility: billing.py, registration.py, storage.py. A file called utils.py or helpers.py becomes a dumping ground because everything vaguely fits. Inside modules, group related functions, keep each function focused on one job, and name things for what they mean in the problem, not how they are implemented. A reader should predict a function's behaviour from its name and contract. Consistent layout across a project, such as models, rules and interface separated, lets a new teammate find things without archaeology.",
+        "code": "# registration.py: rules only, no input or print\ndef total_units(courses):\n    return sum(course[\"units\"] for course in courses)\n\nplan = [{\"code\": \"CSC201\", \"units\": 3}, {\"code\": \"MTH201\", \"units\": 2}]\nprint(total_units(plan))",
+        "output": "5"
+      },
+      {
+        "heading": "A README is part of the program",
+        "explanation": "A README explains purpose, running steps, needed files and limitations. It is written for the next human, who may be you in three months before a deadline. Include the exact command to start, an example of input and output, and where data is stored. Documentation is not decoration added at the end; writing it exposes unclear design while you can still fix it. If you cannot explain how to run your own program, its organisation needs work."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Separating rules from the console",
+        "prompt": "Refactor a fare calculator that mixes input, rules and printing into testable parts.",
+        "reasoning": [
+          "Identify the rule: fare depends on distance and a minimum charge.",
+          "Extract it as a pure function taking numbers and returning a number.",
+          "Leave input and print in a small main() at the boundary.",
+          "Now tests call the rule directly with many distances."
+        ],
+        "solution": "def fare(distance_km):\n    return max(200, distance_km * 50)\n\ndef main():\n    distance = int(input(\"Distance in km: \"))\n    print(\"Fare:\", fare(distance))\n\nprint(fare(3))\nprint(fare(10))",
+        "result": "200\n500",
+        "whyItWorks": "The rule is separated from console input, so it can be tested instantly with plain numbers. main() only translates between the user and the rule. That separation is the core of testable organisation."
+      },
+      {
+        "title": "Spot and fix: the untestable discount",
+        "prompt": "A discount function prints its answer and reads a global rate, so tests cannot check it. Fix the design.",
+        "reasoning": [
+          "Buggy code: def discount(price): print(price - price * RATE // 100) using a global.",
+          "Printing gives tests nothing to compare; the global hides an input.",
+          "Pass the rate as a parameter and return the value instead.",
+          "Printing becomes the caller's choice at the boundary."
+        ],
+        "solution": "def discount(price, rate):\n    return price - price * rate // 100\n\nprint(discount(2000, 10))\nprint(discount(2000, 25))",
+        "result": "1800\n1500",
+        "whyItWorks": "All inputs arrive as parameters and the answer leaves as a return value. The function is pure, so any test can verify it without capturing screen output or setting globals."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a pure function is_eligible(units_done, cgpa_points) returning True when units_done >= 30 and cgpa_points >= 250. Print results for (32, 260) and (20, 300).",
+        "hints": [
+          "Take both values as parameters; do not call input().",
+          "Return the boolean expression directly.",
+          "Print only outside the function."
+        ],
+        "solution": "def is_eligible(units_done, cgpa_points):\n    return units_done >= 30 and cgpa_points >= 250\n\nprint(is_eligible(32, 260))\nprint(is_eligible(20, 300))",
+        "explanation": "The rule is a pure function of two numbers, so tests can cover boundary values like exactly 30 units without simulating a user at a keyboard."
+      }
+    ],
+    "misconceptions": [
+      "Organisation is about folder aesthetics. It determines whether code can be tested and changed safely.",
+      "Pure functions are a theoretical nicety. They are the easiest code to verify and reuse.",
+      "A README is written last if time remains. It records how to run and what is limited, essential handover information."
+    ],
+    "transfer": "Your shop stock program mixes barcode-style input, pricing rules and file saving in one function. Sketch the separated design: name the pure rule functions, the boundary functions, and the modules. Explain which parts you could test tonight without touching real stock files.",
+    "recap": [
+      "Keep input and output at the boundaries.",
+      "Pure functions return values and change nothing else.",
+      "Names should state responsibility plainly.",
+      "A README covers running steps and limits. Next, larger assignments combine everything."
+    ]
+  },
+  "prog2-10": {
+    "prerequisites": [
+      "Classes, modules and file processing",
+      "Exception handling and validation",
+      "Algorithm contracts and code organisation"
+    ],
+    "sections": [
+      {
+        "heading": "Scope first: what done means",
+        "explanation": "A larger assignment, such as a library management program, fails most often by growing without limit: reservations, fines, notifications, reports, until nothing works completely. Scope is the agreed boundary of what the program will and will not do. Write it down before coding, listing features included, features excluded, and who uses it. A small program that fully works beats an ambitious one that crashes.",
+        "code": "SCOPE = {\n    \"included\": [\"add book\", \"borrow book\", \"return book\", \"list overdue\"],\n    \"excluded\": [\"online payments\", \"email reminders\"],\n}\nprint(len(SCOPE[\"included\"]), \"features in scope\")",
+        "output": "4 features in scope",
+        "checkpoint": "Why record excluded features?"
+      },
+      {
+        "heading": "Build an end-to-end slice early",
+        "explanation": "An end-to-end slice is the thinnest version that runs from input to output through every layer: menu, rules, storage. For the library, adding one book, saving it, restarting, and listing it proves the whole skeleton works. Build that slice first, then widen feature by feature. This order exposes integration problems, such as file formats or module boundaries, while the program is still small. Building all rules first and connecting storage last risks discovering at the deadline that the pieces never fitted together.",
+        "code": "books = []\n\ndef add_book(title, copies):\n    books.append({\"title\": title, \"copies\": copies})\n    return len(books)\n\nprint(add_book(\"Data Structures\", 3))\nprint(books[0][\"title\"])",
+        "output": "1\nData Structures"
+      },
+      {
+        "heading": "Model, validation, persistence, errors",
+        "explanation": "Structure the system in layers you already know. The model holds classes such as Book and Member with invariants, like copies never negative. Validation checks every entry point: titles non-empty, member IDs unique, borrowing only when copies remain. Persistence saves to JSON through a storage module, writing safely so a crash cannot erase the catalogue. Error handling catches expected failures, missing files and bad input, with messages naming the record involved. Each layer has one job, so a fault can be located and fixed without rewriting the whole.",
+        "code": "class Book:\n    def __init__(self, title, copies):\n        if copies < 0:\n            raise ValueError(\"copies cannot be negative\")\n        self.title = title\n        self.copies = copies\n\n    def borrow(self):\n        if self.copies == 0:\n            return False\n        self.copies -= 1\n        return True\n\nbook = Book(\"Algorithms\", 1)\nprint(book.borrow(), book.borrow())",
+        "output": "True False"
+      },
+      {
+        "heading": "Tests and honest limitations",
+        "explanation": "Evidence of completion is not a screenshot of the menu. It is tests exercising the rules, including boundaries and failures, plus a demonstration that data survives restart. Write small automated checks for borrowing the last copy, returning, duplicate IDs and corrupt files. Finally, state limitations honestly in the README: single user, no password protection, dates checked only at startup, whatever is true. Honest limits show engineering judgement."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Planning the library application",
+        "prompt": "Turn the library idea into a buildable plan with layers and a first slice.",
+        "reasoning": [
+          "Scope: add, borrow, return and list books; no payments or reminders.",
+          "Model: Book and Member classes guarding copies and unique IDs.",
+          "Storage: one JSON file through a storage module with safe saving.",
+          "First slice: add a book, save, restart, list it. Then borrowing rules and tests."
+        ],
+        "solution": "class Library:\n    def __init__(self):\n        self.books = {}\n\n    def add(self, isbn, title, copies):\n        if isbn in self.books:\n            return \"duplicate ISBN\"\n        self.books[isbn] = {\"title\": title, \"copies\": copies}\n        return \"added\"\n\nlib = Library()\nprint(lib.add(\"978-1\", \"Algorithms\", 2))\nprint(lib.add(\"978-1\", \"Algorithms\", 1))",
+        "result": "added\nduplicate ISBN",
+        "whyItWorks": "Layers stay separate, the ISBN key enforces uniqueness, and each slice is testable."
+      },
+      {
+        "title": "Spot and fix: borrowing below zero",
+        "prompt": "The library lets members borrow books with no copies left. Find the missing guard and fix it.",
+        "reasoning": [
+          "Buggy borrow() subtracts one copy unconditionally.",
+          "Copies go negative, breaking the invariant the model promised.",
+          "Reports then show impossible stock and nobody trusts the system.",
+          "Check availability first and refuse clearly when no copies remain."
+        ],
+        "solution": "def borrow(copies):\n    if copies <= 0:\n        return copies, \"none available\"\n    return copies - 1, \"borrowed\"\n\nprint(borrow(1))\nprint(borrow(0))",
+        "result": "(0, 'borrowed')\n(0, 'none available')",
+        "whyItWorks": "The guard preserves the invariant that copies never fall below zero and gives the caller a clear outcome to display. Validation inside the model protects every path, not just the menu."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a Member class with member_id and borrowed count starting at 0, plus can_borrow(limit=3) returning True while borrowed is below the limit. Test a member who has borrowed 3.",
+        "hints": [
+          "Store member_id and borrowed in __init__.",
+          "can_borrow compares borrowed with the limit.",
+          "Use a default limit but allow callers to override it."
+        ],
+        "solution": "class Member:\n    def __init__(self, member_id):\n        self.member_id = member_id\n        self.borrowed = 0\n\n    def can_borrow(self, limit=3):\n        return self.borrowed < limit\n\nmember = Member(\"M001\")\nmember.borrowed = 3\nprint(member.can_borrow())\nprint(member.can_borrow(limit=5))",
+        "explanation": "The borrowing rule lives with the member data and takes the limit as a parameter with a sensible default, so policy changes do not require editing the class."
+      }
+    ],
+    "misconceptions": [
+      "More features mean a better assignment. A complete, tested small scope beats a broken large one.",
+      "Testing means running the menu once. Boundary and failure cases are where systems break.",
+      "Limitations should be hidden from markers. Honest limits demonstrate judgement and protect users."
+    ],
+    "transfer": "Choose a hostel, shop or transport system and write its one-page plan: scope in and out, the first end-to-end slice, model classes with invariants, persistence choice, expected errors, and the tests that would convince a sceptical lecturer it genuinely works.",
+    "recap": [
+      "Fix scope in writing first.",
+      "Deliver an end-to-end slice, then widen.",
+      "Separate model, validation, persistence and errors.",
+      "Passing tests, restart-proof data and honest limits are strongest evidence. Next, Data Structures for larger projects."
+    ]
   },
 };
