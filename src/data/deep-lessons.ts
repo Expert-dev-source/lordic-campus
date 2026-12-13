@@ -5542,5 +5542,1984 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
       "Forms, APIs, and client states must match the schema rules.",
       "Next, continue into the DBMS course or build a small project that joins a web interface to a real database."
     ]
+  },
+  "operating-systems-1": {
+    "prerequisites": [
+      "Basic computer parts: CPU, RAM, storage and input devices",
+      "What a running program does with data and files"
+    ],
+    "sections": [
+      {
+        "heading": "One phone, many competing demands",
+        "explanation": "Your phone is recording a lecture, downloading slides on a weak data bundle, and playing a voice note at once. The hardware is limited: one or a few CPU cores, fixed RAM, one storage device, and a battery. An operating system (OS) is the system software that manages those resources and gives programs safe, convenient ways to use them. Without it, every app would need its own drivers, its own timing, and its own protection from other apps, and one faulty app could corrupt everything.",
+        "checkpoint": "Name two hardware resources two apps on your phone compete for."
+      },
+      {
+        "heading": "Resources versus abstractions",
+        "explanation": "A resource is a real, limited thing: CPU time, RAM bytes, disk blocks, network bandwidth. An abstraction is the simpler view the OS presents: a process instead of raw CPU registers, a file instead of disk blocks, a socket instead of network hardware. This distinction matters because programs work with abstractions, while the OS maps them onto resources and decides who gets what, when. When storage is full, the abstraction leaks: saving a file fails because the underlying blocks are gone."
+      },
+      {
+        "heading": "The core responsibilities",
+        "explanation": "Four duties cover most OS work. First, resource allocation: scheduling the CPU, dividing memory, and sharing devices fairly or by priority. Second, isolation and protection: one process must not read another process memory or overwrite its files without permission. Third, services through system calls, such as opening files or sending network data. Fourth, bookkeeping: tracking accounts, permissions, usage, and errors so problems can be diagnosed. A core OS responsibility is therefore managing resources safely, not running your application logic for you.",
+        "checkpoint": "Which duty stops a faulty hostel Wi-Fi login app from reading your banking app memory?"
+      },
+      {
+        "heading": "Kernel, drivers and user space",
+        "explanation": "The kernel is the privileged core of the OS that can control hardware directly. Drivers are components that know how to talk to specific devices, such as a printer or network card. User space is where ordinary apps run with restricted rights, asking the kernel for services. This split is like a clinic: patients make requests at reception, but only staff enter the drug store. Restriction feels slower, yet it prevents accidents and attacks from reaching the whole machine."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Sorting resources and abstractions",
+        "prompt": "Classify each item: CPU core, process, disk blocks, file, RAM bytes, socket.",
+        "reasoning": [
+          "Ask whether the item is physical and limited, or a named view created by the OS.",
+          "CPU core, disk blocks and RAM bytes exist in hardware and can run out.",
+          "Process, file and socket are OS-created views that hide hardware detail."
+        ],
+        "solution": "Resources: CPU core, disk blocks, RAM bytes. Abstractions: process, file, socket.",
+        "result": "Programs request abstractions; the OS allocates resources behind them.",
+        "whyItWorks": "The test is physical scarcity versus a managed interface, not whether the item feels tangible on screen."
+      },
+      {
+        "title": "Spot and fix: the OS runs my code",
+        "prompt": "A student says: the OS executes my Python logic and decides my hostel fees. Find the mistake.",
+        "reasoning": [
+          "The CPU executes instructions; the OS schedules which process gets the CPU.",
+          "Fee rules are application logic written by developers, not OS policy.",
+          "The OS supplies files, memory and network services that the app uses."
+        ],
+        "solution": "Correct claim: the OS allocates CPU time and services; the Python process runs the fee logic.",
+        "result": "Responsibility is separated between platform management and application decisions.",
+        "whyItWorks": "It preserves the boundary that lets many different apps share one machine safely."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A registration portal slows down when 500 students submit forms together. Identify the likely resources under pressure and one OS action that helps.",
+        "hints": [
+          "Think beyond CPU: memory, disk writes and network links also saturate.",
+          "The OS can schedule fairly, queue requests, or reject excess work.",
+          "Separate the portal logic from the platform managing it."
+        ],
+        "solution": "CPU, RAM, disk and network are contended. The OS schedules processes, queues I/O, and protects each process so one heavy request does not crash the rest.",
+        "explanation": "Good answers name scarce resources first, then match an OS mechanism to each pressure point."
+      }
+    ],
+    "misconceptions": [
+      "The OS is just the desktop screen and icons: the interface is one client of deeper kernel services.",
+      "More RAM removes the need for management: larger resources still need allocation and protection.",
+      "Every slow app means a weak CPU: disk, network, memory pressure or waiting for locks may dominate."
+    ],
+    "transfer": "Inspect your phone during a busy moment and list three running activities, the hardware resource each one pressures most, the abstraction each app sees, and one failure you would expect if the OS stopped isolating them. Explain your reasoning in plain sentences, and note which resource you would upgrade first and why that choice beats the alternatives for your own usage pattern.",
+    "recap": [
+      "Resources are scarce hardware; abstractions are the managed views programs use.",
+      "The OS allocates, isolates, serves requests and keeps records.",
+      "Kernel code is privileged; ordinary apps run restricted in user space.",
+      "Next, processes show how the OS packages a running program."
+    ]
+  },
+  "operating-systems-2": {
+    "prerequisites": [
+      "Operating system responsibilities and resource abstractions",
+      "Programs, files and memory at an introductory level"
+    ],
+    "sections": [
+      {
+        "heading": "Registration day and the queue of jobs",
+        "explanation": "During course registration, your browser, a PDF reader and a music app all seem alive together, yet the CPU runs only a few instruction streams at any instant. A process is a running program with its own memory, open files, permissions and execution state. The OS switches between processes so quickly that they appear simultaneous. A saved program on disk is not a process; it becomes one when the OS loads it and starts executing it.",
+        "checkpoint": "Why is a downloaded installer file not yet a process?"
+      },
+      {
+        "heading": "What a process contains",
+        "explanation": "A process address space is the range of memory addresses it may use, holding code, data, heap and stack. The OS also records its process identifier, owner, priority, open file descriptors and CPU registers when it is not running. Two copies of the same editor are two processes with separate documents in memory. Closing one should not erase the other unsaved work, because their state is separate even though the program code is shared on disk."
+      },
+      {
+        "heading": "States: running, ready and blocked",
+        "explanation": "A running process is executing on a CPU. A ready process could run but waits for a CPU. A blocked process waits for an event, such as disk I/O, network data, a timer, or user input, so giving it CPU now would waste time. If a process is waiting for disk I/O, it is blocked. When the disk finishes, the OS moves it to ready, and the scheduler later chooses it. New and terminated states mark creation and exit.",
+        "checkpoint": "A video app waits for network packets. Is it ready or blocked, and why?"
+      },
+      {
+        "heading": "Isolation and its cost",
+        "explanation": "Process isolation means one process normally cannot read or corrupt another process memory. The OS enforces this with memory protection and permission checks. Isolation makes crashes survivable: a faulty calculator need not take down the registration browser. The cost is communication: processes must use files, pipes, sockets or shared memory set up through the OS, which is usually more work than sharing variables inside one process. Safety and convenience pull in opposite directions, so design chooses deliberately."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Tracing process states",
+        "prompt": "A shop stock app reads a barcode file from disk, then updates totals, then waits for the cashier to type a price. Trace its states.",
+        "reasoning": [
+          "While the disk read is outstanding, the app cannot proceed, so it is blocked.",
+          "When data arrives it becomes ready, then running while it updates totals.",
+          "Waiting for typed input blocks it again until the event occurs."
+        ],
+        "solution": "Blocked on disk, ready, running, blocked on input, ready, running.",
+        "result": "State follows what the process is waiting for, not whether its window is visible.",
+        "whyItWorks": "The scheduler only needs ready processes; blocked ones cannot use CPU productively yet."
+      },
+      {
+        "title": "Spot and fix: same program, same memory",
+        "prompt": "A student opens two copies of a notes app and expects edits in one to appear instantly in the other because it is the same program. Fix the claim.",
+        "reasoning": [
+          "Each launch normally creates a separate process with separate memory.",
+          "They may both save to the same file, but only through explicit file operations.",
+          "Instant sharing needs designed communication or shared storage, not identical code."
+        ],
+        "solution": "The copies are isolated processes; synchronisation must be built through files or messages.",
+        "result": "Same program does not mean same process or same variables.",
+        "whyItWorks": "Isolation is the default, and sharing is an explicit, controlled exception."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Your transport booking app freezes while waiting for a slow network, but music keeps playing. Explain this using process states and isolation.",
+        "hints": [
+          "Decide whether the booking process is blocked or merely ready.",
+          "Music is a different process, so the scheduler can run it.",
+          "A freeze in one window does not prove the whole OS has stopped."
+        ],
+        "solution": "The booking process is blocked on network I/O, while the music process remains ready or running. Isolation and scheduling let music continue.",
+        "explanation": "The explanation works because waiting is per process, and CPU time goes to processes able to progress."
+      }
+    ],
+    "misconceptions": [
+      "A process is the same as a program file: one program can create many processes, or none.",
+      "Blocked means crashed: blocked processes are healthy but waiting for an event.",
+      "Ready means running: ready processes still need the scheduler to grant a CPU."
+    ],
+    "transfer": "Choose four apps you use in the hostel and describe, for each one, a moment when it is running, ready, or blocked, naming the event it waits for when blocked. Then explain what would go wrong if all four shared one unprotected memory space, and give one benefit isolation gives you during an exam week when a crash would be costly.",
+    "recap": [
+      "A process is a running program with private state and resources.",
+      "Running, ready and blocked describe CPU access and waiting.",
+      "Waiting for disk I/O means blocked until the event completes.",
+      "Next, threads split execution inside one process."
+    ]
+  },
+  "operating-systems-3": {
+    "prerequisites": [
+      "Process states, address spaces and isolation",
+      "Variables, functions and simple program execution order"
+    ],
+    "sections": [
+      {
+        "heading": "One clinic app, several jobs at once",
+        "explanation": "A clinic app must keep its screen responsive while it uploads records over a poor network and prints a receipt. Doing these one after another would freeze the interface. A thread is an independent stream of execution inside a process, with its own program counter, registers and stack. Threads in the same process share the address space: code, heap data and open files. That sharing makes cooperation easy, and mistakes dangerous.",
+        "checkpoint": "What does each thread keep private, and what do threads share?"
+      },
+      {
+        "heading": "Why threads help, and when they do not",
+        "explanation": "Threads help when work can overlap: one waits for network while another handles clicks, or several cores compute parts of an image in parallel. They do not magically speed a single sequential calculation, and on one core they still take turns. Creating threads is usually cheaper than creating processes because less state is duplicated, but exact costs vary by OS and workload. Extra threads also add scheduling, memory for stacks, and coordination bugs, so more is not automatically better."
+      },
+      {
+        "heading": "Race conditions with a shared counter",
+        "explanation": "A race condition occurs when correctness depends on the unpredictable timing of concurrent operations. Suppose two threads each add 1 to a shared counter starting at 0, using read, add, write steps. If both read 0 before either writes, both write 1, and one increment is lost. The final value is 1, not 2. Nothing is wrong with addition itself; the problem is that a multi-step update was not protected as one indivisible action.",
+        "code": "counter = 0\nThread A reads 0\nThread B reads 0\nThread A writes 0 + 1 = 1\nThread B writes 0 + 1 = 1\nFinal counter = 1 (expected 2)",
+        "checkpoint": "Which interleaving gives the correct answer 2?"
+      },
+      {
+        "heading": "Sharing needs discipline",
+        "explanation": "Because threads share memory, one thread can corrupt data another thread is using, and a crash in one thread usually kills the whole process. Programmers therefore guard shared data with locks, pass messages through queues, or give each thread its own data and combine results later. Processes give stronger isolation; threads give cheaper sharing. A browser may use both: processes for tabs or sites, threads inside each process for rendering, network and interface work."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choosing threads for a download manager",
+        "prompt": "A data-bundle app downloads a file, updates a progress bar, and lets the user cancel. Propose a thread design.",
+        "reasoning": [
+          "Network waiting should not block the interface, so downloading needs its own execution stream.",
+          "The interface thread reads shared progress and sets a shared cancel flag.",
+          "Shared progress and cancel state need synchronisation or atomic operations."
+        ],
+        "solution": "One UI thread, one download thread, protected shared progress and cancellation state.",
+        "result": "The screen stays responsive while the download waits on the network.",
+        "whyItWorks": "Overlap matches the waiting pattern, and shared state is small and explicitly guarded."
+      },
+      {
+        "title": "Spot and fix: threads are isolated like processes",
+        "prompt": "A student says a faulty thread cannot harm other threads because each has its own memory. Correct this.",
+        "reasoning": [
+          "Threads have private stacks and registers, but share heap and global data.",
+          "A bad write to shared data can corrupt work for every thread in the process.",
+          "A fatal fault usually terminates the process, ending all its threads."
+        ],
+        "solution": "Threads share an address space, so they are not isolated like separate processes.",
+        "result": "Sharing is the benefit and the risk of threads.",
+        "whyItWorks": "It names exactly what is private and what is shared, which predicts the failure mode."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Two threads sell the last hostel bed. Each checks seats left, sees 1, then records a sale. What can happen, and what must be protected?",
+        "hints": [
+          "Treat check and record as separate steps that can interleave.",
+          "Both threads may pass the check before either records the sale.",
+          "The check-and-book sequence must become one protected critical section."
+        ],
+        "solution": "Both may sell the same bed, overselling by one. Checking availability and booking must be atomic under a lock.",
+        "explanation": "This is the counter race in business clothing: a shared value, multi-step update, bad interleaving."
+      }
+    ],
+    "misconceptions": [
+      "Threads each get a full copy of process memory: they share the address space.",
+      "Adding threads always speeds programs: coordination and single-core limits can erase gains.",
+      "Races are rare enough to ignore: rare timing bugs still corrupt real bookings and balances."
+    ],
+    "transfer": "Design a small transport app feature that uses two threads, stating what each thread does, what data they share, what stays private, and one race that could occur if sharing is unguarded. Then argue whether separate processes would be safer for that feature, considering crash impact, communication effort, and how much data must move between the parts every second.",
+    "recap": [
+      "A thread is an execution stream inside a process.",
+      "Threads share memory but keep private stacks and registers.",
+      "Unprotected multi-step updates can lose work through races.",
+      "Next, CPU scheduling decides which ready work runs."
+    ]
+  },
+  "operating-systems-4": {
+    "prerequisites": [
+      "Process states: running, ready and blocked",
+      "Basic averages and reading a timeline"
+    ],
+    "sections": [
+      {
+        "heading": "Who gets the CPU next?",
+        "explanation": "At a registration desk, one long complaint can block twenty quick stamps, yet constant switching wastes time. CPU scheduling is the OS policy for choosing which ready process runs next, and for how long. A burst is the CPU time a process needs before it blocks or finishes. Preemption means pausing a running process to switch to another. No policy wins on throughput, responsiveness, fairness and overhead at once.",
+        "checkpoint": "Why can the fastest average completion still feel unfair to users?"
+      },
+      {
+        "heading": "Metrics you must compute carefully",
+        "explanation": "Turnaround time is completion time minus arrival time: how long the job took from entering to finishing. Waiting time is turnaround minus burst: time spent ready but not running. Response time is first run time minus arrival. Averages hide extremes, so also ask whether a process starves, waiting indefinitely while others are chosen. In all traces below, P1 arrives at 0 with burst 6, P2 at 2 with burst 4, and P3 at 4 with burst 2.",
+        "code": "Process  Arrival  Burst\nP1       0        6\nP2       2        4\nP3       4        2"
+      },
+      {
+        "heading": "FCFS and SJF traces",
+        "explanation": "First come, first served (FCFS) runs jobs in arrival order without preemption. Shortest job first (SJF) here is nonpreemptive: when the CPU frees, it picks the ready job with smallest burst. At time 0 only P1 exists, so both start P1. FCFS then runs P2 before P3, while SJF picks short P3 at time 6. SJF improves both averages here, but future bursts are rarely known exactly, and long jobs can starve.",
+        "code": "FCFS: | P1 0-6 | P2 6-10 | P3 10-12 |\nFCFS waiting: P1 0, P2 4, P3 6; average 3.33\nFCFS turnaround: P1 6, P2 8, P3 8; average 7.33\nSJF:  | P1 0-6 | P3 6-8 | P2 8-12 |\nSJF waiting: P1 0, P2 6, P3 2; average 2.67\nSJF turnaround: P1 6, P2 10, P3 4; average 6.67"
+      },
+      {
+        "heading": "Round robin and the quantum trade-off",
+        "explanation": "Round robin (RR) gives each ready process a fixed quantum, then preempts it and moves to the next. Below, quantum is 2, and new arrivals join the queue before a preempted process rejoins. RR lets P3 finish at 8 instead of 12 under FCFS, but average waiting rises to 4.00. A very small quantum increases context-switch overhead: saving and restoring state consumes CPU. A huge quantum makes RR behave like FCFS.",
+        "code": "RR q=2: |P1 0-2|P2 2-4|P1 4-6|P3 6-8|P2 8-10|P1 10-12|\nRR waiting: P1 6, P2 4, P3 2; average 4.00\nRR turnaround: P1 12, P2 8, P3 4; average 8.00",
+        "checkpoint": "What happens to overhead and responsiveness as the quantum shrinks toward zero?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Checking one waiting time by hand",
+        "prompt": "Under FCFS above, verify P3 waiting and turnaround times from first principles.",
+        "reasoning": [
+          "P3 arrives at 4 and completes at 12, so turnaround is 12 minus 4, which is 8.",
+          "Its burst is 2, so waiting is turnaround 8 minus burst 2, which is 6.",
+          "On the trace, P3 waits from 4 to 10 before running, also 6 units."
+        ],
+        "solution": "P3 turnaround 8, waiting 6 under FCFS.",
+        "result": "Two methods agree: formula and timeline.",
+        "whyItWorks": "Waiting excludes both time before arrival and time actually running."
+      },
+      {
+        "title": "Spot and fix: smaller quantum is always better",
+        "prompt": "A student proposes quantum 0.001 so every app feels instant. Find the flaw.",
+        "reasoning": [
+          "Each switch costs real CPU time for saving state and disturbing caches.",
+          "With a tiny quantum, switches dominate and useful progress per slice shrinks.",
+          "Responsiveness improves only until overhead eats the benefit."
+        ],
+        "solution": "Choose a quantum large enough to amortise switch cost, small enough for responsiveness.",
+        "result": "Scheduling is a trade-off, not a race to the smallest slice.",
+        "whyItWorks": "It counts the scheduler own cost, which the original claim ignored."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Using the same three processes, which policy would you pick for a hostel kiosk where quick balance checks must feel responsive, and what do you sacrifice?",
+        "hints": [
+          "Compare P3 completion under FCFS, SJF and RR.",
+          "SJF has the best averages here but needs burst knowledge.",
+          "RR bounds how long a ready job waits for a first slice."
+        ],
+        "solution": "RR is defensible for responsiveness: P3 finishes at 8 and no job waits long for a slice, at the cost of higher average waiting, 4.00, and switch overhead.",
+        "explanation": "The right policy depends on the metric users feel, not only the smallest average."
+      }
+    ],
+    "misconceptions": [
+      "Waiting time includes time before arrival: it counts only ready time after arrival.",
+      "SJF is always implementable exactly: future burst lengths are usually estimated, not known.",
+      "Round robin always lowers average waiting: here it raised it while improving responsiveness."
+    ],
+    "transfer": "Invent three jobs with arrival and burst times for a clinic printer queue, draw FCFS and round robin traces, and compute every waiting and turnaround time plus both averages. Recommend a policy for urgent referral letters versus routine reports, explaining fairness and starvation risk.",
+    "recap": [
+      "Turnaround is completion minus arrival; waiting is turnaround minus burst.",
+      "FCFS is simple, SJF favours short jobs, RR favours responsiveness.",
+      "In our trace, SJF averaged 2.67 waiting; RR averaged 4.00.",
+      "Next, synchronisation protects shared data from races."
+    ]
+  },
+  "operating-systems-5": {
+    "prerequisites": [
+      "Threads, shared memory and race conditions",
+      "Queues and producer-consumer style thinking"
+    ],
+    "sections": [
+      {
+        "heading": "The last seat sold twice",
+        "explanation": "Two students tap book at the same moment for the last seat on a campus shuttle. Both requests read seats left as 1, both pass the check, and both receive confirmations. Synchronisation is the coordination that prevents concurrent threads from corrupting shared state or violating rules. The fix is not hoping requests arrive politely; it is making check-and-book indivisible. Similar races affect shop stock, wallet balances, and clinic appointment slots, anywhere a decision and an update must agree.",
+        "checkpoint": "Which two steps must not be separated by another booking?"
+      },
+      {
+        "heading": "Critical sections and mutexes",
+        "explanation": "A critical section is code that accesses shared data and must not run concurrently with other critical sections for that data. A mutex, short for mutual exclusion lock, allows only one holder at a time: a thread locks it, enters, then unlocks. Others wait. A mutex provides mutual exclusion. Keep critical sections short, never wait for slow network inside one if avoidable, and always unlock, including on error paths, or every later thread blocks behind a lock nobody releases.",
+        "code": "lock(seat_mutex)\nif seats_left > 0:\n    seats_left = seats_left - 1\n    booked = True\nunlock(seat_mutex)"
+      },
+      {
+        "heading": "Semaphores and bounded queues",
+        "explanation": "A semaphore is a counter with wait and signal operations, used to limit how many threads use a resource or to signal that items exist. In a bounded queue, a producer adds orders and a consumer processes them, with fixed capacity. Two semaphores help: empty slots and full slots, plus a mutex for the queue itself. This stops a fast producer overrunning memory and stops consumers reading from an empty queue, common in print spoolers and message pipelines.",
+        "code": "Producer: wait(empty); lock(m); enqueue(item); unlock(m); signal(full)\nConsumer: wait(full); lock(m); item = dequeue(); unlock(m); signal(empty)",
+        "checkpoint": "Why does the queue still need a mutex when semaphores exist?"
+      },
+      {
+        "heading": "Condition variables and waiting well",
+        "explanation": "A condition variable lets a thread sleep until another thread signals that some condition may now hold, such as a seat becoming free. The waiting thread must recheck the condition in a loop after waking, because another thread may take the seat first, and some systems allow spurious wakeups. Busy-waiting, repeatedly checking in a tight loop, wastes CPU and battery, so sleeping waits are preferred for anything beyond very short spins. Correct waiting is part of correctness, not just efficiency."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Fixing the seat-booking race",
+        "prompt": "Rewrite the double-sale booking so exactly one student gets the last seat.",
+        "reasoning": [
+          "The shared data is seats_left, and the rule is never sell below zero.",
+          "Reading, checking and decrementing must happen inside one critical section.",
+          "Confirmation messages can be sent after unlocking to keep the section short."
+        ],
+        "solution": "Lock, check seats_left, decrement if positive, record outcome, unlock, then notify.",
+        "result": "The second thread sees seats_left as 0 and is refused or waitlisted.",
+        "whyItWorks": "Serialising the decision makes the second check observe the first booking."
+      },
+      {
+        "title": "Spot and fix: lock only the write",
+        "prompt": "A student locks only the decrement line, leaving the seats check outside the lock. Why does the race remain?",
+        "reasoning": [
+          "Both threads can still read seats_left as 1 before either locks.",
+          "The lock then serialises two decrements based on stale decisions.",
+          "Protection must cover the whole check-and-update sequence, not one line."
+        ],
+        "solution": "Move the check inside the same critical section as the decrement.",
+        "result": "Decisions are made on current data, so overselling stops.",
+        "whyItWorks": "Atomicity must cover the invariant, the rule that seats never go negative."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A hostel laundry app allows 3 machines. Design synchronisation so a fourth user waits instead of overbooking.",
+        "hints": [
+          "A counting semaphore starting at 3 fits a limited pool.",
+          "Wait before starting a wash, signal when the machine frees.",
+          "Consider fairness: who wakes first when a machine frees?"
+        ],
+        "solution": "Use a semaphore initialised to 3: wait to claim a machine, signal on completion. A queue adds fairness if order matters.",
+        "explanation": "Counting semaphores model pools, while mutexes model single-owner sections."
+      }
+    ],
+    "misconceptions": [
+      "A mutex makes code faster: it makes shared access correct, sometimes at a speed cost.",
+      "Locking any one line fixes a race: the whole invariant must be inside the section.",
+      "Signals guarantee the condition holds: woken threads must recheck before acting."
+    ],
+    "transfer": "Pick a shared resource in a shop or clinic system, state the invariant that must never break, and write pseudocode using a mutex, semaphore, or condition variable that protects it. Show a two-thread interleaving that breaks the system without your design, then trace the same interleaving with your design and explain where the second thread waits and what it observes on waking.",
+    "recap": [
+      "Races break invariants when decisions use stale shared data.",
+      "A mutex provides mutual exclusion around a critical section.",
+      "Semaphores count resources; condition variables wait for state changes.",
+      "Next, deadlocks show how locking itself can freeze a system."
+    ]
+  },
+  "operating-systems-6": {
+    "prerequisites": [
+      "Mutexes, critical sections and shared resources",
+      "Directed graphs: nodes, edges and cycles"
+    ],
+    "sections": [
+      {
+        "heading": "Two clerks, two keys, no progress",
+        "explanation": "One hostel clerk holds the store key and waits for the ledger; another holds the ledger and waits for the store key. Neither can proceed, and neither will release what they hold. A deadlock is a state where a set of processes or threads each wait for a resource held by another in the set, so none can progress. In software this freezes transfers, bookings and database updates, often only under load, which makes it hard to reproduce in quiet testing.",
+        "checkpoint": "Why will waiting longer not resolve a true deadlock?"
+      },
+      {
+        "heading": "The four necessary conditions",
+        "explanation": "Deadlock needs four conditions together. Mutual exclusion: a resource can be held by only one thread at a time. Hold and wait: a thread holds some resources while requesting more. No preemption: resources cannot be forcibly taken away safely. Circular wait: threads form a cycle of waiting on each other. Remove any one condition and deadlock cannot occur. Prevention strategies each attack a chosen condition, trading convenience or performance for a guarantee.",
+        "checkpoint": "Which condition does releasing all locks before retrying attack?"
+      },
+      {
+        "heading": "Wait-for graphs",
+        "explanation": "A wait-for graph draws an edge from a waiting thread to the holder of the resource it wants. A cycle in this graph signals deadlock when each resource has a single instance. Suppose transfer A locks account 1 then wants account 2, while transfer B locks account 2 then wants account 1. Edges A to B and B to A form a cycle. Detection systems build such graphs periodically, then abort or roll back a chosen victim to break the cycle.",
+        "code": "A holds account1, waits for account2 (held by B)\nB holds account2, waits for account1 (held by A)\nWait-for edges: A -> B, B -> A  (cycle = deadlock)"
+      },
+      {
+        "heading": "Prevention, avoidance and detection",
+        "explanation": "Consistent lock ordering prevents circular wait: every thread acquires locks in the same global order, for example lower account number first, so cycles cannot form. Other prevention options include acquiring all locks at once, or timing out and retrying, though retries can livelock if threads repeatedly collide. Avoidance, such as the Banker algorithm, grants requests only if a safe completion order still exists, but needs advance maximum claims. Detection allows deadlock, finds cycles, and recovers by aborting a victim, suitable when deadlock is rare."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Ordering two account locks",
+        "prompt": "Transfers between accounts 7 and 3 deadlock. Apply lock ordering to fix them.",
+        "reasoning": [
+          "Define one global order: always lock the lower account number first.",
+          "Both transfer directions then lock account 3 before account 7.",
+          "The second transfer waits holding nothing the first needs, so no cycle forms."
+        ],
+        "solution": "Sort account ids and lock in ascending order for every transfer.",
+        "result": "Circular wait is impossible for these locks.",
+        "whyItWorks": "A cycle would require acquiring a lower lock after a higher one somewhere, which the rule forbids."
+      },
+      {
+        "title": "Spot and fix: add a third lock",
+        "prompt": "A student fixes a deadlock by adding another mutex around one transfer only. Why is this unreliable?",
+        "reasoning": [
+          "The other path can still acquire the original locks in the opposite order.",
+          "Extra locks add new hold-and-wait combinations and new possible cycles.",
+          "A fix must impose one discipline on every path that takes these locks."
+        ],
+        "solution": "Apply the same global lock ordering everywhere the accounts are locked together.",
+        "result": "All paths agree, so circular wait cannot arise.",
+        "whyItWorks": "Deadlock freedom is a system-wide property, not a local patch."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A printer service holds the paper-tray lock and waits for the network lock; an update service does the reverse. Name the four conditions and propose a prevention.",
+        "hints": [
+          "Each lock is exclusive and held while waiting for the other.",
+          "Neither service releases its lock, and edges form a cycle.",
+          "Ordering both acquisitions the same way breaks circular wait."
+        ],
+        "solution": "Mutual exclusion, hold and wait, no preemption and circular wait all hold. Require both services to lock network before paper tray, or acquire both atomically.",
+        "explanation": "Naming the conditions points directly at which one your prevention removes."
+      }
+    ],
+    "misconceptions": [
+      "Deadlock means the program is merely slow: deadlocked threads make no progress at all.",
+      "Timeouts prove deadlock freedom: they recover, but repeated collisions can livelock.",
+      "One careful function prevents deadlock: every locking path must follow the discipline."
+    ],
+    "transfer": "Describe a three-thread deadlock in a transport or clinic system, draw its wait-for edges in text, and verify the cycle exists. Then choose prevention, avoidance, or detection for that system and defend the choice using how often contention occurs, whether maximum resource needs are known in advance, and what aborting a victim would cost real users mid-transaction.",
+    "recap": [
+      "Deadlock is circular waiting with no possible progress.",
+      "Four conditions must hold together for deadlock to occur.",
+      "Consistent lock ordering prevents circular wait.",
+      "Next, memory management protects and divides RAM."
+    ]
+  },
+  "operating-systems-7": {
+    "prerequisites": [
+      "Process address spaces and isolation",
+      "Binary units: bytes, kilobytes and powers of two"
+    ],
+    "sections": [
+      {
+        "heading": "Two apps, one address, no clash",
+        "explanation": "Your banking app and a game may both use virtual address 10000, yet neither sees the other data. A virtual address is the address a process uses; a physical address is the actual location in RAM. The OS and memory hardware translate between them for every access. This lets each process enjoy a private, tidy address space starting near zero, while the OS places its pieces wherever physical memory is free. Without translation, programs would collide and corrupt each other constantly.",
+        "checkpoint": "Why can two processes safely use the same virtual address?"
+      },
+      {
+        "heading": "Pages, frames and translation",
+        "explanation": "Memory is divided into fixed-size pages in virtual space and frames in physical space. Page sizes vary by system; 4096 bytes is a common example. A page table maps each virtual page to a frame, with permission bits. To translate, split the virtual address into page number and offset within the page. The offset stays unchanged; only the page number is replaced by the frame number. Hardware caches recent translations in a TLB, a small fast lookup cache, to avoid slowing every access.",
+        "code": "Page size 4096 bytes; virtual address 10000\nPage number = 10000 / 4096 = 2 (integer division)\nOffset = 10000 - 2 x 4096 = 1808\nIf page 2 maps to frame 5:\nPhysical address = 5 x 4096 + 1808 = 22288"
+      },
+      {
+        "heading": "Allocation and protection",
+        "explanation": "When a process needs more memory, the OS allocates frames and updates its page table; freeing returns frames for reuse. Protection comes from page table entries: pages can be read-only, non-executable, or absent, so a stray write triggers a fault the OS can handle, often by terminating the offending process. Code pages are commonly read and execute but not write, which blocks some attacks that try to modify instructions. The same virtual address in two processes maps to different physical pages, so isolation is enforced by translation itself.",
+        "checkpoint": "What should happen when a process writes to a read-only code page?"
+      },
+      {
+        "heading": "Fragmentation: wasted gaps",
+        "explanation": "Fragmentation is memory wasted because free space is in unusable pieces or partly filled units. External fragmentation means total free memory is enough, but no single contiguous block fits a request, like hostel rooms scattered across floors when a group needs adjoining rooms. Paging largely removes external fragmentation because any frame can hold any page. Internal fragmentation remains: the last page of a region may be partly unused, wasting on average about half a page per region. Larger pages reduce table size but raise internal waste."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Translating an address step by step",
+        "prompt": "With 4096-byte pages, virtual address 10000 maps page 2 to frame 5. Find the physical address.",
+        "reasoning": [
+          "Divide 10000 by 4096: page number 2, remainder offset 1808.",
+          "Replace page 2 with frame 5, keeping offset 1808 unchanged.",
+          "Physical address is 5 times 4096 plus 1808, which equals 22288."
+        ],
+        "solution": "Physical address 22288.",
+        "result": "Only the page part changes; the offset is preserved.",
+        "whyItWorks": "Pages and frames are the same size, so position within the unit is identical."
+      },
+      {
+        "title": "Spot and fix: same address, same data",
+        "prompt": "A student claims two apps using address 10000 must share that memory. Correct the claim.",
+        "reasoning": [
+          "Address 10000 is virtual, interpreted through each process own page table.",
+          "The tables can map page 2 to different frames for the two processes.",
+          "Sharing happens only if the OS deliberately maps the same frame into both."
+        ],
+        "solution": "Same virtual address normally means different physical pages per process.",
+        "result": "Private address spaces coexist without collision.",
+        "whyItWorks": "Translation is per process, so identical inputs can resolve differently."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A phone with little RAM runs a browser and a music app. Explain how paging and protection keep them apart, and what happens if the browser writes outside its memory.",
+        "hints": [
+          "Each process has its own page table mapping to separate frames.",
+          "Invalid or read-only entries cause a fault on bad access.",
+          "The OS can kill the faulty process while music continues."
+        ],
+        "solution": "Separate page tables map each app to its own frames. A write outside valid writable pages faults, and the OS typically terminates the browser only.",
+        "explanation": "Protection is checked during translation, on every access, by hardware and OS together."
+      }
+    ],
+    "misconceptions": [
+      "Virtual memory means fake memory: it is a real addressing layer over physical RAM and storage.",
+      "Page tables are consulted slowly for every byte: TLB caching makes translation fast in practice.",
+      "Free memory total guarantees allocation: fragmentation can leave no suitable block."
+    ],
+    "transfer": "Assume 4096-byte pages and a process whose page 0 maps to frame 9, page 1 to frame 3, and page 2 is not present. Translate virtual addresses 100, 5000 and 9000, showing page, offset and physical address or the fault that occurs. Then explain what the OS might do on the fault, and why another process using address 100 is unaffected by this process mappings.",
+    "recap": [
+      "Virtual addresses are translated per process into physical addresses.",
+      "Pages map to frames; the offset within a page is unchanged.",
+      "Protection bits in page tables enforce isolation on every access.",
+      "Next, virtual memory uses storage when RAM is not enough."
+    ]
+  },
+  "operating-systems-8": {
+    "prerequisites": [
+      "Pages, frames, page tables and translation",
+      "Disk storage is far slower than RAM"
+    ],
+    "sections": [
+      {
+        "heading": "More apps than RAM",
+        "explanation": "You switch from a lecture PDF to a browser to a chat app, and each returns exactly as you left it, even though phone RAM cannot hold everything at full size. Virtual memory lets the OS keep some pages on storage and load them when needed, so total virtual space can exceed RAM. The trick works because programs use a small portion of their memory at any moment, a pattern called locality. When locality fails, performance collapses, as later sections show.",
+        "checkpoint": "What property of program behaviour makes virtual memory practical?"
+      },
+      {
+        "heading": "Page faults and replacement",
+        "explanation": "A page fault occurs when a process accesses a page not currently in RAM. The OS loads it from storage, possibly evicting another page to free a frame, then restarts the instruction. Not every fault means disk access: some are resolved by allocating a fresh zero page or fixing permissions. Replacement policy chooses the victim page. FIFO evicts the oldest loaded page; LRU evicts the least recently used page, betting recent use predicts near-future use. Real systems approximate LRU because exact tracking is costly.",
+        "checkpoint": "Why might a page fault be cheap sometimes and expensive other times?"
+      },
+      {
+        "heading": "FIFO versus LRU on one trace",
+        "explanation": "Take reference string 7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2 with 3 frames, starting empty. FIFO faults on 7, 0, 1, 2, 3, 0, 4, 2, 3, 0: that is 10 faults, with hits only on the second 0 and final 3 and 2. LRU faults on 7, 0, 1, 2, 3, 4, 2, 3, 0: 9 faults, because keeping recently used 0 avoids one reload. LRU wins here, but no policy wins on every string.",
+        "code": "Reference: 7 0 1 2 0 3 0 4 2 3 0 3 2   Frames: 3\nFIFO faults: 10   hits: 3\nLRU  faults: 9    hits: 4\nBelady anomaly check (FIFO): string 1 2 3 4 1 2 5 1 2 3 4 5\n  3 frames: 9 faults    4 frames: 10 faults"
+      },
+      {
+        "heading": "Working set and thrashing",
+        "explanation": "The working set is the set of pages a process actively uses over a recent window. If RAM holds the working sets of running processes, faults are occasional. Thrashing is the collapse where processes spend more time paging pages in and out than doing useful work, because combined working sets exceed available frames. The cure is counterintuitive: run fewer processes at once, add RAM, or reduce memory demand. Belady anomaly, verified in the trace above, shows FIFO can fault more with more frames on some strings, so intuition needs checking."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Counting LRU faults carefully",
+        "prompt": "For the reference string above with 3 frames, explain why LRU faults 9 times while FIFO faults 10.",
+        "reasoning": [
+          "Both fault on the first four distinct pages as frames fill and turn over.",
+          "LRU keeps page 0 because it was reused, so its later reference hits.",
+          "FIFO evicts by load order regardless of reuse, forcing an extra reload of 0."
+        ],
+        "solution": "LRU 9 faults, FIFO 10 faults on this string.",
+        "result": "Recency information saved one disk load here.",
+        "whyItWorks": "Locality means recently used pages are likelier to be needed again soon."
+      },
+      {
+        "title": "Spot and fix: more frames always help",
+        "prompt": "A student says adding frames can never increase page faults. Use the verified numbers to correct this.",
+        "reasoning": [
+          "For FIFO on string 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5, 3 frames give 9 faults.",
+          "The same string with 4 frames gives 10 faults under FIFO.",
+          "This Belady anomaly is specific to FIFO-style policies; LRU does not show it."
+        ],
+        "solution": "More frames usually help, but FIFO can fault more, as 9 rising to 10 proves.",
+        "result": "Policy behaviour must be verified, not assumed.",
+        "whyItWorks": "FIFO eviction order changes with capacity in ways that can discard soon-needed pages."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A hostel laptop slows to a crawl when a browser, IDE and video call run together, disk light constantly on. Diagnose and propose two remedies.",
+        "hints": [
+          "Constant disk activity with many apps suggests paging, not CPU limits.",
+          "Combined working sets likely exceed RAM, causing thrashing.",
+          "Closing apps or adding RAM both restore headroom."
+        ],
+        "solution": "Likely thrashing: working sets exceed frames, so pages cycle through storage. Close or suspend some apps, reduce tabs, or add RAM.",
+        "explanation": "The symptom pattern, many programs plus constant paging I/O, matches thrashing precisely."
+      }
+    ],
+    "misconceptions": [
+      "Every page fault reads from disk: some faults are resolved in memory, such as fresh pages.",
+      "Swap space is as good as RAM: storage is far slower, so heavy paging destroys responsiveness.",
+      "Thrashing means the CPU is too weak: it is a memory shortage pattern, fixed by demand or capacity."
+    ],
+    "transfer": "Create a reference string of at least ten page numbers, run FIFO and LRU by hand with 3 frames, and show frame contents after each reference with fault or hit marked. State both fault totals, explain which pages each policy protected or sacrificed, and connect the result to locality in a real app you use, noting one workload where your winning policy might lose.",
+    "recap": [
+      "Virtual memory loads pages on demand, relying on locality.",
+      "FIFO evicts oldest loaded; LRU evicts least recently used.",
+      "On our string, FIFO faulted 10 times and LRU 9 times.",
+      "Next, file systems organise persistent data on storage."
+    ]
+  },
+  "operating-systems-9": {
+    "prerequisites": [
+      "Storage devices, blocks and RAM versus disk",
+      "Files and folders from everyday computer use"
+    ],
+    "sections": [
+      {
+        "heading": "Finding one receipt among thousands",
+        "explanation": "A shop keeps years of receipts, stock records and photos on one drive, and expects any file back in seconds, even after power cuts. A file system is the OS component that organises persistent storage into named files and directories, tracks where their data blocks live, and enforces access rules. Raw storage is just numbered blocks; the file system gives those blocks meaning, structure and safety. Without it, every app would manage disk layout itself and collide with others.",
+        "checkpoint": "What does a file system add beyond raw storage blocks?"
+      },
+      {
+        "heading": "Names, directories and metadata",
+        "explanation": "A directory maps names to file records, forming the familiar folder tree; a path is a route through directories to a file. Metadata is data about a file: size, owner, permissions, timestamps, and pointers to its data blocks. Metadata describes size, timestamps and permissions, among other facts. Renaming a file usually changes a directory entry, not the data. Two names can sometimes point to the same file record through links, so deleting one name may not delete the data while other links remain.",
+        "checkpoint": "Why can renaming a huge video be nearly instant?"
+      },
+      {
+        "heading": "Allocation: where blocks live",
+        "explanation": "Allocation decides which storage blocks hold a file data. Contiguous allocation places blocks together for fast sequential reads but suffers external fragmentation as files grow. Linked allocation chains blocks, flexible but slow for random access. Indexed allocation keeps a record of block pointers, balancing growth and direct access, as in Unix-style inodes, the per-file metadata records. Modern file systems add extents, runs of contiguous blocks, plus caches that keep hot data in RAM. Free-space tracking ensures blocks are reused without being double-assigned."
+      },
+      {
+        "heading": "Durability and journaling",
+        "explanation": "Durability means data acknowledged as saved survives crashes and power loss. Writing is risky mid-update: a crash between updating a directory and writing data can leave corruption. Journaling records intended changes in a log first, so after a crash the file system can replay or discard incomplete operations and return to a consistent state. Journaling protects structure, but an app that needs its own data safe must still flush writes and design for partial records, for example writing a new file then renaming it over the old."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Reading metadata like an investigator",
+        "prompt": "A stock file shows size 2 MB, modified yesterday, owner manager, permissions read-only for staff. What does each fact tell you?",
+        "reasoning": [
+          "Size tells storage used and expected transfer time, not content quality.",
+          "Modification time helps judge whether records are current.",
+          "Owner and permissions decide who may change the file, regardless of who can see its name."
+        ],
+        "solution": "Metadata describes the file and its access rules without opening its contents.",
+        "result": "You can audit freshness and access before reading a single record.",
+        "whyItWorks": "The file system maintains these facts centrally for every file."
+      },
+      {
+        "title": "Spot and fix: delete erases instantly",
+        "prompt": "A student deletes a sensitive file and assumes its data is immediately gone from the drive. Correct this.",
+        "reasoning": [
+          "Deletion usually removes the directory entry and marks blocks free.",
+          "Old bytes may remain until blocks are reused and overwritten.",
+          "Sensitive disposal needs secure erase tools or encryption with key destruction."
+        ],
+        "solution": "Delete removes the name and frees blocks; data may persist until overwritten.",
+        "result": "Deleted is not the same as unrecoverable.",
+        "whyItWorks": "File systems optimise for speed, not forensic erasure, by default."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Power fails while a clinic app saves a patient record. Explain how journaling helps, and one extra step the app should take.",
+        "hints": [
+          "The journal lets the file system restore a consistent structure after reboot.",
+          "Structure consistency does not guarantee the newest record content survived.",
+          "Write to a temporary file, flush, then rename for atomic replacement."
+        ],
+        "solution": "Journaling replays or discards partial metadata updates. The app should write a new file, flush it to storage, then rename over the old record.",
+        "explanation": "Layered safety works: file system protects structure, app protocol protects record meaning."
+      }
+    ],
+    "misconceptions": [
+      "Folders physically contain files like boxes: directories are name mappings to records.",
+      "A file extension guarantees content type: it is a naming hint, not proof.",
+      "Journaling means no data loss ever: recent unflushed writes can still be lost."
+    ],
+    "transfer": "Choose a folder on your phone or laptop and describe five files by name, size, modified time and likely owner or sharing status, without opening them. Then explain which allocation style would suit a huge video file versus thousands of tiny notes, how journaling would treat a crash during a rename, and what you would do before selling the device to protect deleted personal files.",
+    "recap": [
+      "File systems turn raw blocks into named, protected files.",
+      "Metadata records size, timestamps, permissions and block locations.",
+      "Allocation balances growth, speed and fragmentation.",
+      "Next, permissions decide who may do what to files."
+    ]
+  },
+  "operating-systems-10": {
+    "prerequisites": [
+      "Files, directories and metadata",
+      "Users, groups and shared computers"
+    ],
+    "sections": [
+      {
+        "heading": "The shop computer everyone shares",
+        "explanation": "A shop computer holds stock records, staff messages and the owner bank documents, but cashiers only need the sales app. Permissions are rules the OS checks before allowing an account or process to read, write or execute a file or use a device. Least privilege means granting only the access a task truly needs, for only as long as needed. It is the safest default because mistakes and attacks inherit the same limits as the account they run under.",
+        "checkpoint": "What access does a cashier need, and what should stay out of reach?"
+      },
+      {
+        "heading": "Unix mode bits and the numeric form",
+        "explanation": "Unix-style permissions give three classes: owner, group and others, each with read, write and execute bits. Read is worth 4, write 2, execute 1, and each class digit is their sum. Mode 640 means owner 6, read plus write; group 4, read only; others 0, nothing: written rw-r-----. Mode 755 means owner 7, read write execute; group 5, read execute; others 5: rwxr-xr-x, typical for a program everyone may run but only the owner may change. For directories, execute means permission to access entries inside.",
+        "code": "r=4  w=2  x=1\n640 = rw- r-- ---  (owner read/write, group read, others none)\n755 = rwx r-x r-x  (owner all, group read/execute, others read/execute)\n600 = rw- --- ---  (private file, owner only)"
+      },
+      {
+        "heading": "ACLs and finer control",
+        "explanation": "Access control lists (ACLs) extend basic mode bits by naming specific users or groups and their allowed actions on a file. A clinic can let doctors read records, nurses add notes, and auditors read logs, without forcing everyone into one group. ACLs add flexibility and audit detail, but also complexity: overlapping rules can surprise administrators. Review who actually has access, not who was intended, especially after staff changes. Inherited permissions from parent folders are a common source of accidental exposure.",
+        "checkpoint": "When do mode bits become too coarse for a real team?"
+      },
+      {
+        "heading": "Running as administrator",
+        "explanation": "An administrator or root account can bypass most permission checks, install software, and change system files. Running daily work as admin means any malware, buggy script or careless delete runs with those powers too. Safer practice is a normal account for daily work, elevating only for specific tasks, with strong authentication. Least privilege is safest because a compromised low-privilege app can damage only what it could already reach, turning a potential disaster into a contained incident."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choosing modes for two files",
+        "prompt": "Pick modes for a private exam-marking file shared read-only with a department group, and a public script.",
+        "reasoning": [
+          "Marking file: owner read/write is 6, group read is 4, others none is 0, giving 640.",
+          "Public script: owner all is 7, group and others read/execute is 5 each, giving 755.",
+          "Neither file grants write access beyond the owner."
+        ],
+        "solution": "Marking file 640, public script 755.",
+        "result": "Sharing is deliberate, and modification stays with owners.",
+        "whyItWorks": "Each digit is computed from 4, 2 and 1 for exactly the rights intended."
+      },
+      {
+        "title": "Spot and fix: make it 777 to end errors",
+        "prompt": "A student fixes a permission error by setting a grades file to 777. Explain the danger and a better fix.",
+        "reasoning": [
+          "777 grants read, write and execute to owner, group and everyone else.",
+          "Any account or compromised app could alter grades undetected.",
+          "Diagnose the actual need: usually correct owner, group, or one added right."
+        ],
+        "solution": "Set the narrowest mode that works, such as 640 with the right group.",
+        "result": "The error is fixed without opening the file to the world.",
+        "whyItWorks": "Least privilege solves the task while minimising blast radius."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A hostel notice script must be runnable by all students but editable only by the warden. The notice data file should be warden-only. Give both modes.",
+        "hints": [
+          "Runnable by all, writable by owner only matches 755.",
+          "Warden-only read/write matches 600.",
+          "Check each digit against read 4, write 2, execute 1."
+        ],
+        "solution": "Script 755, data file 600.",
+        "explanation": "Programs often need broad execute rights while their data stays private; separate the two."
+      }
+    ],
+    "misconceptions": [
+      "Permissions only stop hackers: they also contain accidents by trusted users and buggy apps.",
+      "Execute on a directory means running it: it means accessing entries within it.",
+      "Hiding a file protects it: obscurity is not an access check."
+    ],
+    "transfer": "List five files or folders in a small business system, assign each an owner, a group, and a numeric mode, and justify every digit using least privilege. Include one case where an ACL beats mode bits, one account that should not be administrator, and a review step you would run monthly to catch access that staff changes have made inappropriate or dangerously broad.",
+    "recap": [
+      "Least privilege grants only the access a task needs.",
+      "Mode digits sum read 4, write 2 and execute 1 per class.",
+      "640 is rw-r-----; 755 is rwxr-xr-x.",
+      "Next, system calls are how apps request OS services."
+    ]
+  },
+  "operating-systems-11": {
+    "prerequisites": [
+      "Kernel, user space and process isolation",
+      "Basic Python file reading with open and read"
+    ],
+    "sections": [
+      {
+        "heading": "Why apps cannot touch the disk directly",
+        "explanation": "A transport app wants to save a ticket, but letting it write raw disk blocks would let it overwrite another app data or the OS itself. A system call is the controlled interface through which a user-space process requests a kernel service, such as reading a file, allocating memory, or sending network data. Apps use system calls because only the kernel has the privilege and knowledge to perform these operations safely, checking permissions and coordinating shared hardware.",
+        "checkpoint": "What could go wrong if apps wrote disk blocks directly?"
+      },
+      {
+        "heading": "User mode, kernel mode and the crossing",
+        "explanation": "CPUs provide privilege levels. In user mode, code cannot execute sensitive instructions or access kernel memory. In kernel mode, the OS can control hardware and all memory. A system call is a deliberate, narrow crossing: the process places a call number and arguments in agreed locations and traps into the kernel, which validates everything before acting. The kernel returns a result or an error code, and the process resumes in user mode. The crossing costs more than a normal function call, so libraries buffer data to reduce crossings.",
+        "checkpoint": "Why does the kernel distrust arguments from user programs?"
+      },
+      {
+        "heading": "Tracing Python open and read",
+        "explanation": "When Python code opens a file, the language runtime and standard library prepare buffers and call library wrappers, which issue system calls such as open, then read, then close, though exact names and counts vary by OS, library version and buffering. Conceptually: the kernel checks the path and permissions, creates a file descriptor, a small integer handle for the open file, copies requested bytes into the process buffer on read, and releases the handle on close. Your Python code sees text or bytes, never disk blocks.",
+        "code": "data = open('tickets.txt').read()\n# Conceptually: wrapper -> open syscall -> descriptor\n# read syscall -> bytes copied to process buffer\n# close syscall -> descriptor released\n# Exact calls vary by OS and buffering"
+      },
+      {
+        "heading": "Validation and error handling",
+        "explanation": "The kernel validates pointers, lengths, permissions and descriptor ownership on every call, because user programs may be buggy or hostile. A bad pointer must produce an error, not a kernel crash; a process must not read another process descriptor by guessing numbers. Applications must check return values: files may be missing, disks full, networks down. Ignoring errors turns small failures into corrupt records. Well-designed wrappers raise exceptions or return clear errors so the failure is handled where context exists."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Following a ticket save",
+        "prompt": "Trace saving a ticket file from app code to disk at a conceptual level.",
+        "reasoning": [
+          "The app calls a library write function with data in its own memory.",
+          "The wrapper issues a write system call; the kernel checks descriptor and permissions.",
+          "The kernel copies data into its buffers and schedules disk writes, returning bytes written or an error."
+        ],
+        "solution": "App, wrapper, system call, kernel validation, buffered disk write, result returned.",
+        "result": "The app never touches hardware, yet its data reaches storage.",
+        "whyItWorks": "Each layer adds convenience above and control below the boundary."
+      },
+      {
+        "title": "Spot and fix: system calls are just functions",
+        "prompt": "A student says a system call is an ordinary function call into a shared library. Correct this.",
+        "reasoning": [
+          "Library functions run in user mode inside the process own address space.",
+          "A system call traps into kernel mode with higher privilege.",
+          "The kernel validates requests and can refuse them; a library cannot enforce that alone."
+        ],
+        "solution": "Wrappers are functions; the system call itself crosses into the kernel.",
+        "result": "The privilege boundary is the defining feature.",
+        "whyItWorks": "It explains both the safety and the extra cost of the crossing."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A clinic app tries to read a records file it has no permission for. Trace what happens and what the app should do.",
+        "hints": [
+          "The open system call reaches the kernel with a path and requested access.",
+          "Permission checks fail, so no descriptor is granted and an error returns.",
+          "The app should report access denied clearly, not retry blindly or crash."
+        ],
+        "solution": "The kernel refuses the open with a permission error. The app informs the user and logs the attempt without exposing record contents.",
+        "explanation": "Enforcement at the system-call boundary protects files even from buggy apps."
+      }
+    ],
+    "misconceptions": [
+      "System calls are slow so avoid them entirely: buffer wisely, but kernel services are unavoidable.",
+      "A file descriptor is the file itself: it is a per-process handle the kernel maps to an open file.",
+      "Successful write means data is on disk: buffering may delay durability until flush or close."
+    ],
+    "transfer": "Trace a phone app sending a message over the network at a conceptual level, naming where user mode ends, which requests cross into the kernel, what the kernel must validate, and what errors could return at each step. Then explain how buffering or batching reduces crossings, and why claiming an exact universal number of system calls for that action would be dishonest across operating systems.",
+    "recap": [
+      "System calls are the controlled door from apps to kernel services.",
+      "User mode is restricted; kernel mode controls hardware and memory.",
+      "Wrappers and buffering hide call details from application code.",
+      "Next, OS security combines these mechanisms into defence."
+    ]
+  },
+  "operating-systems-12": {
+    "prerequisites": [
+      "Permissions, least privilege and process isolation",
+      "Updates, backups and user accounts in daily use"
+    ],
+    "sections": [
+      {
+        "heading": "One stolen password, whole business?",
+        "explanation": "A small logistics firm runs bookings, payroll and customer records on a few laptops. If one phished password gives full admin access everywhere, a single mistake becomes a company-wide breach. Operating system security is the set of mechanisms and habits that limit who can do what, keep software patched, detect trouble, and recover when prevention fails. No single feature secures a system; layers matter because each layer can fail, and the next should still contain the damage.",
+        "checkpoint": "Why is one strong password not a complete security plan?"
+      },
+      {
+        "heading": "Isolation and least privilege in practice",
+        "explanation": "Process and account isolation mean a compromised browser tab or low-privilege account cannot automatically read payroll files or install system software. Restricted permissions reduce the impact of a compromise, because stolen credentials and malware inherit only the rights of the account they run under. Practical steps: separate admin accounts, unique passwords with multifactor authentication where available, screen locks, encrypted storage, and removing accounts when staff leave. Convenience shortcuts, such as shared admin logins, erase accountability exactly when you need it most.",
+        "checkpoint": "How does a normal daily account limit malware damage?"
+      },
+      {
+        "heading": "Patching and secure configuration",
+        "explanation": "Patching applies vendor fixes for known vulnerabilities; unpatched systems are attacked through holes that already have published solutions. Enable automatic updates for the OS and major apps, restart when required, and remove software nobody uses, since every installed program is potential attack surface. Secure configuration means changing defaults: disable unused services and remote access, require strong authentication, enable the firewall, and turn on disk encryption. Test major updates on one machine first in larger setups, but do not let testing become indefinite delay."
+      },
+      {
+        "heading": "Backups, monitoring and recovery testing",
+        "explanation": "Backups are copies kept separate enough that ransomware, theft or disk failure cannot destroy both original and copy; follow the spirit of multiple copies, different media, one offline or offsite. Monitoring means watching logs, login alerts and disk health so unusual behaviour is noticed early. Recovery testing means actually restoring files, and occasionally a whole system, to prove backups work before an emergency. An untested backup is a hope, not a plan, and restore time belongs in business decisions."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Hardening a shop laptop",
+        "prompt": "A shop laptop uses one shared admin account, updates postponed for months, and backups on the same drive. Produce a fix list.",
+        "reasoning": [
+          "Shared admin removes accountability and gives malware full rights, so create named normal accounts plus a separate admin.",
+          "Postponed updates leave known holes open, so enable automatic patching and restart.",
+          "Same-drive backups die with the drive or ransomware, so add an offline or cloud copy and test a restore."
+        ],
+        "solution": "Named least-privilege accounts, automatic updates, firewall and encryption on, separate tested backups.",
+        "result": "One mistake or infection is contained and recoverable.",
+        "whyItWorks": "Each fix removes a different single point of total failure."
+      },
+      {
+        "title": "Spot and fix: antivirus is enough",
+        "prompt": "A student says installed antivirus makes permissions and backups unnecessary. Correct this.",
+        "reasoning": [
+          "Antivirus misses some attacks, especially stolen credentials and unpatched holes.",
+          "Permissions limit what a successful attack can reach.",
+          "Backups provide recovery when prevention fails entirely, such as ransomware."
+        ],
+        "solution": "Keep antivirus as one layer alongside least privilege, patching and tested backups.",
+        "result": "Defence in depth replaces a single point of failure.",
+        "whyItWorks": "Layers fail independently, so combined failure is far less likely."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A clinic laptop is stolen. List protections that should already be in place and the first response steps.",
+        "hints": [
+          "Disk encryption and screen lock protect data on the device itself.",
+          "Account revocation and password changes protect connected services.",
+          "Backups determine whether clinic work continues on a replacement machine."
+        ],
+        "solution": "Encryption, strong login, least-privilege accounts and tested backups beforehand. Then revoke sessions, change passwords, notify affected parties as required, and restore onto clean hardware.",
+        "explanation": "Preparation decides whether theft is an inconvenience or a data breach."
+      }
+    ],
+    "misconceptions": [
+      "Security is a product you install once: it is ongoing patching, configuration and review.",
+      "Backups on the same machine are safe: theft and ransomware take both copies together.",
+      "Admin accounts are fine if you are careful: attacks and accidents inherit admin power too."
+    ],
+    "transfer": "Audit a real or imagined small organisation computer setup across accounts, permissions, patching, configuration, backups, monitoring and recovery testing. For each area, state the current risk, one concrete improvement, and how you would verify it worked. Rank the improvements by impact per cost, and explain which single failure, theft, ransomware or stolen password, your plan now survives best and which still worries you.",
+    "recap": [
+      "Layered defence limits damage when one control fails.",
+      "Restricted permissions reduce the impact of any compromise.",
+      "Patching, secure configuration and monitoring shrink attack surface.",
+      "This completes the operating systems sequence; revisit scheduling and paging traces for exam practice."
+    ]
+  },
+  "testing-qa-1": {
+    "prerequisites": [
+      "You can describe what a software requirement says the system should do.",
+      "You know the difference between program code, input data, and observed output."
+    ],
+    "sections": [
+      {
+        "heading": "When passing tests still disappoint students",
+        "explanation": "Course registration opens and every automated check passes, yet students with carryover courses cannot register because nobody tested that rule. Verification asks whether the product was built according to its specification, meaning the written rules and design. Validation asks whether the right product was built for real users and their actual needs. A system can pass verification against an incomplete specification and still fail validation in the registry office.",
+        "checkpoint": "Which question is validation: does the code match the rule, or does the rule solve the student problem?"
+      },
+      {
+        "heading": "Testing samples behaviour, it does not exhaust it",
+        "explanation": "Exhaustive testing means trying every possible input and state, which is rarely practical. Ten independent yes or no conditions already create 2 to the power 10, which is 1,024 combinations, before dates, amounts, devices, and existing records are considered. Testing therefore samples behaviour chosen for a reason. A passing suite is evidence for the cases actually tested, under the conditions used, not proof that no defect remains anywhere."
+      },
+      {
+        "heading": "Risk decides what deserves attention first",
+        "explanation": "Risk combines how likely a failure is with how much harm it causes. A wrong hostel bed allocation or a changed grade causes more harm than a slightly misaligned button, so it deserves earlier and deeper testing. Likelihood rises where rules are complex, code changed recently, many users compete, or past defects clustered. Risk based priority spends limited time where failure would hurt most, instead of spreading effort evenly."
+      },
+      {
+        "heading": "Every test needs an oracle",
+        "explanation": "A test oracle is the source used to decide the expected result, such as an approved rule, a worked calculation, or an older trusted version. Without an oracle, a tester can only say the screen changed, not whether it changed correctly. Distinguish a failure, the wrong behaviour observed, from a defect, the fault in code, data, or configuration that caused it. Good reports record both the observation and the rule it violates."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Prioritising hostel allocation tests",
+        "prompt": "A hostel system has one afternoon of testing before allocation. Candidate areas are bed assignment, payment status checks, room photos, and the help page.",
+        "reasoning": [
+          "Two students receiving one bed is high harm and hard to reverse.",
+          "Payment status controls eligibility, so a wrong status blocks or admits wrongly.",
+          "Photos and help text matter, but their failure rarely removes a bed."
+        ],
+        "solution": "Test bed assignment first, including the last available bed and two requests arriving together. Next test paid, unpaid, and partly paid students. Then check photos and help text briefly if time remains.",
+        "result": "The highest risk paths receive depth, while low risk pages receive only a quick check.",
+        "whyItWorks": "Priority follows likely harm, so limited time buys the most protection for students."
+      },
+      {
+        "title": "Spot and fix: the proof claim",
+        "prompt": "A developer says: all 300 tests pass, so the grade system is bug free and needs no further checking before results are released.",
+        "reasoning": [
+          "The 300 tests cover only the cases somebody chose to write.",
+          "Untested carryover, missing score, and boundary cases may still fail.",
+          "Grade errors carry high harm, so residual risk must be stated honestly."
+        ],
+        "solution": "Replace the claim with: the 300 executed tests passed for their stated cases. Before release, add checks for missing scores, grade boundaries, and carryover students, then report any area still untested.",
+        "result": "The team gets accurate evidence and a focused plan instead of false certainty.",
+        "whyItWorks": "It separates what was demonstrated from what was merely assumed."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A data bundle page charges the correct price in tests, but students say bundles expire before the advertised period. Classify the problem and propose one check.",
+        "hints": [
+          "Ask whether the code matches the written expiry rule.",
+          "Ask whether the advertised period matches student expectation.",
+          "Compare purchase time, expiry time, and remaining balance together."
+        ],
+        "solution": "Check verification by testing the coded expiry rule, then validation by comparing the rule and advert with what students were promised. Test a purchase near midnight and inspect the exact expiry timestamp shown.",
+        "explanation": "Correct charging proves one behaviour only. Expiry correctness needs its own oracle: the promised duration measured from purchase."
+      }
+    ],
+    "misconceptions": [
+      "Passing tests prove there are no bugs. They only support the tested cases and conditions.",
+      "Verification and validation are synonyms. One checks the specification, the other checks real user need.",
+      "Equal testing everywhere is fair testing. Risk based testing deliberately gives dangerous areas more attention."
+    ],
+    "transfer": "Choose a shop stock system used by a campus store. List five behaviours, rank them by likelihood and harm, and justify the top two. For each top behaviour, name the oracle you would use to decide the expected result, then state one important case your tests still would not prove.",
+    "recap": [
+      "Verification checks the specification; validation checks fitness for real users.",
+      "Testing samples behaviour because exhaustive testing is usually impractical.",
+      "Risk based priority directs effort towards likely and harmful failures.",
+      "Next, test planning turns these principles into scope, data, environments, and exit criteria."
+    ]
+  },
+  "testing-qa-2": {
+    "prerequisites": [
+      "You understand verification, validation, and risk based priority from the previous lesson.",
+      "You can name the main users and critical journeys of a small system."
+    ],
+    "sections": [
+      {
+        "heading": "Registration week exposes weak planning",
+        "explanation": "On registration morning, the test database contains no carryover students, the payment service is unavailable, and nobody agreed when the system is ready. A test plan prevents this scramble by recording scope, risks, environments, data, responsibilities, and exit criteria before execution begins. Scope states what will and will not be tested. Writing exclusions down stops silent assumptions, because an untested area is then a visible decision, not a surprise.",
+        "checkpoint": "Why is an explicit exclusion safer than simply never mentioning an area?"
+      },
+      {
+        "heading": "Environments and data are part of the test",
+        "explanation": "An environment is the hardware, software, configuration, and connected services used during testing. A result on a fast laptop with empty tables may not hold on a busy server with thousands of student records. Plan representative data: new and returning students, paid and unpaid fees, full courses, and records near limits. Also plan how data is reset, who may see it, and how production personal data is protected or replaced."
+      },
+      {
+        "heading": "Exit criteria must be checkable",
+        "explanation": "Exit criteria are the agreed conditions for ending a test phase or releasing. Actionable criteria can be checked without argument, for example: all planned critical journeys executed, no open severity one defects, and every failed test linked to a defect or an approved waiver. A waiver is a recorded decision to accept a known risk. Phrases such as test until confident cannot be checked and invite pressure near deadlines."
+      },
+      {
+        "heading": "Release gates turn evidence into a decision",
+        "explanation": "A release gate is a checkpoint where named people review evidence and decide go or no go. Inputs include executed and failed tests, open defects by severity, untested scope, environment differences, and rollback readiness, meaning the ability to return to the previous version. The gate does not create quality; it exposes whether known risk is acceptable. Record who accepted each residual risk and what will be monitored after release."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Planning a course registration release",
+        "prompt": "Plan testing for a registration update that adds carryover course rules and a maximum of 24 credit units per semester.",
+        "reasoning": [
+          "Scope centres on carryover eligibility, unit totals, and timetable clashes.",
+          "Data needs students below, at, and above the 24 unit limit.",
+          "Exit needs evidence on critical journeys and no open severe defects."
+        ],
+        "solution": "Test in a staging environment, meaning a production like copy, with seeded student records. Execute registration, rejection, and correction journeys. Release only when planned critical tests pass or failures have approved waivers and rollback is rehearsed.",
+        "result": "The plan names what, where, with what data, and when to stop.",
+        "whyItWorks": "Each risk from the change is matched with data, environment, and a decision rule."
+      },
+      {
+        "title": "Spot and fix: the vague exit rule",
+        "prompt": "A plan says testing ends when the team feels confident and there are probably no serious bugs left.",
+        "reasoning": [
+          "Confidence is not measurable and differs between people.",
+          "Probably hides whether severe defects are open or unknown.",
+          "Deadline pressure can turn the vague rule into permission to ship."
+        ],
+        "solution": "Rewrite it: all 86 planned tests executed, results recorded, zero open severity one or two defects, and any not run test listed with an owner and accepted risk. The release manager signs the gate decision.",
+        "result": "Anyone can audit the evidence and see exactly why release was allowed.",
+        "whyItWorks": "Checkable criteria replace mood with counts, defect states, and named accountability."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Draft the core of a test plan for hostel allocation opening to 2,000 students, covering scope, data, environment, and one exit criterion.",
+        "hints": [
+          "Include the last bed and simultaneous requests in scope.",
+          "Prepare paid, unpaid, and already allocated student records.",
+          "Make the exit criterion countable and tied to severe defects."
+        ],
+        "solution": "Scope: eligibility, bed assignment, duplicate prevention, and allocation confirmation. Data: paid, unpaid, already allocated, and one bed remaining. Environment: staging with production like capacity. Exit: all critical journeys executed and no open severity one defects.",
+        "explanation": "The plan connects the busiest risk, competing requests for scarce beds, to data and evidence needed before opening."
+      }
+    ],
+    "misconceptions": [
+      "A test plan is paperwork after testing. It guides scope, data, and decisions before time is spent.",
+      "Any environment will do if the code is the same. Configuration, data volume, and services change behaviour.",
+      "Exit criteria mean every defect is fixed. Known risks may be waived explicitly by an accountable person."
+    ],
+    "transfer": "Write a one page test plan for a transport fare payment update affecting student shuttle routes. State scope and exclusions, three risks, required data, environment needs, entry conditions for starting, two measurable exit criteria, and who may approve a waiver if a noncritical defect remains open at release.",
+    "recap": [
+      "A test plan records scope, risks, environments, data, and responsibilities.",
+      "Representative data and environments make results meaningful for release.",
+      "Exit criteria and release gates must be checkable, with waivers recorded.",
+      "Next, unit testing examines the smallest pieces of logic in isolation."
+    ]
+  },
+  "testing-qa-3": {
+    "prerequisites": [
+      "You can read a small Python function with conditions and return values.",
+      "You understand that an expected result must come from an agreed rule."
+    ],
+    "sections": [
+      {
+        "heading": "A wrong grade starts in one small function",
+        "explanation": "A student with 70 marks receives a B because a grade function uses greater than instead of greater than or equal to. A unit test checks one small piece of logic, such as a function or class, in isolation from databases and networks. Isolation makes failure location clear and execution fast. The rule here is explicit: 70 to 100 is A, 60 to 69 is B, 50 to 59 is C, and below 50 is F.",
+        "checkpoint": "Why does isolating the grade function make a failure easier to locate?"
+      },
+      {
+        "heading": "Arrange, act, assert",
+        "explanation": "Arrange prepares inputs and any needed objects. Act calls the unit once. Assert compares the actual result with the expected result; an assertion is a check that fails the test when the comparison is false. Its purpose is to turn an expectation into an automatic verdict. Keep one main behaviour per test and name it by scenario, so a failure reads like a broken rule rather than a mystery.",
+        "code": "def grade(score):\n    if score < 0 or score > 100:\n        raise ValueError(\"score out of range\")\n    if score >= 70:\n        return \"A\"\n    if score >= 60:\n        return \"B\"\n    if score >= 50:\n        return \"C\"\n    return \"F\"\n\nassert grade(49) == \"F\"\nassert grade(50) == \"C\"\nassert grade(69) == \"B\"\nassert grade(70) == \"A\"\nprint(\"All grade checks passed\")",
+        "output": "All grade checks passed"
+      },
+      {
+        "heading": "Boundaries and invalid inputs belong in unit tests",
+        "explanation": "Boundary values sit at the edge where behaviour changes, such as 49 and 50 or 69 and 70. Off by one defects hide there because comparison operators are easy to mistype. Also test invalid inputs such as minus 1 and 101, expecting the agreed error rather than a grade. Checking only 85 returning A would miss every edge. Choose values from the rule, not current code behaviour."
+      },
+      {
+        "heading": "Determinism and test doubles",
+        "explanation": "A deterministic test gives the same result every run. Avoid dependence on the current date, random choices, test order, or a live network; pass a fixed clock or seed instead. A test double substitutes for a dependency: a stub returns canned answers, a fake is a simple working replacement, and a mock also verifies interactions. Use doubles to isolate logic, not fake it."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Testing a credit unit limit",
+        "prompt": "A function can_register(current_units, course_units) returns True when the total is at most 24. Design unit tests for it.",
+        "reasoning": [
+          "The behaviour changes when the total crosses 24.",
+          "Totals of 23, 24, and 25 expose the comparison operator.",
+          "Zero or negative course units should follow the agreed validation rule."
+        ],
+        "solution": "Assert can_register(20, 3) is True, can_register(21, 3) is True, and can_register(22, 3) is False. Add the agreed invalid case, such as course units of 0 raising ValueError if the specification requires positive units.",
+        "result": "Three totals pin down below, at, and above the maximum.",
+        "whyItWorks": "The tests target the exact point where a wrong operator changes the answer."
+      },
+      {
+        "title": "Spot and fix: the flaky date test",
+        "prompt": "A test for late registration fees reads the real current date and expects a fee of 5,000 naira. It passes in one week and fails in the next without code changes.",
+        "reasoning": [
+          "The expected fee depends on a moving input, the calendar.",
+          "The test is not deterministic, so failure does not prove a defect.",
+          "The fee rule should receive the date as an input or fixed clock."
+        ],
+        "solution": "Pass a fixed registration date into the fee function, or inject a stub clock returning that date. Keep separate cases for the last free day and the first late day, each with its own expected fee.",
+        "result": "The same code now produces the same verdict on every run.",
+        "whyItWorks": "Controlling time removes an uncontrolled variable while preserving the boundary checks."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write unit test cases for a shop function that returns True when stock is at least the requested quantity, and rejects nonpositive requests.",
+        "hints": [
+          "Arrange stock and quantity, act once, then assert.",
+          "Try quantity below, equal to, and above stock.",
+          "Include zero quantity as an invalid input case."
+        ],
+        "solution": "With stock 10, assert quantity 9 and 10 return True and quantity 11 returns False. Assert quantity 0 raises the agreed error. Name each test after the rule it protects.",
+        "explanation": "Equality with stock is the boundary most likely to break, so it must be tested directly, not assumed."
+      }
+    ],
+    "misconceptions": [
+      "A unit test must mock everything. It isolates the unit, but simple real collaborators can be fine.",
+      "One happy path test is enough for a function. Boundaries and invalid inputs carry much of the risk.",
+      "Assertions are comments about hope. They are executable checks that fail the test when wrong."
+    ],
+    "transfer": "Pick a fare calculation for student transport with child, student, and adult prices and an age boundary for each category. Write arrange act assert tests for both sides of every boundary, one invalid age, and one exact fare. Explain how you would keep the tests deterministic if prices change by date.",
+    "recap": [
+      "Unit tests isolate small logic so failures point to a precise rule.",
+      "Arrange, act, assert gives each test a clear structure and verdict.",
+      "Boundaries, invalid inputs, determinism, and doubles strengthen unit tests.",
+      "Next, integration testing checks whether separate parts work together correctly."
+    ]
+  },
+  "testing-qa-4": {
+    "prerequisites": [
+      "You can write a unit test with arrange, act, and assert.",
+      "You know that an API receives requests and returns responses, often with status codes."
+    ],
+    "sections": [
+      {
+        "heading": "Each part works, together they fail",
+        "explanation": "The enrolment form sends course_code, but the server expects courseCode, so registration fails although both sides passed their own unit tests. Integration testing checks interactions between components, such as an application programming interface, or API, and a database. It verifies the interface contract: field names, types, status codes, error shapes, and stored effects. The question is not only what the response says, but what changed in the system afterwards.",
+        "checkpoint": "What stored effect should you verify after a successful enrolment request?"
+      },
+      {
+        "heading": "Ownership isolation is an integration concern",
+        "explanation": "A student must see and modify only their own registration, grades, and hostel record. Integration tests should sign in as student A, create a record, then request it as student B and expect refusal, commonly 403 Forbidden or 404 Not Found depending on the design. Also test an administrator role where permitted. Unit tests of a permission helper cannot prove the real route, session, and database query enforce ownership together."
+      },
+      {
+        "heading": "Failure paths and transactions",
+        "explanation": "A transaction groups database changes so they all succeed or all roll back, meaning none is kept. If a bed is reserved but payment recording fails, the system must not leave a paid looking allocation with no payment, or the reverse. Integration tests force failures at boundaries: duplicate enrolment, full course, unavailable database, and invalid references. They then inspect the database to confirm no partial or duplicate record remains."
+      },
+      {
+        "heading": "Use real boundaries, controlled surroundings",
+        "explanation": "For an API plus database test, use the real API and a real test database, because that interaction is the subject. External services you do not control, such as a payment provider, may be replaced with a stub that returns success, decline, or timeout responses. Seed known data before each test and clean up afterwards so tests do not depend on execution order. Shared leftover records create false passes and mysterious failures."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Enrolment API with database checks",
+        "prompt": "Design integration tests for POST enrolments, which registers a student for a course with limited seats.",
+        "reasoning": [
+          "A success response alone does not prove a row was stored.",
+          "Seat limits require existing enrolments in the database.",
+          "Duplicate requests must not create two seats for one student."
+        ],
+        "solution": "Seed a course with one seat. Enrol student A and assert a success response plus exactly one stored enrolment. Enrol student B and expect a course full error with no new row. Repeat student A request and expect rejection without a duplicate.",
+        "result": "Response, stored state, capacity, and duplication are all verified together.",
+        "whyItWorks": "The test crosses the real API and database boundary where these defects actually occur."
+      },
+      {
+        "title": "Spot and fix: integration in name only",
+        "prompt": "A suite replaces the API, database, and permission checks with mocks, then claims integration coverage because several functions were called in sequence.",
+        "reasoning": [
+          "Mocks return whatever the test author assumed, including wrong field names.",
+          "No real contract, query, or transaction behaviour is exercised.",
+          "The suite can pass while the deployed components cannot communicate."
+        ],
+        "solution": "Keep unit tests for logic, but add true integration tests using the real API routes and a disposable test database. Stub only outside services. Assert both responses and stored records, including another student being refused access.",
+        "result": "Contract mismatches and ownership leaks become visible before release.",
+        "whyItWorks": "Real boundaries expose disagreements that coordinated mocks politely hide."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A shuttle wallet debit succeeds but ticket creation fails, leaving the student charged with no ticket. Design an integration test for this failure.",
+        "hints": [
+          "Force ticket creation to fail after the debit step.",
+          "Inspect both wallet balance and ticket records afterwards.",
+          "Decide whether rollback or a compensating refund is required."
+        ],
+        "solution": "Seed a wallet, stub ticket creation to fail, attempt purchase, and expect an error response. Assert the balance is unchanged or refunded according to the design, and no usable ticket exists. Repeat with success to confirm one debit and one ticket.",
+        "explanation": "The important evidence is consistent stored state after failure, not merely an error message on screen."
+      }
+    ],
+    "misconceptions": [
+      "Calling several functions in one test makes it an integration test. Real component boundaries must be exercised.",
+      "A 200 response proves success. Stored state, ownership, and side effects also need checking.",
+      "Integration tests only need happy paths. Duplicates, refusals, and partial failures are where integration breaks."
+    ],
+    "transfer": "Design integration tests for a shop stock checkout that reduces inventory and records an order. Cover success, insufficient stock, another cashier viewing the order, and a failure after stock reduction. For each case state the seeded data, request, expected response, and exact database state you will assert afterwards.",
+    "recap": [
+      "Integration testing verifies contracts between real components such as API and database.",
+      "Ownership isolation must be proven through real routes, sessions, and queries.",
+      "Transactions and failure paths prevent partial, duplicate, or inconsistent records.",
+      "Next, system testing examines the complete product in a representative environment."
+    ]
+  },
+  "testing-qa-5": {
+    "prerequisites": [
+      "You understand unit and integration testing and what each one isolates or connects.",
+      "You can describe a complete user journey from sign in to a final outcome."
+    ],
+    "sections": [
+      {
+        "heading": "The whole journey breaks at the seams",
+        "explanation": "A student signs in, selects courses, pays, and receives a timetable, but the printed timetable omits a carryover course. System testing evaluates the complete product as users experience it, including interface, server, database, configuration, and connected services. Configuration means settings such as environment variables, feature switches, and limits. Unlike a unit test, it does not isolate one function; it asks whether the assembled system delivers the journey correctly.",
+        "checkpoint": "Which parts must be present before a journey counts as system testing?"
+      },
+      {
+        "heading": "Representative environment, representative users",
+        "explanation": "Run system tests in an environment resembling production in version, configuration, data volume, and connected services, while keeping it safe for destructive cases. Include the devices and browsers students actually use, including modest Android phones and slow networks. A journey that works on office fibre may time out on campus Wi-Fi at peak hour. Record build version and environment with every result so failures can be reproduced and compared."
+      },
+      {
+        "heading": "Journeys, not isolated screens",
+        "explanation": "Design end to end journeys with a goal: register for courses within unit limits, secure a hostel bed, buy a data bundle, or check results. Each journey crosses screens and states, so it catches lost selections, stale totals, and wrong confirmations. Include interruptions: refresh mid payment, back button use, session expiry, and network loss. The expected result covers final state, such as one allocation and one correct charge, not just reaching a success page."
+      },
+      {
+        "heading": "Errors should help recovery",
+        "explanation": "System testing also checks behaviour when dependencies fail. If the payment service times out, the student should see a clear message, avoid double charging on retry, and know whether registration is complete. If an uploaded document is too large, the form should keep other entries and explain the limit. Silent failure, endless spinners, and lost work are defects even when the underlying calculation is correct."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Hostel allocation journey under pressure",
+        "prompt": "Design a system test for hostel allocation opening with limited beds and many students signing in at once.",
+        "reasoning": [
+          "The journey includes eligibility, bed choice, payment status, and confirmation.",
+          "Scarcity creates races where two students chase the last bed.",
+          "Mobile devices and slow networks reflect real allocation morning."
+        ],
+        "solution": "Seed eligible and ineligible students and one remaining bed in the target room type. Run competing requests from representative devices, interrupt one connection, then verify exactly one confirmed allocation, clear refusal for others, and no duplicate charges.",
+        "result": "The complete allocation outcome is proven under realistic strain, not just screen by screen.",
+        "whyItWorks": "It combines journey, concurrency, network behaviour, and final stored state in one verdict."
+      },
+      {
+        "title": "Spot and fix: a unit test in costume",
+        "prompt": "A tester opens one page, checks a button label, and reports system testing complete for course registration.",
+        "reasoning": [
+          "No journey from sign in to confirmed registration was exercised.",
+          "Database, payment, configuration, and device behaviour remain unknown.",
+          "A correct label cannot prove units, clashes, or timetable output are right."
+        ],
+        "solution": "Replace the report with planned journeys: successful registration, unit limit rejection, timetable clash, payment interruption, and result viewing on a modest phone. Record build, environment, data, and final state for each journey.",
+        "result": "Evidence now matches the claim of system level testing.",
+        "whyItWorks": "The scope of the test finally matches the scope of the conclusion drawn from it."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Plan a system test for buying a data bundle when the network drops after payment but before confirmation appears.",
+        "hints": [
+          "Start from sign in and end with balance and bundle status.",
+          "Interrupt the network at the confirmation step, then retry.",
+          "Check that retry does not create a second charge."
+        ],
+        "solution": "Buy a bundle on a representative phone, drop the network after payment submission, reconnect, and refresh status. Expect one charge, one active bundle with correct expiry, and a clear message explaining the recovered state.",
+        "explanation": "The risk is uncertainty after payment, so the test must prove safe recovery and a single final outcome."
+      }
+    ],
+    "misconceptions": [
+      "System testing is clicking every button once. It follows meaningful journeys to verified final states.",
+      "A staging pass guarantees production behaviour. Configuration and data differences can still change results.",
+      "Only developers need environment details. Build and configuration records make failures reproducible."
+    ],
+    "transfer": "Write system test journeys for a campus shop ordering service used by students and staff. Include a successful order, stock running out during checkout, payment interruption, and order collection on a low cost phone. For each journey state the environment, starting data, steps, and final state that proves success.",
+    "recap": [
+      "System testing evaluates the complete assembled product and its configuration.",
+      "Representative environments, devices, networks, and data make results credible.",
+      "Journeys verify final outcomes across screens, interruptions, and retries.",
+      "Next, acceptance testing asks whether stakeholders agree the system meets their needs."
+    ]
+  },
+  "testing-qa-6": {
+    "prerequisites": [
+      "You can describe complete user journeys and their final outcomes.",
+      "You understand validation as checking fitness for real user needs."
+    ],
+    "sections": [
+      {
+        "heading": "Working software can still be refused",
+        "explanation": "The hostel system allocates beds correctly, but porters cannot see which students have paid, so management refuses to launch it. Acceptance testing checks whether stakeholders, the people who own or use the outcome, agree the system satisfies their needs and criteria. Acceptance criteria are the conditions that must hold for a feature to be accepted. They are agreed before or during development, not invented after delivery to justify it.",
+        "checkpoint": "Who should agree acceptance criteria for hostel allocation, and why?"
+      },
+      {
+        "heading": "Given, when, then makes criteria testable",
+        "explanation": "A scenario states context with given, action with when, and observable outcome with then. For example: given a student has paid hostel fees and a bed is free, when they confirm allocation, then the bed is reserved in their name and shown on their dashboard. Each part must be observable. Avoid vague outcomes such as works well; name the record, message, amount, or status that proves acceptance."
+      },
+      {
+        "heading": "Non-happy paths are acceptance evidence too",
+        "explanation": "Stakeholders care how the system behaves when requests should be refused. Include unpaid students, full hostels, duplicate allocation, expired sessions, and correction of mistakes. A feature is not acceptable if success works but refusal loses data or gives misleading instructions. Also cover operational needs: reports for porters, audit history for disputes, and accessibility for students using assistive technology. Acceptance includes running the service, not only using the happy screen."
+      },
+      {
+        "heading": "Evidence, sign-off, and remaining risk",
+        "explanation": "Strong acceptance evidence links each criterion to executed scenarios, environment, build version, and results, with defects and waivers visible. Sign-off means an authorised stakeholder accepts the evidence and residual risk; it is not a developer declaring completion. If criteria change, update scenarios and rerun affected checks. Keep examples from real roles: student, porter, bursary staff, and administrator may each accept different aspects of the same release."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Acceptance scenarios for course registration",
+        "prompt": "Write acceptance scenarios for registering carryover courses before new courses, with a 24 unit maximum.",
+        "reasoning": [
+          "The registry owns the rule, students experience its effect.",
+          "Scenarios need observable registration and rejection outcomes.",
+          "Both permitted and refused selections require evidence."
+        ],
+        "solution": "Given a student owes a 3 unit carryover course, when they select it plus 21 new units, then registration succeeds at 24 units. Given the same student selects 22 new units instead, when they submit, then registration is refused with the unit limit explained and no partial registration saved.",
+        "result": "Stakeholders can see the rule enforced at and beyond the limit.",
+        "whyItWorks": "Given when then turns policy into concrete, checkable behaviour with final state."
+      },
+      {
+        "title": "Spot and fix: acceptance by screenshot",
+        "prompt": "A team seeks acceptance by showing one screenshot of a successful data bundle purchase and asking for sign-off.",
+        "reasoning": [
+          "One success image hides expiry, balance, failure, and duplicate charge behaviour.",
+          "No criteria, build, environment, or executed scenario evidence is linked.",
+          "Stakeholders cannot judge residual risk from a picture."
+        ],
+        "solution": "Present criteria with executed scenarios for purchase, insufficient balance, network interruption, expiry display, and support lookup. List defects and waivers, identify the build tested, and ask the authorised owner to accept or reject the remaining risk.",
+        "result": "Sign-off rests on traceable evidence across success and failure behaviour.",
+        "whyItWorks": "Acceptance becomes a decision about demonstrated fitness, not approval of an attractive screen."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write two acceptance scenarios for a shuttle fare system: one successful student journey and one refused boarding due to insufficient balance.",
+        "hints": [
+          "State balance and fare in the given part.",
+          "Make the then part show charge, ticket, or refusal message.",
+          "Include what must not change after refusal."
+        ],
+        "solution": "Given a student balance of 500 naira and a 200 naira fare, when they tap to board, then 200 naira is deducted and a valid ticket is shown. Given a balance of 100 naira, when they tap, then boarding is refused, the shortfall is explained, and the balance stays 100 naira.",
+        "explanation": "Both scenarios expose observable money and ticket outcomes, so transport staff can accept the behaviour confidently."
+      }
+    ],
+    "misconceptions": [
+      "Acceptance testing is only user interface checking. Reports, audit, recovery, and operations also matter.",
+      "Developers can accept their own feature. Authorised stakeholders accept evidence and residual risk.",
+      "Happy path scenarios are sufficient. Refusals and corrections often decide whether a service is usable."
+    ],
+    "transfer": "Choose a grades release feature and identify three stakeholder roles. Write given when then scenarios for a student viewing approved results, a lecturer correcting an error before release, and a student being refused access to another student result. State the evidence package you would present for sign-off and one residual risk.",
+    "recap": [
+      "Acceptance testing checks stakeholder criteria and fitness for real use.",
+      "Given when then scenarios make expected outcomes observable and testable.",
+      "Refusals, corrections, reports, and audit needs belong in acceptance evidence.",
+      "Next, test case design turns rules into precise preconditions, inputs, and expected results."
+    ]
+  },
+  "testing-qa-7": {
+    "prerequisites": [
+      "You can write given when then scenarios with observable outcomes.",
+      "You understand boundaries, invalid inputs, and expected results from earlier lessons."
+    ],
+    "sections": [
+      {
+        "heading": "A vague test cannot settle an argument",
+        "explanation": "A tester writes try hostel allocation and it should work. When it fails, nobody knows the starting data, exact input, or expected outcome. A test case records preconditions, meaning the required starting state, the input or steps, and the expected result. It may also record priority and the rule it traces to. Precision lets another tester repeat the case and lets the team judge pass or fail without opinion.",
+        "checkpoint": "Which three parts make a test case repeatable and judgeable?"
+      },
+      {
+        "heading": "Decision tables expose rule combinations",
+        "explanation": "A decision table lists conditions and the action for each combination. With three yes or no conditions there are 2 to the power 3, which is 8 combinations. Tables suit rules where several conditions interact, such as fees, bed availability, and existing allocation. Define priority when conditions conflict, for example an existing allocation is shown before payment is reconsidered. Every row becomes at least one test case with its own expected action. If two rows demand different actions for the same visible outcome, the rule itself needs clarification before testing can settle it, because no tester should invent policy during execution."
+      },
+      {
+        "heading": "State transitions catch illegal moves",
+        "explanation": "A state is a recognised stage, such as application submitted, under review, approved, or rejected. A transition is an allowed move between states, often triggered by an action. Test valid moves and illegal moves, such as approving an already rejected application without reopening it. Also test repeated actions, like double clicking approve, because real users and network retries repeat requests. Expected results include the final state and audit record."
+      },
+      {
+        "heading": "Negative tests protect the rules",
+        "explanation": "A negative test supplies invalid input or an unauthorised action and expects safe refusal. Examples include negative quantities in a shop order, a missing course code, or a student editing another student record. Refusal must be clean: no partial record, no charge, and a message that helps correction. Negative tests are not about breaking the system for fun; they prove guards work when data or behaviour is wrong."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Decision table for hostel allocation",
+        "prompt": "Conditions are fees paid, bed available, and already allocated. Existing allocation takes priority, then payment, then bed availability. Build the full table.",
+        "reasoning": [
+          "Three yes or no conditions produce eight combinations.",
+          "Already allocated always shows the existing bed first.",
+          "Without allocation, unpaid is refused before bed availability matters."
+        ],
+        "solution": "Paid|Bed|Already|Action\nY|Y|Y|Show-existing\nY|Y|N|Allocate\nY|N|Y|Show-existing\nY|N|N|Waitlist\nN|Y|Y|Show-existing\nN|Y|N|Refuse-unpaid\nN|N|Y|Show-existing\nN|N|N|Refuse-unpaid",
+        "result": "All eight rows have one deterministic expected action for testing.",
+        "whyItWorks": "The table prevents missing combinations and forces priority rules to be stated."
+      },
+      {
+        "title": "Spot and fix: the unjudgeable test case",
+        "prompt": "A case says: precondition none, input enter some courses, expected registration works properly.",
+        "reasoning": [
+          "Some courses does not specify units, clashes, or eligibility.",
+          "Works properly gives no observable expected result.",
+          "Another tester cannot repeat the case or judge failure fairly."
+        ],
+        "solution": "Rewrite: precondition, student is eligible with no current registration. Input, select courses totalling 25 units. Expected, submission is refused, the 24 unit limit is explained, and no registration record is saved.",
+        "result": "The case now has a definite setup, input, refusal, and stored state.",
+        "whyItWorks": "Every element needed for repetition and verdict is explicit."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design test cases for an application moving from submitted to under review to approved or rejected, including one illegal transition.",
+        "hints": [
+          "State the starting state as a precondition each time.",
+          "Test approve and reject from under review separately.",
+          "Try approving directly from rejected and expect refusal."
+        ],
+        "solution": "From submitted, start review and expect under review. From under review, approve and expect approved with an audit entry; separately reject and expect rejected with a reason. From rejected, attempt approve without reopening and expect refusal with state unchanged.",
+        "explanation": "Valid and illegal transitions together prove the workflow rules, not just the buttons on one screen."
+      }
+    ],
+    "misconceptions": [
+      "A test case is just steps to click. Without preconditions and expected results it cannot be judged.",
+      "Decision tables are only documentation. Each row should become a test with an expected action.",
+      "Negative tests waste time on impossible input. Real users, imports, and attackers supply invalid data."
+    ],
+    "transfer": "Design test cases for a data bundle purchase with balance, bundle availability, and an existing active bundle as conditions. Build the decision table, count its rows, choose one row for a full test case with preconditions and expected stored state, and add one negative case involving an invalid phone number.",
+    "recap": [
+      "A test case needs preconditions, input or steps, and an expected result.",
+      "Decision tables enumerate condition combinations and their actions.",
+      "State transition and negative tests catch illegal moves and unsafe acceptance.",
+      "Next, boundary value analysis focuses tests where behaviour changes at limits."
+    ]
+  },
+  "testing-qa-8": {
+    "prerequisites": [
+      "You can write a test case with preconditions, input, and expected result.",
+      "You understand inclusive limits include the endpoint, while exclusive limits do not."
+    ],
+    "sections": [
+      {
+        "heading": "One mark, one bed, one character too many",
+        "explanation": "A course accepts 30 students, but the thirty first student is admitted because the code checks greater than 31 instead of greater than or equal to 30. Boundary value analysis tests values at and beside limits where behaviour changes. Defects cluster there because comparison operators and counting rules are easy to get wrong. Testing only comfortable middle values, such as 10 students in a 30 seat course, leaves the dangerous edge unexamined.",
+        "checkpoint": "For a 30 seat course, which counts sit at and beside the limit?"
+      },
+      {
+        "heading": "Inclusive and exclusive limits",
+        "explanation": "An inclusive upper boundary includes the endpoint: scores from 0 to 100 inclusive accept both 0 and 100. Test minus 1, 0, 1, 99, 100, and 101 to cover just outside, at, and just inside both ends. An exclusive rule such as quantity greater than 10 for a discount excludes 10, so test 9, 10, and 11. Read the wording carefully; at most, below, from, and up to change the expected result."
+      },
+      {
+        "heading": "Capacity and counting boundaries",
+        "explanation": "For a hostel room or course capacity of 30, prepare states with 29, 30, and 31 occupants or applicants. The twenty ninth admission should succeed and leave one place, the thirtieth should fill the last place, and the thirty first should be refused or waitlisted. Check stored counts after each attempt, especially after refusal. Concurrent requests for the last place add a race condition, where timing decides who succeeds, and need separate attention."
+      },
+      {
+        "heading": "String lengths and other quiet limits",
+        "explanation": "Text fields have boundaries too. If a shop name must contain 2 to 20 characters, test lengths 1, 2, 3, 19, 20, and 21. Decide how spaces, accented characters, and empty input are counted before judging results. Similar thinking applies to file sizes, dates, money amounts, and page sizes. Always pair each boundary input with an expected result, including whether data is trimmed, rejected, or stored unchanged."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Boundary set for a score field",
+        "prompt": "A score field accepts whole numbers from 0 to 100 inclusive. Choose boundary tests and expected results.",
+        "reasoning": [
+          "Both endpoints are inclusive, so 0 and 100 must be accepted.",
+          "Values one step outside, minus 1 and 101, must be rejected.",
+          "Values one step inside, 1 and 99, confirm normal acceptance near edges."
+        ],
+        "solution": "Test minus 1 rejected, 0 accepted, 1 accepted, 99 accepted, 100 accepted, and 101 rejected. For rejection, expect a clear range message and no saved score. The inclusive upper boundary is exercised by 99, 100, and 101.",
+        "result": "Six values pin down both ends of the accepted range.",
+        "whyItWorks": "Each comparison operator at the limits is forced to reveal whether it is correct."
+      },
+      {
+        "title": "Spot and fix: middle values only",
+        "prompt": "For a 30 seat course, tests enrol 5, 15, and 25 students and all pass, so capacity is declared correct.",
+        "reasoning": [
+          "None of the tests reaches the capacity limit.",
+          "An off by one defect would admit the thirty first student unnoticed.",
+          "Refusal behaviour and stored count after refusal are untested."
+        ],
+        "solution": "Add states with 29 and 30 enrolled students. Admit one more from 29 and expect success at exactly 30. Attempt another at 30, expect refusal or waitlist, and assert the stored enrolment count remains 30.",
+        "result": "The last seat and the first refusal are now directly verified.",
+        "whyItWorks": "Testing at the change point exposes counting errors that middle values cannot."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A course code title field accepts 2 to 20 characters. Choose boundary lengths and state how you would handle surrounding spaces.",
+        "hints": [
+          "Test one below, at, and one above each limit.",
+          "That gives six lengths across the two ends.",
+          "Decide from the specification whether spaces are trimmed before counting."
+        ],
+        "solution": "Test lengths 1, 2, 3, 19, 20, and 21, expecting rejection at 1 and 21 and acceptance from 2 to 20. Add a spaced input only after confirming whether trimming happens before length validation, then assert the stored value.",
+        "explanation": "Length limits fail at their edges, and trimming rules can silently change which length is measured."
+      }
+    ],
+    "misconceptions": [
+      "Boundary testing means testing the maximum only. Values just inside and outside reveal operator errors.",
+      "Inclusive and exclusive limits behave the same. The endpoint itself changes from accepted to rejected.",
+      "A refusal message proves capacity works. Stored counts must also remain correct after refusal."
+    ],
+    "transfer": "Choose a transport fare rule with a student discount for ages 13 to 25 inclusive and a bus capacity of 40 passengers. Derive boundary ages and passenger counts, state expected results for each, and explain which values test inclusive endpoints. Add one string length boundary for the passenger name field.",
+    "recap": [
+      "Boundary value analysis tests at and beside limits where behaviour changes.",
+      "Inclusive endpoints are accepted; exclusive endpoints are not.",
+      "Capacity, score, and string length limits all need inside and outside values.",
+      "Next, equivalence partitioning groups inputs that should be treated the same way."
+    ]
+  },
+  "testing-qa-9": {
+    "prerequisites": [
+      "You can derive boundary values for inclusive and exclusive limits.",
+      "You can state an expected result for valid and invalid inputs."
+    ],
+    "sections": [
+      {
+        "heading": "Too many scores, too little time",
+        "explanation": "A lecturer asks whether every score from 0 to 100 must be tested before grades are released. Equivalence partitioning groups inputs into classes that the system should treat in the same way, then tests a representative from each class. If 85 represents valid A range scores, testing 86 and 87 usually adds little. The saving comes from reasoned grouping, not from testing less carelessly or skipping invalid classes.",
+        "checkpoint": "What makes one value a fair representative of its class?"
+      },
+      {
+        "heading": "Valid and invalid partitions",
+        "explanation": "For an integer score parser, valid partitions may be 0 to 49, 50 to 59, 60 to 69, and 70 to 100 if grade bands matter. Invalid partitions include below 0, above 100, empty input, letters, and decimals if only whole numbers are allowed. Each invalid class can fail differently: letters may crash parsing, while 101 may be stored wrongly. One representative per class exposes the handling for that kind of input."
+      },
+      {
+        "heading": "Partitions complement boundaries",
+        "explanation": "Equivalence partitioning chooses representative values; boundary analysis chooses edges between classes. Together they are stronger than either alone. For grade bands, representatives such as 25, 55, 65, and 85 check each band, while 49, 50, 69, and 70 check transitions. If a class is large and internally varied, such as course codes from different departments, split it further. A partition is useful only when its members genuinely receive the same treatment."
+      },
+      {
+        "heading": "Course codes and other structured input",
+        "explanation": "Structured inputs partition by format as well as value. Suppose a course code is three letters followed by three digits, such as CSC401. Valid representatives include a normal code. Invalid classes include missing digits, extra letters, lowercase if case matters, spaces inside the code, and an empty field. State expected results precisely: normalise lowercase, reject with a format message, or trim outer spaces, according to the specification rather than tester preference."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Partitioning a score parser",
+        "prompt": "A parser accepts whole number scores from 0 to 100 and returns grade bands F, C, B, and A. Choose representatives.",
+        "reasoning": [
+          "Each grade band is treated differently, so each needs a representative.",
+          "Below range, above range, empty, text, and decimal inputs fail differently.",
+          "Boundary values should be added where bands change."
+        ],
+        "solution": "Use 25 for F, 55 for C, 65 for B, and 85 for A. Use minus 5, 140, empty input, abc, and 72.5 as invalid representatives, each expecting rejection without saving. Add boundaries 49, 50, 69, and 70 for band transitions.",
+        "result": "Nine representatives cover the classes, with boundaries guarding the transitions.",
+        "whyItWorks": "Coverage follows distinct treatment, so effort is spent where behaviour actually differs."
+      },
+      {
+        "title": "Spot and fix: fifty similar scores",
+        "prompt": "A tester runs scores 71 to 100 as thirty tests, all returning A, and claims thorough score testing.",
+        "reasoning": [
+          "All thirty values sit in one equivalence class with the same treatment.",
+          "Other grade bands and invalid inputs remain completely untested.",
+          "Boundary errors at 50, 60, and 70 would stay hidden."
+        ],
+        "solution": "Replace most duplicates with representatives from F, C, and B bands, invalid classes such as text and 101, and boundary pairs around 50, 60, and 70. Keep one or two A values, including 100.",
+        "result": "Fewer tests now cover far more distinct behaviour.",
+        "whyItWorks": "Representatives from each class beat repetition inside a single class."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Partition data bundle sizes sold as 1 GB, 2 GB, 5 GB, and 10 GB, where any other size must be rejected.",
+        "hints": [
+          "Each listed size may have its own price and validity period.",
+          "Invalid classes include zero, negative, and unlisted positive sizes.",
+          "Text and empty selections are separate invalid kinds."
+        ],
+        "solution": "Test each listed size once for correct price and expiry. Test 0, minus 1, 3 GB as an unlisted size, empty selection, and text input, expecting refusal with no charge. If sizes share identical handling, representatives may be reduced with justification.",
+        "explanation": "Listed sizes are not automatically one class when price or expiry differs, so treatment decides grouping."
+      }
+    ],
+    "misconceptions": [
+      "One valid and one invalid test cover partitioning. Different invalid kinds can fail in different ways.",
+      "Equivalence partitioning replaces boundary testing. Boundaries guard transitions between partitions.",
+      "Any grouping is valid if it reduces tests. Members must genuinely be treated the same way."
+    ],
+    "transfer": "Partition inputs for a hostel application that accepts levels 100 to 500 in steps of 100, a valid matriculation number format, and paid or unpaid fee status. Name valid and invalid classes, choose representatives with expected results, and mark where boundary values should supplement the representatives you selected.",
+    "recap": [
+      "Equivalence partitioning groups inputs treated the same and tests representatives.",
+      "Valid and invalid classes both need coverage, including distinct invalid kinds.",
+      "Boundary values complement representatives at transitions between classes.",
+      "Next, regression testing protects behaviour that already worked when code changes."
+    ]
+  },
+  "testing-qa-10": {
+    "prerequisites": [
+      "You can design test cases using partitions, boundaries, and decision tables.",
+      "You understand that a defect fix changes code and can affect nearby behaviour."
+    ],
+    "sections": [
+      {
+        "heading": "The fix that broke registration again",
+        "explanation": "A developer fixes hostel payment status, but returning students suddenly cannot register because a shared eligibility check changed. Regression testing retests previously working behaviour after a change to confirm it still works. A regression is the return of a defect or loss of correct behaviour. Changes include code fixes, configuration updates, dependency upgrades, and data migrations, so regression scope follows what the change could plausibly affect.",
+        "checkpoint": "Why can a correct fix still require regression testing elsewhere?"
+      },
+      {
+        "heading": "Reproducer first, then fix",
+        "explanation": "Before fixing a defect, write a reproducer: a test or precise steps that fail because of the defect. It proves the problem is understood and gives an objective signal when the fix works. After the fix, the same test should pass and remain in the suite to guard against return. If a defect cannot be reproduced, record conditions tried and add monitoring or exploratory checks rather than declaring it imaginary."
+      },
+      {
+        "heading": "Choosing and maintaining the suite",
+        "explanation": "A regression suite is the selected set of tests rerun after changes. Prioritise critical journeys, recently changed areas, past defect locations, and high risk rules such as grades, money, and allocation. Remove or repair obsolete tests when behaviour intentionally changes, and update expected results through review, not blind acceptance. Slow, flaky, or duplicated tests should be fixed because a suite nobody trusts stops protecting anything. Review the suite after major releases, keep names tied to rules rather than implementation details, and record why any high risk test is removed so protection is not lost silently."
+      },
+      {
+        "heading": "Coverage honesty begins here",
+        "explanation": "Coverage measures how much code tests executed, such as lines or branches reached. High coverage can reveal untested areas, but it does not prove assertions were meaningful or results correct. A test can execute the grade function without checking its return value. Report coverage beside pass rates, critical journey results, and known untested risks. Treat coverage as a flashlight for gaps, never as a certificate of correctness."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Protecting a payment status fix",
+        "prompt": "Partly paid students were wrongly marked fully paid for hostel allocation. Plan the reproducer and regression checks.",
+        "reasoning": [
+          "The reproducer must fail on the old behaviour before the fix.",
+          "Nearby statuses share the same eligibility logic.",
+          "Allocation and registration both consume payment status."
+        ],
+        "solution": "Add a test where a partly paid student is refused allocation, confirm it fails, then fix the status rule. Rerun paid, unpaid, and partly paid cases plus registration eligibility and allocation confirmation journeys. Keep the new test in the permanent suite.",
+        "result": "The defect is proven fixed and neighbouring payment behaviour is protected.",
+        "whyItWorks": "Reproducer first ties the fix to evidence, and regression scope follows shared logic."
+      },
+      {
+        "title": "Spot and fix: deleting the awkward test",
+        "prompt": "After a timetable change, a regression test fails. A developer deletes it because the new output looks fine on screen.",
+        "reasoning": [
+          "The failure may signal a real regression or an intended change.",
+          "Looking fine is not an oracle for clash and unit rules.",
+          "Deleting removes protection against the defect returning later."
+        ],
+        "solution": "Investigate against the approved timetable rule. If behaviour changed intentionally, update the expected result with reviewer approval and record why. If not, fix the code. Keep a meaningful assertion on courses, times, and clash handling.",
+        "result": "The suite remains a trustworthy record of intended behaviour.",
+        "whyItWorks": "Expected results change through decisions, not through inconvenience."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A shop stock fix stops negative quantities. Choose regression tests for checkout, refunds, and stock reports.",
+        "hints": [
+          "Start with a reproducer using a negative quantity.",
+          "Include normal purchase and refund paths sharing stock logic.",
+          "Check reports still match stored stock after each action."
+        ],
+        "solution": "Add a failing test for quantity minus 2 expecting refusal and unchanged stock, then fix. Rerun normal checkout, exact stock purchase, refund restocking, and stock report totals. Keep all cases that guard money or inventory accuracy.",
+        "explanation": "The fix touches shared stock arithmetic, so buying, refunding, and reporting all need protection."
+      }
+    ],
+    "misconceptions": [
+      "Regression testing means rerunning every test always. Scope should follow change impact and risk.",
+      "A fixed defect needs no permanent test. Without one, the same defect can quietly return.",
+      "High coverage proves correctness. Executed code still needs meaningful assertions and expected results."
+    ],
+    "transfer": "A transport fare update changes student discount rules. Write a reproducer for one reported overcharge, select regression tests across fare calculation, wallet debit, ticket validity, and daily revenue reports, and justify any test you would retire. State how coverage figures would and would not support your release decision.",
+    "recap": [
+      "Regression testing confirms previously working behaviour survives change.",
+      "A reproducer proves a defect before fixing and guards it afterwards.",
+      "Suite maintenance keeps tests relevant, trusted, and focused on risk.",
+      "Next, test automation decides which checks machines should run repeatedly."
+    ]
+  },
+  "testing-qa-11": {
+    "prerequisites": [
+      "You understand unit, integration, system, and regression testing.",
+      "You know a dependency is external code or a service your system relies on."
+    ],
+    "sections": [
+      {
+        "heading": "Manual repetition steals testing time",
+        "explanation": "Before every release, a tester manually rechecks grade boundaries, unit limits, and hostel eligibility, leaving little time to explore new risks. Test automation uses scripts to run repeatable checks and report verdicts. Automate stable, frequent, rule based checks with clear expected results. Keep human effort for exploration, usability judgement, and changing interfaces. Automation is an investment: tests must be maintained as behaviour evolves, or they become expensive noise.",
+        "checkpoint": "Which checks gain most from automation, and which need human judgement?"
+      },
+      {
+        "heading": "The pyramid is a heuristic, not a law",
+        "explanation": "The test pyramid suggests many fast unit tests, fewer integration tests, and fewer still full system tests, because higher levels are slower and harder to diagnose. It is a heuristic, meaning a useful rule of thumb, not a universal ratio or law. A payment integration may deserve unusual depth because money risk is high. Judge the mix by feedback speed, failure diagnosis, risk, and maintenance cost in your own system.",
+        "code": "name: campus-tests\n\"on\": [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci\n      - run: npm test",
+        "output": "A push triggers checkout, locked dependency install, then the test command."
+      },
+      {
+        "heading": "Continuous integration gives fast verdicts",
+        "explanation": "Continuous integration, or CI, automatically builds and tests changes when they are pushed or proposed. A sensible pipeline installs locked dependencies, runs unit tests, then integration tests, then selected system journeys, publishing results and logs. Locked dependencies mean exact versions recorded in a lockfile, so every run installs the same code and results are reproducible. Fail fast on cheap checks before spending time on slow browser journeys."
+      },
+      {
+        "heading": "Flaky tests and secrets need discipline",
+        "explanation": "A flaky test passes and fails without relevant code change, often from timing, shared data, or network dependence. Quarantine it visibly, assign an owner, and fix the cause; silently retrying until green hides real intermittent defects. Secrets such as passwords and API keys must come from protected storage and never be printed in logs or test data. A leaked secret in CI output is a security incident, not a debugging convenience."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "A pipeline for registration changes",
+        "prompt": "Design CI stages for a course registration service with grade rules, an API, a database, and browser journeys.",
+        "reasoning": [
+          "Fast unit tests should reject broken rules within minutes.",
+          "Integration tests need a disposable database and seeded students.",
+          "Browser journeys are valuable but slower, so select critical ones."
+        ],
+        "solution": "On each proposal, install from the lockfile, run unit tests, then API and database integration tests, then registration and timetable browser journeys. Publish counts, failures, and logs with secrets masked. Block merging when required stages fail.",
+        "result": "Developers get quick, layered evidence before code reaches the main branch.",
+        "whyItWorks": "Cheap precise checks run first, while expensive journeys confirm assembled behaviour."
+      },
+      {
+        "title": "Spot and fix: green by retry and leakage",
+        "prompt": "A pipeline installs latest dependencies, retries a failing hostel test until it passes, and prints the database password for debugging.",
+        "reasoning": [
+          "Latest versions make failures irreproducible between runs.",
+          "Retry until green can hide a real race for the last bed.",
+          "Printed secrets remain in logs and may be copied widely."
+        ],
+        "solution": "Install exact locked versions, quarantine and investigate the flaky allocation test with timing and data evidence, and remove secret printing while rotating the exposed password. Mask secrets in all future logs.",
+        "result": "Runs become reproducible, intermittent failure is treated as evidence, and credentials are protected.",
+        "whyItWorks": "The pipeline is fixed as a measurement instrument, not bent until it reports comfort."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Decide what to automate for a data bundle service: price calculation, purchase journey, advert wording review, and network interruption recovery.",
+        "hints": [
+          "Stable calculations with clear expected results suit unit automation.",
+          "A critical purchase journey can be automated at system level.",
+          "Wording quality and confusing recovery need human exploration too."
+        ],
+        "solution": "Automate price and expiry unit tests, API purchase integration tests, and one browser purchase journey in CI. Schedule human exploratory sessions for advert clarity, error recovery, and low end phone experience, feeding repeatable findings back into automation.",
+        "explanation": "Machines repeat known checks tirelessly, while people judge clarity and discover unanticipated problems."
+      }
+    ],
+    "misconceptions": [
+      "Automate everything or automation has failed. Some judgement and exploration remain human work.",
+      "The pyramid demands fixed percentages. It is a heuristic balanced against risk and cost.",
+      "A flaky test is harmless if reruns pass. Intermittence may reveal races or shared state defects."
+    ],
+    "transfer": "Design an automation strategy for a campus shop stock system. Assign checks to unit, integration, and system levels, order the CI stages, state how dependencies are locked, how secrets are kept out of logs, and how a flaky checkout test would be quarantined, owned, investigated, and returned to the required suite.",
+    "recap": [
+      "Automation suits stable, frequent checks with clear expected results.",
+      "The pyramid is a heuristic balancing speed, diagnosis, risk, and cost.",
+      "CI with locked dependencies gives reproducible, layered verdicts.",
+      "Next, defect management turns failures into reproducible, prioritised work."
+    ]
+  },
+  "testing-qa-12": {
+    "prerequisites": [
+      "You can write test cases and regression reproducers with expected results.",
+      "You understand severity as harm and can describe user impact."
+    ],
+    "sections": [
+      {
+        "heading": "It is broken is not a defect report",
+        "explanation": "During hostel allocation, a porter reports only that allocation is broken and urgent. Developers cannot reproduce it, so hours pass while beds remain disputed. A defect report records title, environment and build, preconditions, exact reproduction steps, expected result, actual result, evidence such as screenshots or logs, frequency, and affected users. Reproducible means another person following the steps can observe the failure. Good reports shorten the path from complaint to fix.",
+        "checkpoint": "Which fields let a developer reproduce a failure without guessing?"
+      },
+      {
+        "heading": "Severity is harm, priority is order",
+        "explanation": "Severity measures impact on users or the system. Priority measures how soon the team should fix it, considering deadlines, workarounds, and visibility. A crash in a yearly archive report may be high severity but lower priority outside archive season. A misspelled university name on the payment page is lower severity yet high priority because it damages trust during registration. Record both separately so triage discussions stay honest.",
+        "checkpoint": "Give one defect where severity and priority point in different directions."
+      },
+      {
+        "heading": "Lifecycle states keep work visible",
+        "explanation": "A defect lifecycle tracks states such as new, triaged, assigned, in progress, fixed, ready for verification, verified, and closed. Triage means reviewing, confirming, and prioritising incoming reports. Other outcomes include duplicate, rejected with reason, deferred, or reopened when verification fails. State changes should carry comments and evidence, not silent edits. A board full of fixed items nobody verified is not quality; it is unverified hope."
+      },
+      {
+        "heading": "Verification closes the loop",
+        "explanation": "When a fix arrives, rerun the original reproduction steps on the stated build and confirm the expected result. Then run related regression tests, because the fix may disturb neighbouring behaviour. Link the defect to the new automated test where practical, so the case remains protected. If it still fails, reopen with fresh evidence rather than creating a disconnected duplicate. Closure should mean verified in a known environment, not merely coded."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Reporting duplicate bed allocation",
+        "prompt": "Two eligible students confirm the last bed in Room A12 at nearly the same time and both receive success messages.",
+        "reasoning": [
+          "Impact is high because one student will lose the promised bed.",
+          "Timing and starting state are essential to reproduction.",
+          "Stored allocations must be inspected, not only success screens."
+        ],
+        "solution": "Report: build and staging environment, one bed free, two paid students, simultaneous confirmation steps, expected one success and one refusal, actual two successes and two allocation rows. Attach timestamps, student identifiers used in test data, screenshots, and server logs. Mark severity high and priority urgent during allocation.",
+        "result": "Developers can reproduce the race and judge its impact immediately.",
+        "whyItWorks": "Precise state, timing, expected outcome, and evidence remove guesswork from triage."
+      },
+      {
+        "title": "Spot and fix: the useless urgent report",
+        "prompt": "A report says: grades page broken, fix ASAP, everyone is complaining.",
+        "reasoning": [
+          "No build, user role, steps, expected result, or evidence is given.",
+          "Everyone and ASAP assert urgency without measurable impact.",
+          "Developers must spend time interviewing instead of reproducing."
+        ],
+        "solution": "Rewrite: on build 2.4.1 in staging, a lecturer opens CSC401 results, edits a score from 69 to 70, saves, and sees B instead of A. Expected A by the grade rule. Attach screenshot, course, test account role, frequency, and note release is tomorrow, so priority is high.",
+        "result": "The defect becomes reproducible, assessable, and ready for assignment.",
+        "whyItWorks": "Concrete observation replaces alarm with evidence a team can act on."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Classify severity and priority for a shuttle app that charges correctly but shows the wrong route name on tickets during a transport strike.",
+        "hints": [
+          "Money and boarding validity decide functional harm.",
+          "Confusion during a strike raises urgency and support load.",
+          "A workaround announcement may affect priority, not severity."
+        ],
+        "solution": "Severity is moderate if tickets remain valid and charges correct, because travel still works but confusion is real. Priority is high during the strike because many students may board wrongly or flood support. Record the workaround announcement and verify route names after the fix.",
+        "explanation": "Separating harm from urgency lets the team respond fast without exaggerating functional damage."
+      }
+    ],
+    "misconceptions": [
+      "Severity and priority mean the same thing. Harm and fixing order often differ.",
+      "Fixed means closed. Verification on a known build and regression checks must follow.",
+      "Screenshots alone make a report complete. Steps, environment, expected result, and frequency matter."
+    ],
+    "transfer": "Write a complete defect report for a shop checkout that reduces stock twice when a cashier double clicks pay. Include build, environment, preconditions, steps, expected and actual results, evidence, frequency, severity, priority, and lifecycle next step. Then state the verification and regression tests required before the defect can be closed.",
+    "recap": [
+      "Actionable defect reports are reproducible, evidenced, and impact aware.",
+      "Severity measures harm; priority measures fixing order.",
+      "Lifecycle states and verification prevent fixed from meaning merely coded.",
+      "Next, quality attributes measure reliability, usability, performance, and security separately."
+    ]
+  },
+  "testing-qa-13": {
+    "prerequisites": [
+      "You understand defect severity, priority, verification, and regression testing.",
+      "You can calculate a mean and read a sorted list of measurements."
+    ],
+    "sections": [
+      {
+        "heading": "Fast, reliable, usable, secure are different claims",
+        "explanation": "Registration pages load quickly, yet students abandon the form because error messages confuse them, and one student can view another student record. Quality attributes are measurable properties such as reliability, usability, performance, and security. Each needs its own evidence; a good score in one does not cancel failure in another. Combining them into one vague quality percentage hides exactly the weakness decision makers need to see and fund.",
+        "checkpoint": "Why should security and usability never be averaged into one score?"
+      },
+      {
+        "heading": "Reliability and usability need user level measures",
+        "explanation": "Reliability concerns correct operation over time under stated conditions. Measures may include availability, failure rate, and successful completion of critical journeys. If a service is available 719 of 720 hours, availability is 719 divided by 720, about 99.86 percent, but that says nothing about wrong grades during uptime. Usability measures task success, time, errors, and satisfaction for representative students, including those on modest phones and assistive technology. Observe where students hesitate or recover, because a completed task achieved through confusion still signals design risk worth fixing."
+      },
+      {
+        "heading": "Performance targets need workload and percentiles",
+        "explanation": "A performance target must state workload and conditions: how many users, which journey, what data volume, network, and device. Response time percentiles describe distribution; the 90th percentile, or p90, is the value at or below which about 90 percent of observations fall. Averages hide slow tails that real students experience. Report percentile, sample size, error rate, and conditions together, or the number cannot be compared or trusted."
+      },
+      {
+        "heading": "Security and coverage honesty",
+        "explanation": "Security testing checks authentication, meaning proving identity, authorisation, meaning permitted actions, input handling, session behaviour, and protection of sensitive data. Passing functional tests does not prove another student record is inaccessible. Likewise, line coverage only shows which lines executed; it does not prove assertions checked correct outcomes. Report coverage with critical journey results, defect evidence, and untested risks, and never present it as proof of correctness or safety."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Calculating p90 response time",
+        "prompt": "Sorted registration response times in milliseconds are 120,150,180,200,240,300,420,600,900,1500. Calculate the mean and p90 by nearest rank.",
+        "reasoning": [
+          "The sum is 4,610 milliseconds across ten observations.",
+          "Nearest rank uses the ceiling of 0.90 multiplied by 10, giving rank 9.",
+          "The ninth sorted value is 900 milliseconds."
+        ],
+        "solution": "Mean equals 4,610 divided by 10, which is 461 milliseconds. P90 by nearest rank is the ninth value, 900 milliseconds. Report both with workload, sample size, device, network, and error rate before judging the target.",
+        "result": "The mean looks comfortable while p90 exposes a much slower student experience.",
+        "whyItWorks": "Percentiles reveal the tail that averages dilute, and stated conditions make the claim testable."
+      },
+      {
+        "title": "Spot and fix: quality by one number",
+        "prompt": "A report claims 95 percent line coverage and 300 millisecond average response, so the grade system is correct, secure, and ready.",
+        "reasoning": [
+          "Coverage shows execution, not meaningful assertions or correct grades.",
+          "An average hides slow responses and states no workload conditions.",
+          "Security evidence such as ownership isolation is completely absent."
+        ],
+        "solution": "Report separately: critical grade journeys and assertions, p90 response under stated concurrent load, authorisation tests between student accounts, reliability during results release, and usability findings. List uncovered lines and residual risks beside each measure.",
+        "result": "Decision makers can see each quality claim and its actual evidence.",
+        "whyItWorks": "Separate measures prevent one flattering number from impersonating overall quality."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A module has 18 confirmed defects found in 6,000 lines of code. Calculate defect density and state one caution in interpreting it.",
+        "hints": [
+          "Convert 6,000 lines to 6 thousand lines, or 6 KLOC.",
+          "Divide defects by KLOC to get defects per thousand lines.",
+          "Consider whether testing effort and code complexity were comparable."
+        ],
+        "solution": "Defect density equals 18 divided by 6, which is 3 defects per KLOC. Interpret cautiously: heavily tested or complex modules may reveal more defects, and line counting rules differ, so compare only like with like over time.",
+        "explanation": "The calculation is simple, but the meaning depends on discovery effort, severity, and consistent size measurement."
+      }
+    ],
+    "misconceptions": [
+      "Average response time describes every student. Percentiles expose slow experiences averages hide.",
+      "High line coverage proves correctness and security. It only records executed lines.",
+      "One overall quality score is enough. Separate attributes can fail independently and need separate action."
+    ],
+    "transfer": "Design a quality dashboard for hostel allocation covering reliability, usability, performance, and security. For each attribute give one measure, its target with workload or user conditions, sample size, and evidence source. Include a percentile rather than only an average, and explain how coverage would be reported without overstating correctness.",
+    "recap": [
+      "Reliability, usability, performance, and security require separate evidence.",
+      "Performance targets need workload, conditions, percentiles, and error rates.",
+      "Coverage shows executed code, never proof of correctness or safety.",
+      "Next, the testing report capstone combines evidence into a release decision."
+    ]
+  },
+  "testing-qa-14": {
+    "prerequisites": [
+      "You understand exit criteria, defect severity, regression, and quality attributes.",
+      "You can separate executed, passed, failed, and not run test counts."
+    ],
+    "sections": [
+      {
+        "heading": "Release morning needs evidence, not optimism",
+        "explanation": "Registration opens tomorrow, the team feels ready, but nobody can say which build was tested or which critical journeys were skipped. A testing report summarises scope, build version, environment, data, executed results, defects, untested areas, and residual risk. Residual risk is the risk remaining after testing and fixes. The report supports a go or no go decision by named stakeholders; it should make uncertainty visible rather than smoothing it away.",
+        "checkpoint": "Which report items let a stakeholder judge residual risk?"
+      },
+      {
+        "heading": "Counts must reconcile",
+        "explanation": "Separate planned, executed, passed, failed, blocked, and not run tests. Passed plus failed should equal executed when those are the only executed outcomes, and executed plus not run should equal planned. Not run tests are reported as not run, never folded into passed. Give pass rate with its denominator, for example passed divided by executed, and name the critical failures behind the percentage. A high rate can still hide one release blocking defect.",
+        "checkpoint": "Why must not run tests never be counted as passed?"
+      },
+      {
+        "heading": "Defects, coverage, and environment context",
+        "explanation": "List open defects by severity and priority, with workarounds, owners, and waiver decisions. State coverage honestly as executed code evidence, beside critical journey outcomes and areas never tested. Record environment differences from production, such as smaller data volume or a stubbed payment service, because they limit confidence. Include performance, security, and usability evidence separately where release depends on them, with conditions and sample sizes attached."
+      },
+      {
+        "heading": "Go, no go, or conditional go",
+        "explanation": "A recommendation should follow exit criteria agreed in the test plan. Go means criteria are met and residual risk is accepted. No go means a blocking defect, missing critical evidence, or unacceptable risk remains. Conditional go names exact conditions, such as disabling a feature, limiting rollout, adding monitoring, or rehearsing rollback. Record who decided, who accepted each waiver, what will be watched after release, and when the decision will be revisited."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Mini report with reconciled numbers",
+        "prompt": "Build 3.2.0 of course registration was tested in staging with seeded students. Planned tests were 240, executed 228, passed 214, failed 14, and not run 12.",
+        "reasoning": [
+          "Passed 214 plus failed 14 equals executed 228.",
+          "Executed 228 plus not run 12 equals planned 240.",
+          "Pass rate uses executed as denominator: 214 divided by 228."
+        ],
+        "solution": "Report scope as registration, carryover rules, payment status, and timetable. Pass rate is 93.9 percent of executed tests. Fourteen failures include one severity one duplicate enrolment defect, and 12 not run tests cover payment interruption. Recommendation: no go until the severe defect is fixed, verified, and payment interruption tests run.",
+        "result": "Numbers reconcile, critical risk is explicit, and the decision follows evidence.",
+        "whyItWorks": "Counts, severity, untested scope, and recommendation tell one consistent story."
+      },
+      {
+        "title": "Spot and fix: inflating the pass rate",
+        "prompt": "A report claims 226 of 240 tests passed, although 214 passed, 14 failed, and 12 were not run.",
+        "reasoning": [
+          "The claim quietly adds 12 not run tests to the passed count.",
+          "Executed tests were 228, not 240, so the denominator is also misleading.",
+          "Stakeholders would underestimate untested payment interruption risk."
+        ],
+        "solution": "Correct it: planned 240, executed 228, passed 214, failed 14, not run 12. State pass rate as 214 divided by 228, which is 93.9 percent of executed tests, and list why the 12 did not run with owners and residual risk.",
+        "result": "The report now shows achievement and missing evidence separately.",
+        "whyItWorks": "Honest categories prevent absence of evidence from masquerading as success."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Hostel allocation tests all pass except duplicate bed prevention, which fails intermittently, and porter reporting was not tested. Recommend go, no go, or conditional go.",
+        "hints": [
+          "Duplicate beds are a critical allocation failure, not a cosmetic issue.",
+          "Untested porter reporting affects operations on allocation day.",
+          "Conditions must remove or contain the blocking risk, not rename it."
+        ],
+        "solution": "Recommend no go for full opening until duplicate prevention is fixed and verified under competing requests. Porter reporting must be tested or a staffed manual workaround approved. A limited pilot could be conditional only if bed numbers are controlled and duplicate checks are manually reconciled.",
+        "explanation": "The decision follows harm and missing evidence, with any condition reducing real exposure to the defect."
+      }
+    ],
+    "misconceptions": [
+      "A high pass rate alone justifies release. One severe failure or untested critical area can block it.",
+      "Not run tests can be ignored if time ran out. They are residual risk and must be reported.",
+      "The tester alone owns go or no go. Accountable stakeholders accept risk based on evidence."
+    ],
+    "transfer": "Write a capstone testing report for a data bundle release with build, scope, environment, planned and executed counts that reconcile, failed and not run categories, open defects by severity, quality attribute evidence, residual risks, and a justified go, no go, or conditional go recommendation with named decision owners.",
+    "recap": [
+      "A testing report links build, scope, environment, results, defects, and risk.",
+      "Planned, executed, passed, failed, and not run counts must reconcile.",
+      "Recommendations follow exit criteria and named acceptance of residual risk.",
+      "Next, apply this capstone report format to your own project release decision."
+    ]
   }
 };
