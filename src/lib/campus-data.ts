@@ -3,10 +3,10 @@ import {randomUUID} from "node:crypto";
 import {fixtureMode,query,queryOne} from "./campus-db";
 import {hashPassword,hashRecoveryCode,newRecoveryCode} from "./campus-auth-core";
 
-export type CampusUser={id:string;email:string};
+export type CampusUser={id:string;email:string;createdAt?:string;mustChangePassword?:boolean};
 export type UserRecord=CampusUser&{passwordHash:string;recoveryHash:string};
-type Row={id:string;email:string;password_hash:string;recovery_code_hash:string};
-const toUser=(r:Row):UserRecord=>({id:r.id,email:r.email,passwordHash:r.password_hash,recoveryHash:r.recovery_code_hash});
+type Row={id:string;email:string;password_hash:string;recovery_code_hash:string;created_at?:string;must_change_password?:boolean};
+const toUser=(r:Row):UserRecord=>({id:r.id,email:r.email,passwordHash:r.password_hash,recoveryHash:r.recovery_code_hash,createdAt:r.created_at?new Date(r.created_at).toISOString():undefined,mustChangePassword:r.must_change_password===true});
 
 type Fixture={
  users:Map<string,UserRecord>;
@@ -25,38 +25,39 @@ async function seedFixture(){
  const f=fixture();
  if(f.seeded)return f;
  f.seeded=true;
- for(const [id,email] of [["11111111-1111-4111-8111-111111111111","student@example.test"],["22222222-2222-4222-8222-222222222222","peer@example.test"]] as const){
-  f.users.set(email,{id,email,passwordHash:await hashPassword("fixture-password"),recoveryHash:hashRecoveryCode(newRecoveryCode())});
+ for(const [id,email,createdAt] of [["11111111-1111-4111-8111-111111111111","student@example.test","2026-12-13T00:24:00.000Z"],["22222222-2222-4222-8222-222222222222","peer@example.test","2026-12-14T00:00:00.000Z"]] as const){
+  f.users.set(email,{id,email,createdAt,mustChangePassword:false,passwordHash:await hashPassword("fixture-password"),recoveryHash:hashRecoveryCode(newRecoveryCode())});
  }
  return f;
 }
 
 export async function findUserByEmail(email:string):Promise<UserRecord|null>{
  if(fixtureMode()){const f=await seedFixture();return f.users.get(email)??null;}
- const row=await queryOne<Row>("select id,email,password_hash,recovery_code_hash from campus_private.campus_users where lower(email)=$1",[email]);
+ const row=await queryOne<Row>("select id,email,password_hash,recovery_code_hash,created_at,must_change_password from campus_private.campus_users where lower(email)=$1",[email]);
  return row?toUser(row):null;
 }
 export async function createUser(email:string,passwordHash:string,recoveryHash:string):Promise<CampusUser>{
  if(fixtureMode()){
   const f=await seedFixture();
   if(f.users.has(email))throw Object.assign(new Error("exists"),{code:"23505"});
-  const user={id:randomUUID(),email,passwordHash,recoveryHash};
+  const user={id:randomUUID(),email,passwordHash,recoveryHash,createdAt:new Date().toISOString(),mustChangePassword:false};
   f.users.set(email,user);
-  return {id:user.id,email};
+  return {id:user.id,email,createdAt:user.createdAt,mustChangePassword:false};
  }
- const row=await queryOne<{id:string;email:string}>(
-  "insert into campus_private.campus_users(email,password_hash,recovery_code_hash) values($1,$2,$3) returning id,email",
+ const row=await queryOne<{id:string;email:string;created_at:string}>(
+  "insert into campus_private.campus_users(email,password_hash,recovery_code_hash) values($1,$2,$3) returning id,email,created_at",
   [email,passwordHash,recoveryHash]);
+ if(row)return {id:row.id,email:row.email,createdAt:new Date(row.created_at).toISOString(),mustChangePassword:false};
  if(!row)throw new Error("create failed");
  return row;
 }
 export async function updateCredentials(userId:string,passwordHash:string,recoveryHash:string){
  if(fixtureMode()){
   const f=await seedFixture();
-  for(const u of f.users.values())if(u.id===userId){u.passwordHash=passwordHash;u.recoveryHash=recoveryHash;}
+  for(const u of f.users.values())if(u.id===userId){u.passwordHash=passwordHash;u.recoveryHash=recoveryHash;u.mustChangePassword=false;}
   return;
  }
- await query("update campus_private.campus_users set password_hash=$2,recovery_code_hash=$3,updated_at=now() where id=$1",[userId,passwordHash,recoveryHash]);
+ await query("update campus_private.campus_users set password_hash=$2,recovery_code_hash=$3,must_change_password=false,updated_at=now() where id=$1",[userId,passwordHash,recoveryHash]);
 }
 export async function createSession(userId:string,tokenHash:string,expiresAt:Date){
  if(fixtureMode()){const f=await seedFixture();f.sessions.set(tokenHash,{userId,expiresAt:expiresAt.getTime()});return;}
@@ -69,17 +70,17 @@ export async function sessionUser(tokenHash:string):Promise<(CampusUser&{expires
   const s=f.sessions.get(tokenHash);
   if(!s||s.expiresAt<=Date.now())return null;
   const user=[...f.users.values()].find(u=>u.id===s.userId);
-  return user?{id:user.id,email:user.email,expiresAt:new Date(s.expiresAt)}:null;
+  return user?{id:user.id,email:user.email,createdAt:user.createdAt,mustChangePassword:user.mustChangePassword===true,expiresAt:new Date(s.expiresAt)}:null;
  }
- const row=await queryOne<{id:string;email:string;expires_at:string;last_seen_at:string}>(
-  `select u.id,u.email,s.expires_at,s.last_seen_at from campus_private.campus_sessions s
+ const row=await queryOne<{id:string;email:string;created_at:string;must_change_password:boolean;expires_at:string;last_seen_at:string}>(
+  `select u.id,u.email,u.created_at,u.must_change_password,s.expires_at,s.last_seen_at from campus_private.campus_sessions s
    join campus_private.campus_users u on u.id=s.user_id
    where s.token_hash=$1 and s.revoked_at is null and s.expires_at>now()`,[tokenHash]);
  if(!row)return null;
  if(Date.now()-new Date(row.last_seen_at).getTime()>3600000){
   await query("update campus_private.campus_sessions set last_seen_at=now() where token_hash=$1",[tokenHash]).catch(()=>{});
  }
- return {id:row.id,email:row.email,expiresAt:new Date(row.expires_at)};
+ return {id:row.id,email:row.email,createdAt:new Date(row.created_at).toISOString(),mustChangePassword:row.must_change_password===true,expiresAt:new Date(row.expires_at)};
 }
 export async function revokeSession(tokenHash:string){
  if(fixtureMode()){const f=await seedFixture();f.sessions.delete(tokenHash);return;}
@@ -110,7 +111,7 @@ export async function recordAttempt(kind:string,subject:string){
  await query("delete from campus_private.campus_auth_attempts where created_at<now()-interval '2 days'").catch(()=>{});
 }
 export async function isOperator(userId:string):Promise<boolean>{
- if(fixtureMode())return false;
+ if(fixtureMode()){const f=await seedFixture();return f.users.get("student@example.test")?.id===userId;}
  const row=await queryOne("select 1 as ok from campus_private.campus_operators where user_id=$1",[userId]);
  return !!row;
 }
@@ -187,7 +188,13 @@ export async function foundationExam(userId:string,action:string,body?:Record<st
  return rpc("campus_foundation_exam_submit",[userId,body?.attempt_id,JSON.stringify(body?.answers??{})]);
 }
 export async function operatorCall(userId:string,fn:string,payload:Record<string,unknown>={}):Promise<unknown>{
- if(fixtureMode())throw Object.assign(new Error("denied"),{code:"42501"});
+ if(fixtureMode()){
+  if(fn==="campus_operator_overview"&&await isOperator(userId)){
+   const f=await seedFixture();
+   return {students:f.users.size,workspaces:f.workspaces.size,assessments:0,contentReports:[],peerReports:[]};
+  }
+  throw Object.assign(new Error("denied"),{code:"42501"});
+ }
  if(fn==="campus_operator_overview")return rpc(fn,[userId]);
  if(fn==="campus_submit_content_report")return rpc(fn,[userId,payload.location,payload.description]);
  return rpc(fn,[userId,payload.report_kind,payload.report_id]);
@@ -245,4 +252,22 @@ export async function reviewAction(userId:string,b:Record<string,unknown>):Promi
   return rows.length>0;
  }
  return false;
+}
+
+export async function operatorResetCredentials(operatorId:string,targetId:string,passwordHash:string,recoveryHash:string):Promise<boolean>{
+ if(fixtureMode()){
+  const f=await seedFixture();
+  const target=[...f.users.values()].find(u=>u.id===targetId);
+  if(!target)return false;
+  target.passwordHash=passwordHash;target.recoveryHash=recoveryHash;target.mustChangePassword=true;
+  return true;
+ }
+ const rows=await query<{id:string}>(
+  "update campus_private.campus_users set password_hash=$2,recovery_code_hash=$3,must_change_password=true,updated_at=now() where id=$1 returning id",
+  [targetId,passwordHash,recoveryHash]);
+ if(!rows.length)return false;
+ await query(
+  "insert into campus_private.campus_operator_resets(operator_id,target_user_id) values($1,$2)",
+  [operatorId,targetId]);
+ return true;
 }

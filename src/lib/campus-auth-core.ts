@@ -1,4 +1,5 @@
 import {createHash,randomBytes,scrypt,timingSafeEqual} from "node:crypto";
+export {RECOVERY_CODE_FIX_AT,registeredBeforeRecoveryFix} from "./recovery-cohort";
 
 const N=32768,R=8,P=1,KEY=64;
 function derive(secret:string,salt:Buffer,n=N,r=R,p=P):Promise<Buffer>{
@@ -47,3 +48,9 @@ export function recoveryCodeMatches(code:string,storedHash:string){
  return expected.length===actual.length&&timingSafeEqual(actual,expected);
 }
 export function attemptSubject(value:string){return createHash("sha256").update("campus-attempt:"+value).digest("hex");}
+
+export function newTemporaryPassword(){
+ const bytes=randomBytes(16);
+ const chars=[...bytes].map(b=>ALPHABET[b%ALPHABET.length]).join("");
+ return chars.replace(/(.{4})(?=.)/g,"$1-");
+}
