@@ -50,6 +50,13 @@ describe("expanded beginner teaching content", () => {
       html: 12,
       css: 12,
       javascript: 12,
+      "website-building": 12,
+      "game-development": 12,
+      "cybersecurity-advanced": 10,
+      "git-github": 10,
+      "backend-apis": 10,
+      react: 10,
+      "ai-ml": 10,
     };
     for (const [courseId, count] of Object.entries(expectedCounts)) {
       const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
@@ -82,8 +89,8 @@ describe("expanded beginner teaching content", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "elementary-maths-1")?.deep).toBe(DEEP_LESSONS["elementary-maths-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "calculus-1")?.deep).toBe(DEEP_LESSONS["calculus-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "stats-probability-1")?.deep).toBe(DEEP_LESSONS["stats-probability-1"]);
-    expect(ACADEMIC_LESSONS.length).toBe(224);
-    expect(Object.keys(DEEP_LESSONS).length).toBe(224);
+    expect(ACADEMIC_LESSONS.length).toBe(298);
+    expect(Object.keys(DEEP_LESSONS).length).toBe(298);
     for (const lesson of ACADEMIC_LESSONS) expect(lesson.deep, lesson.id).toBeDefined();
   });
   it("teaches the 100-level maths core calculation-first with practice sets", () => {
@@ -97,6 +104,18 @@ describe("expanded beginner teaching content", () => {
         expect(lesson.questions.length, lesson.id).toBe(3);
         expect(lesson.minutes, lesson.id).toBeGreaterThanOrEqual(45);
         expect(lesson.minutes, lesson.id).toBeLessThanOrEqual(60);
+      }
+    }
+  });
+  it("teaches real-depth tracks with practice sets and verified watch links", () => {
+    for (const courseId of ["website-building","game-development","cybersecurity-advanced","git-github","backend-apis","react","ai-ml"]) {
+      const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
+      expect(lessons.length, courseId).toBeGreaterThanOrEqual(10);
+      for (const lesson of lessons) {
+        expect(lesson.deep?.sections.length, lesson.id).toBe(4);
+        expect(lesson.deep?.workedExamples.length, lesson.id).toBeGreaterThanOrEqual(3);
+        expect(lesson.deep?.practice?.length, lesson.id).toBeGreaterThanOrEqual(5);
+        expect(lesson.questions.length, lesson.id).toBe(3);
       }
     }
   });

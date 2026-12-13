@@ -4,6 +4,13 @@ import { STATISTICS_DEEP } from "./maths-statistics";
 import { HTML_DEEP } from "./web-html";
 import { CSS_DEEP } from "./web-css";
 import { JAVASCRIPT_DEEP } from "./web-javascript";
+import { WEBSITE_DEEP } from "./real-website";
+import { GAMES_DEEP } from "./real-games";
+import { CYBER_ADVANCED_DEEP } from "./real-cybersecurity";
+import { GIT_DEEP } from "./real-git";
+import { BACKEND_DEEP } from "./real-backend";
+import { REACT_DEEP } from "./real-react";
+import { AI_DEEP } from "./real-ai";
 export type TeachingSection = { heading: string; explanation: string; code?: string; output?: string; checkpoint?: string };
 export type WorkedExample = { title: string; prompt: string; reasoning: string[]; solution: string; result: string; whyItWorks: string };
 export type GuidedExercise = { prompt: string; hints: string[]; solution: string; explanation: string };
@@ -9348,4 +9355,4 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
     ]
   }
 };
-Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP, HTML_DEEP, CSS_DEEP, JAVASCRIPT_DEEP);
+Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP, HTML_DEEP, CSS_DEEP, JAVASCRIPT_DEEP, WEBSITE_DEEP, GAMES_DEEP, CYBER_ADVANCED_DEEP, GIT_DEEP, BACKEND_DEEP, REACT_DEEP, AI_DEEP);

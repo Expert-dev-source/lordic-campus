@@ -18,7 +18,7 @@ export default function JavaScriptLab() {
   <section className="rounded-2xl bg-ink-900 p-5 text-white sm:p-7">
    <p className="text-xs font-semibold uppercase tracking-widest text-gold-300">Programming laboratory / JavaScript</p>
    <h1 className="mt-2 font-serif text-3xl font-semibold">Learn JavaScript by writing it.</h1>
-   <p className="mt-2 max-w-2xl text-ink-100">Ten sequential labs, from values to asynchronous functions and checkout logic. No installation required. Code runs on your device.</p>
+   <p className="mt-2 max-w-2xl text-ink-100">Sixteen sequential labs, from values to asynchronous functions and checkout logic. No installation required. Code runs on your device.</p>
    <p className="mb-2 mt-5 text-sm">{passed}/{JS_LABS.length} labs passed</p><ProgressBar value={passed/JS_LABS.length*100} label="JavaScript labs passed" />
    <Link href="/coding-lab" className="mt-4 inline-block text-sm underline">Return to Python laboratory</Link>
   </section>

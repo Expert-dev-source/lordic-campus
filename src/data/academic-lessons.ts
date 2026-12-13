@@ -9,6 +9,13 @@ import { STATISTICS_LESSONS } from "./maths-statistics";
 import { HTML_LESSONS } from "./web-html";
 import { CSS_LESSONS } from "./web-css";
 import { JAVASCRIPT_LESSONS } from "./web-javascript";
+import { WEBSITE_LESSONS } from "./real-website";
+import { GAMES_LESSONS } from "./real-games";
+import { CYBER_ADVANCED_LESSONS } from "./real-cybersecurity";
+import { GIT_LESSONS } from "./real-git";
+import { BACKEND_LESSONS } from "./real-backend";
+import { REACT_LESSONS } from "./real-react";
+import { AI_LESSONS } from "./real-ai";
 export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[]; deep?: DeepLesson };
 export const ACADEMIC_LESSONS: AcademicLesson[] = [
   {
@@ -2069,6 +2076,7 @@ ACADEMIC_LESSONS.push(...[
 ]);
 ACADEMIC_LESSONS.push(...ELEMENTARY_MATHS_LESSONS, ...CALCULUS_LESSONS, ...STATISTICS_LESSONS);
 ACADEMIC_LESSONS.push(...HTML_LESSONS, ...CSS_LESSONS, ...JAVASCRIPT_LESSONS);
+ACADEMIC_LESSONS.push(...WEBSITE_LESSONS, ...GAMES_LESSONS, ...CYBER_ADVANCED_LESSONS, ...GIT_LESSONS, ...BACKEND_LESSONS, ...REACT_LESSONS, ...AI_LESSONS);
 ACADEMIC_LESSONS.push(...CORE_EXPANSION);
 ACADEMIC_LESSONS.push(...PROFESSIONAL_EXPANSION);
 for (const lesson of ACADEMIC_LESSONS) lesson.deep = DEEP_LESSONS[lesson.id];
