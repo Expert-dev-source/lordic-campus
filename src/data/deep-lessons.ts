@@ -1623,4 +1623,1800 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
       "Passing tests, restart-proof data and honest limits are strongest evidence. Next, Data Structures for larger projects."
     ]
   },
+  "algorithms-1": {
+    "prerequisites": [
+      "Variables, loops and functions in Python",
+      "Lists and indexing",
+      "Writing a short program from a word problem"
+    ],
+    "sections": [
+      {
+        "heading": "Start with a problem worth pinning down",
+        "explanation": "A department secretary asks for the best score on a result sheet. What if the sheet is empty, two students tie, or a score was entered as text? Algorithm design turns a vague request into a precise, finite procedure: fixed steps that always end and produce a stated result for every allowed input."
+      },
+      {
+        "heading": "Write the contract before the steps",
+        "explanation": "A contract states what the caller provides and what the algorithm promises. A precondition must hold before it runs, such as a non-empty list of numbers. A postcondition must hold afterwards, such as the result being in the list with nothing larger. Break the precondition and the promise no longer applies.",
+        "code": "def best_score(scores):\n    # Precondition: scores is a non-empty list of numbers.\n    best = scores[0]\n    for score in scores[1:]:\n        if score > best:\n            best = score\n    return best\n\nprint(best_score([58, 71, 71, 43]))",
+        "output": "71"
+      },
+      {
+        "heading": "Decide the awkward cases on purpose",
+        "explanation": "Name awkward cases instead of discovering them during marking: empty input, one item, duplicates, negatives, very large input. Each needs a decision. An empty fare list can honestly total zero, meaning no trips. An empty score list has no best score, so raising an error beats returning zero, which looks real.",
+        "code": "def total_fare(fares):\n    total = 0\n    for fare in fares:\n        total += fare\n    return total\n\nprint(total_fare([]))\nprint(total_fare([300, 450, 300]))",
+        "output": "0\n1050"
+      },
+      {
+        "heading": "Check the design against the contract",
+        "explanation": "Test the design on paper with the smallest allowed input, a typical input and boundary cases. Does it finish? Does the result meet the postcondition? Does it avoid changing data it should leave alone, such as the original order of a registration list? Passing only the happy path makes a draft, not an algorithm.",
+        "checkpoint": "Give one input that tests a boundary for counting passes at 50 marks."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Designing a pass counter",
+        "prompt": "Design an algorithm that counts how many exam scores reach the pass mark of 50.",
+        "reasoning": [
+          "The input is a list of numeric scores, and empty is allowed because a class may have no results yet.",
+          "The output is one whole number between zero and the length of the list, counting each score of 50 or more once.",
+          "Scan once, keep a running count, and add one only when the current score reaches 50."
+        ],
+        "solution": "def count_passes(scores):\n    count = 0\n    for score in scores:\n        if score >= 50:\n            count += 1\n    return count\n\nprint(count_passes([49, 50, 72, 50]))",
+        "result": "The program prints 3, because 50, 72 and the second 50 all reach the pass mark.",
+        "whyItWorks": "Every score is examined exactly once, the count only grows for a genuine pass, and the loop ends after the last item, so the postcondition holds for empty lists too."
+      },
+      {
+        "title": "Spot and fix: the imaginary maximum",
+        "prompt": "A student finds the largest account balance change with best starting at 0. The changes are -500, -200 and -900 naira. What goes wrong?",
+        "reasoning": [
+          "No change is greater than zero, so best is never updated.",
+          "The program returns 0, but 0 was never in the input, so the postcondition is broken.",
+          "Starting at zero quietly assumed all values were positive, an assumption the contract never stated."
+        ],
+        "solution": "Start from the first real value instead, after checking the list is not empty: best = changes[0], then compare the rest. This returns -200 for the given data.",
+        "result": "The fixed version returns -200, the largest value actually present.",
+        "whyItWorks": "Initialising from real data keeps the answer inside the input. The same bug hides whenever scores, temperatures or balances can all fall below the starting guess."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Design and write average_fare(fares) for a list of transport fares. Decide what happens for an empty list and defend your choice in one sentence.",
+        "hints": [
+          "Write the precondition and postcondition first, including the empty case.",
+          "You need both a total and a count, and division by zero must be impossible.",
+          "Returning None for empty is one honest option; raising ValueError is another."
+        ],
+        "solution": "def average_fare(fares):\n    if not fares:\n        return None\n    return sum(fares) / len(fares)\n\nprint(average_fare([300, 450, 300]))\nprint(average_fare([]))",
+        "explanation": "It prints 350.0 then None. None signals no trips yet instead of pretending the average fare was zero, and the guard runs before any division."
+      }
+    ],
+    "misconceptions": [
+      "An algorithm is just code. Code is one expression of it; the contract and steps exist before any language is chosen.",
+      "Returning zero for empty input is always safe. Zero is a real value that can be mistaken for a genuine result.",
+      "If it works on my test data, the design is finished. Boundaries, duplicates and invalid input are part of the design."
+    ],
+    "transfer": "Take any small task from your department, such as listing students who have not registered, and write its precondition, postcondition and three boundary cases before writing code.",
+    "recap": [
+      "An algorithm is a precise procedure that always finishes.",
+      "A contract pairs a precondition with a postcondition.",
+      "Empty, duplicate and negative cases need deliberate decisions.",
+      "Next, pseudocode and tracing let you express and test a design before syntax gets in the way."
+    ]
+  },
+  "algorithms-2": {
+    "prerequisites": [
+      "Algorithm contracts and postconditions",
+      "Loops and conditionals",
+      "Updating variables inside a loop"
+    ],
+    "sections": [
+      {
+        "heading": "Two correct looking answers, one hidden difference",
+        "explanation": "Two students find the first unpaid registration fee: one returns its position, the other the student name, and both claim the question was clear. Pseudocode prevents this drift. It is a structured, language independent description using loops and decisions without Python punctuation. You met it earlier; now the goal is precision another person can trace exactly."
+      },
+      {
+        "heading": "A small vocabulary, used consistently",
+        "explanation": "Keep the vocabulary tiny: SET for assignment, IF and ELSE for decisions, FOR EACH and WHILE for repetition, RETURN for the answer. Indentation shows what sits inside a loop. Write SET count TO 0, not count equals 0, because assignment replaces a value while equality tests one. That distinction prevents many tracing errors.",
+        "code": "scores = [44, 67, 50]\ncount = 0\nfor score in scores:\n    if score >= 50:\n        count = count + 1\nprint(count)",
+        "output": "2"
+      },
+      {
+        "heading": "Tracing means tracking state, not reading lines",
+        "explanation": "A trace records state, the current value of each important variable, after every step. Build a table with one row per loop pass: item examined, variables before, decision, variables after. If a value surprises you, the bug is in that row or earlier. Tracing three items carefully beats staring at three hundred lines.",
+        "code": "total = 0\nfor fare in [300, 450, 300]:\n    total = total + fare\n    print(fare, total)",
+        "output": "300 300\n450 750\n300 1050"
+      },
+      {
+        "heading": "Translate, then trace the translation",
+        "explanation": "Translation to Python should change notation, not logic. Each pseudocode block becomes one Python block at the same indentation, with the same variable names. Then run the same trace table on the Python code. Differing rows reveal translation changes, often range stopping one early or greater than replacing at least.",
+        "checkpoint": "Which symbol in Python matches pseudocode AT LEAST 50?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Tracing a pass counter by hand",
+        "prompt": "Trace count_passes on scores 49, 50, 72 where the pass mark is 50.",
+        "reasoning": [
+          "Start with count at 0 before any score is examined.",
+          "Score 49 fails the test, so count stays 0. Score 50 passes because the test is at least 50, so count becomes 1.",
+          "Score 72 passes, so count becomes 2, and the loop ends because no scores remain."
+        ],
+        "solution": "SET count TO 0\nFOR EACH score IN scores\n    IF score >= 50 THEN\n        SET count TO count + 1\nRETURN count",
+        "result": "The returned count is 2.",
+        "whyItWorks": "The trace checks the boundary value 50 explicitly, which is exactly where pass and fail logic usually breaks. Each row shows one decision, so an error would be visible immediately."
+      },
+      {
+        "title": "Spot and fix: the last student is never checked",
+        "prompt": "A loop meant to check every registration uses range(len(names) - 1). The final student, who has not paid, is reported as paid. Why?",
+        "reasoning": [
+          "For five names, range(4) produces indexes 0 to 3, so index 4 is never visited.",
+          "The code looks careful because len appears in it, but subtracting one shrinks the range below the list size.",
+          "A trace with three names exposes it at once: only indexes 0 and 1 appear."
+        ],
+        "solution": "Use range(len(names)) when you need indexes, or FOR EACH name IN names when you do not. Both visit every item exactly once.",
+        "result": "With three names the fixed loop visits indexes 0, 1 and 2.",
+        "whyItWorks": "range stops before its end value, so the end value must be the length itself. Tracing the smallest list turns this invisible off by one error into an obvious missing row."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write pseudocode, then Python, to return the first score below 40 in a list, or None if there is none. Trace it on 55, 39, 80.",
+        "hints": [
+          "RETURN inside the loop exits immediately, which is what first means here.",
+          "The None case only happens after the whole list has been checked.",
+          "In the trace, 55 is skipped, 39 triggers the return, and 80 is never examined."
+        ],
+        "solution": "def first_below_40(scores):\n    for score in scores:\n        if score < 40:\n            return score\n    return None\n\nprint(first_below_40([55, 39, 80]))\nprint(first_below_40([55, 80]))",
+        "explanation": "It prints 39 then None. Returning early is correct because later scores cannot change which score was first."
+      }
+    ],
+    "misconceptions": [
+      "Pseudocode is just comments. It must be precise enough to trace, with exact conditions and update order.",
+      "Tracing means running the program. Running shows the final answer; tracing shows where the state first went wrong.",
+      "Assignment and equality are interchangeable in notes. One changes a value, the other asks a question."
+    ],
+    "transfer": "Take a loop from your own recent code, write its pseudocode, and trace it on the smallest input that still exercises the loop twice.",
+    "recap": [
+      "Pseudocode fixes logic before syntax choices appear.",
+      "Assignment replaces a value; equality tests one.",
+      "A trace table records state after every step.",
+      "Next, correctness and invariants turn tracing into a proof that the result is right."
+    ]
+  },
+  "algorithms-3": {
+    "prerequisites": [
+      "Pseudocode and tracing",
+      "Preconditions and postconditions",
+      "Loops over a list"
+    ],
+    "sections": [
+      {
+        "heading": "It worked twice is not a reason to trust it",
+        "explanation": "A program removing duplicate names from a registration list works on two handout examples. Trust it with five hundred names before an exam? Correctness means returning the intended result for every input the precondition allows, not just examples tried. Testing samples a few cases; reasoning with invariants, claims that stay true through a loop, covers all of them, including cases nobody tested."
+      },
+      {
+        "heading": "Invariants: the claim that stays true",
+        "explanation": "An invariant is a statement that stays true at a chosen point on every loop pass. For a running fare total: total equals the sum of fares processed so far. Before the loop nothing is processed and total is 0. Each pass adds exactly the next fare. At the end, all fares are processed, so the invariant becomes the postcondition.",
+        "code": "fares = [300, 450, 300]\ntotal = 0\nfor fare in fares:\n    total += fare\n    print(total)\nprint('final', total)",
+        "output": "300\n750\n1050\nfinal 1050"
+      },
+      {
+        "heading": "Three checks: start, step, finish",
+        "explanation": "Check three things. Initialisation: the invariant holds before the first pass. Maintenance: if it holds before a pass, the body keeps it true. Termination: the loop ends, and invariant plus exit condition give the postcondition. Termination needs a quantity that strictly decreases, such as items remaining, and cannot fall below zero.",
+        "code": "scores = [58, 71, 43]\nbest = scores[0]\nfor score in scores[1:]:\n    if score > best:\n        best = score\n    print('best so far', best)",
+        "output": "best so far 71\nbest so far 71"
+      },
+      {
+        "heading": "Invariants expose weak designs early",
+        "explanation": "Writing the invariant before the loop body exposes missing variables and bad starting values. If the claim is best is the largest score seen so far, starting best at 0 breaks initialisation when all scores are negative. If an average needs count and total, the invariant says update both together or neither.",
+        "checkpoint": "What invariant would an average calculation need to maintain?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Proving a summing loop",
+        "prompt": "Show that summing a list of market prices with a running total returns the correct sum.",
+        "reasoning": [
+          "Invariant: after processing some prices, total equals the sum of exactly those prices.",
+          "Initially zero prices are processed and total is 0, so the invariant holds.",
+          "Each pass adds the next unprocessed price once, so total becomes the sum of one more price. The list is finite, so the loop ends with every price processed."
+        ],
+        "solution": "prices = [200, 350, 150]\ntotal = 0\nfor price in prices:\n    total = total + price\nprint(total)",
+        "result": "It prints 700. At exit, total is the sum of all prices, which is the postcondition.",
+        "whyItWorks": "The argument never depends on particular prices, only on the invariant surviving each pass, so it covers empty lists and long lists equally."
+      },
+      {
+        "title": "Spot and fix: giving up after one comparison",
+        "prompt": "A search returns False as soon as the first name does not match the target, so searching for the third name reports not found. Where does the reasoning break?",
+        "reasoning": [
+          "After one non match, the honest claim is only that the target is not the first item.",
+          "Returning False claims the target is nowhere in the list, which the invariant does not support yet.",
+          "The not found answer is only justified after every item has been checked."
+        ],
+        "solution": "Continue the loop on a non match, return True on a match, and return False only after the loop finishes. The invariant is: the target is not among the items checked so far.",
+        "result": "Searching for the third name now checks items one and two, then finds it and returns True.",
+        "whyItWorks": "Each return point must be backed by what has actually been established. Early exit is fine for success, but failure needs the whole list examined."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "State an invariant for counting scores of at least 50, then write the loop and show the three checks in one sentence each.",
+        "hints": [
+          "Mention both how many scores are processed and what count represents.",
+          "Initialisation uses count 0 with nothing processed.",
+          "Maintenance splits into two cases: the score passes, or it does not."
+        ],
+        "solution": "def count_passes(scores):\n    count = 0\n    for score in scores:\n        if score >= 50:\n            count += 1\n    return count\n\nprint(count_passes([49, 50, 72]))",
+        "explanation": "Invariant: count is the number of passes among processed scores. It holds at the start, each pass updates count exactly when the new score passes, and at the end all scores are processed. It prints 2."
+      }
+    ],
+    "misconceptions": [
+      "An invariant means a variable never changes. The statement stays true while the values inside it change.",
+      "Correctness is the same as passing tests. Tests check examples; invariants argue about every allowed input.",
+      "If the loop body is right, termination takes care of itself. A loop can maintain its invariant forever without finishing."
+    ],
+    "transfer": "Pick a loop that filters a list, such as keeping only paid registrations, and write its invariant before looking at the code again.",
+    "recap": [
+      "Correctness covers every input the precondition allows.",
+      "An invariant holds before, during and after each loop pass.",
+      "Check initialisation, maintenance and termination separately.",
+      "Next, linear and binary searching show invariants and preconditions deciding between two methods."
+    ]
+  },
+  "algorithms-4": {
+    "prerequisites": [
+      "Loop invariants",
+      "Sorted lists and indexes",
+      "Comparing values with less than and greater than"
+    ],
+    "sections": [
+      {
+        "heading": "Finding one name among five hundred",
+        "explanation": "You met searching in Problem Solving; now ask when each method is valid and what it costs. A registration list arrives in sign up order, while matriculation numbers can be kept sorted. That sorted order is extra information a good algorithm can exploit, provided it is really there and stays there."
+      },
+      {
+        "heading": "Linear search: no assumptions, steady cost",
+        "explanation": "Linear search checks items one by one until it finds the target or runs out. It assumes no ordering, and its invariant is that the target is not among items already checked. Worst case it examines everything: an absent number among 100 costs 100 comparisons. For unsorted data, or one search only, it is often right.",
+        "code": "def linear_count(items, target):\n    comparisons = 0\n    for item in items:\n        comparisons += 1\n        if item == target:\n            return comparisons\n    return comparisons\n\nnumbers = list(range(0, 200, 2))\nprint(linear_count(numbers, 198))\nprint(linear_count(numbers, 199))",
+        "output": "100\n100"
+      },
+      {
+        "heading": "Binary search: halve the remaining range",
+        "explanation": "Binary search needs sorted order and random access, meaning any position is reachable directly by index, as in a Python list. Compare the target with the middle item and discard half the range. Invariant: if present, the target lies between low and high inclusive. On 100 numbers, worst case falls from 100 comparisons to 7.",
+        "code": "def binary_count(items, target):\n    low, high, comparisons = 0, len(items) - 1, 0\n    while low <= high:\n        middle = (low + high) // 2\n        comparisons += 1\n        if items[middle] == target:\n            return comparisons\n        if items[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return comparisons\n\nnumbers = list(range(0, 200, 2))\nprint(binary_count(numbers, 198))\nprint(binary_count(numbers, 199))",
+        "output": "7\n7"
+      },
+      {
+        "heading": "Duplicates, absence and insertion points",
+        "explanation": "With duplicate scores, binary search returns some match, not necessarily the first, unless you keep searching left after matching. If the target is absent, final low is its insertion point for keeping order, useful when adding a registration number. Decide which behaviour your contract promises before choosing the loop shape.",
+        "checkpoint": "Why might returning any match be wrong for duplicate names?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choosing a search for matriculation numbers",
+        "prompt": "A sorted list holds 100 matriculation numbers and you must check whether one number is present. Compare the methods.",
+        "reasoning": [
+          "The list is sorted and stored in a Python list, so both preconditions for binary search hold.",
+          "Linear search may need 100 comparisons in the worst case, when the number is last or absent.",
+          "Binary search halves the range each step, needing at most 7 comparisons for 100 items, since 2 to the power 7 is 128."
+        ],
+        "solution": "Use binary search and report found or not found. Keep the invariant that the target, if present, lies within the current low to high range.",
+        "result": "Worst case comparisons fall from 100 to 7.",
+        "whyItWorks": "Sorted order lets one comparison eliminate half the candidates. The saving comes from information in the data, not faster hardware."
+      },
+      {
+        "title": "Spot and fix: binary search on unsorted prices",
+        "prompt": "Market prices are stored as 70, 10, 90, 30, 50 and binary search for 30 reports not found, although 30 is present. Explain and fix.",
+        "reasoning": [
+          "The middle item is 90, which is greater than 30, so the algorithm discards the right half, including the real 30.",
+          "That discard is only safe when everything right of the middle is at least 90, which unsorted data does not guarantee.",
+          "The precondition was broken, so the postcondition promise never applied."
+        ],
+        "solution": "Either sort the prices first and then use binary search, or keep the original order and use linear search. Sorting for a single search usually costs more than it saves.",
+        "result": "Linear search finds 30 at index 3 after 4 comparisons.",
+        "whyItWorks": "Binary search is not a faster linear search; it is a different contract. Checking the precondition is part of using it."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write binary_search(items, target) returning an index or -1. Test a present value, an absent value and an empty list.",
+        "hints": [
+          "Start low at 0, high at len(items) minus 1.",
+          "Loop while low is at most high.",
+          "Move low or high past middle each time."
+        ],
+        "solution": "def binary_search(items, target):\n    lo, hi = 0, len(items) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nprint(binary_search([10, 20, 30, 40], 30))\nprint(binary_search([10, 20, 30, 40], 25))\nprint(binary_search([], 25))",
+        "explanation": "It prints 2, -1, -1. The empty list never enters the loop because lo 0 exceeds hi -1."
+      }
+    ],
+    "misconceptions": [
+      "Binary search is always better. On unsorted data it is wrong, and sorting for one search can cost more than scanning.",
+      "Binary search works on any collection. It needs sorted order and index access, so a linked list defeats it.",
+      "Not found means absent. That follows only when the precondition held and the invariant was maintained."
+    ],
+    "transfer": "Check a list you search often, such as course codes: is it sorted, how often do you search, and which method follows?",
+    "recap": [
+      "Linear search assumes nothing and may check every item.",
+      "Binary search needs sorted order and random access.",
+      "Halving cuts 100 worst case comparisons to 7.",
+      "Next, sorting and stability examine how sorted order is produced and what happens to equal items."
+    ]
+  },
+  "algorithms-5": {
+    "prerequisites": [
+      "Lists of records such as name and score pairs",
+      "Nested loops",
+      "Binary search and sorted order"
+    ],
+    "sections": [
+      {
+        "heading": "Sorting by score without scrambling submission order",
+        "explanation": "A lecturer sorts assignment scores to find students needing help. Several scored 50, and she wants them in submission order so earlier work is reviewed first. Sorting from Problem Solving reorders values; this lesson asks what happens to items that compare equal, and what elementary methods cost on nearly sorted data."
+      },
+      {
+        "heading": "Stability is about equal keys",
+        "explanation": "A sort is stable if items with equal keys keep their original relative order. The key is what you sort by, such as score; the name rides along. Stability lets you sort by name, then stably by score, giving alphabetical order inside each score. Python sorted is stable; your own sort is stable only if movement respects equal keys.",
+        "code": "records = [('Ada', 50), ('Bola', 40), ('Chidi', 50)]\nby_score = sorted(records, key=lambda r: r[1])\nprint(by_score)",
+        "output": "[('Bola', 40), ('Ada', 50), ('Chidi', 50)]"
+      },
+      {
+        "heading": "Insertion sort and the cost of shifting",
+        "explanation": "Insertion sort grows a sorted prefix, shifting larger items right to insert each next item. Invariant: the prefix is sorted and holds exactly the items taken so far. On 5, 2, 4, 1, 3 it makes 9 comparisons and 7 shifts. Sorted data needs 4 comparisons and no shifts; reversed data needs 10 and 10. Order matters, not just size.",
+        "code": "def insertion_sort(items):\n    items = items[:]\n    shifts = 0\n    for i in range(1, len(items)):\n        key = items[i]\n        j = i - 1\n        while j >= 0 and items[j] > key:\n            items[j + 1] = items[j]\n            shifts += 1\n            j -= 1\n        items[j + 1] = key\n    return items, shifts\n\nprint(insertion_sort([5, 2, 4, 1, 3]))\nprint(insertion_sort([1, 2, 3, 4, 5]))",
+        "output": "([1, 2, 3, 4, 5], 7)\n([1, 2, 3, 4, 5], 0)"
+      },
+      {
+        "heading": "Selection, bubble and merge sort",
+        "explanation": "Selection sort swaps the smallest remaining item into place; comparisons are fixed for a given size, 10 for five items, but distant swaps can disturb equal keys. Bubble sort swaps neighbouring out of order pairs and, with strict greater than, is stable. Merge sort splits the list in half, sorts each half, then merges by taking the smaller front item each time. That gives O(n log n) worst-case time and, taking the left item on ties, stability, but merging arrays needs O(n) auxiliary space. Elementary sorts suit small lists; merge sort suits large ones.",
+        "checkpoint": "Which of the three benefits most from nearly sorted input, and why?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Counting insertion sort work",
+        "prompt": "Trace insertion sort on 5, 2, 4, 1, 3 and count comparisons and shifts.",
+        "reasoning": [
+          "Inserting 2 shifts 5 once. Inserting 4 shifts 5 once, stopping at 2.",
+          "Inserting 1 shifts 5, 4, 2. Inserting 3 shifts 5, 4.",
+          "Shifts total 1 + 1 + 3 + 2 = 7; comparisons total 9 including each stopping comparison."
+        ],
+        "solution": "The sorted prefix grows as 5, then 2 5, then 2 4 5, then 1 2 4 5, and finally 1 2 3 4 5.",
+        "result": "The result is 1, 2, 3, 4, 5 after 9 comparisons and 7 shifts.",
+        "whyItWorks": "Each shift moves an item past one larger item, so shifts equal inverted pairs in the original list. Nearly sorted data has few inversions, hence insertion sort is fast there."
+      },
+      {
+        "title": "Spot and fix: selection sort breaks a tie",
+        "prompt": "Records with scores 2 for Ada, 2 for Bola and 1 for Chidi are selection sorted by score. Ada and Bola swap order. Why, and what fixes it?",
+        "reasoning": [
+          "Selection sort finds the minimum, Chidi with 1, and swaps it with the first item, Ada.",
+          "Ada lands after Bola, so the two equal scores are now in reverse submission order.",
+          "The long distance swap jumped Ada over an equal key, which is exactly what stability forbids."
+        ],
+        "solution": "Use a stable method such as insertion sort with a strict greater than test, or Python sorted with a key. The result keeps Ada before Bola.",
+        "result": "Stable sorting gives Chidi 1, Ada 2, Bola 2.",
+        "whyItWorks": "Stability is about how equal keys move, not final values. Equal scores look identical as plain numbers, so test with records."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write a stable insertion sort for name and score records, by score only. Test where two scores tie.",
+        "hints": [
+          "Shift only on strict greater than, so equal scores never cross.",
+          "Move whole records; only the score decides.",
+          "Confirm Ada 50 stays before Chidi 50."
+        ],
+        "solution": "def stable_sort(records):\n    records = records[:]\n    for i in range(1, len(records)):\n        key = records[i]\n        j = i - 1\n        while j >= 0 and records[j][1] > key[1]:\n            records[j + 1] = records[j]\n            j -= 1\n        records[j + 1] = key\n    return records\n\nprint(stable_sort([('Ada', 50), ('Bola', 40), ('Chidi', 50)]))",
+        "explanation": "It prints Bola 40, Ada 50, Chidi 50. Shifting stops at an equal score, so Ada never moves behind Chidi."
+      }
+    ],
+    "misconceptions": [
+      "Stable means reliable or crash free. It means equal keys keep their original order.",
+      "Sorting plain numbers proves a sort correct. Tie behaviour shows only when records carry extra data.",
+      "Elementary sorts always cost the same. Insertion sort is fast nearly sorted, slow reversed."
+    ],
+    "transfer": "Sort a class list by surname, then stably by level. Predict the order within each level before running it.",
+    "recap": [
+      "Stability preserves equal key order.",
+      "Insertion shifts equal inverted pairs.",
+      "Selection swaps can disturb ties; insertion and bubble can be stable.",
+      "Next, recursion and base cases revisit a familiar tool through the call stack."
+    ]
+  },
+  "algorithms-6": {
+    "prerequisites": [
+      "Functions and return values from Programming II",
+      "Base cases met in earlier recursion work",
+      "Lists and slicing"
+    ],
+    "sections": [
+      {
+        "heading": "Counting files in folders inside folders",
+        "explanation": "You wrote recursion in Programming II; now go under the surface. Counting files in folders inside folders is naturally recursive: files here, plus counts from each subfolder. The same shape appears in expressions and binary search. Whether recursion helps depends on the base case, progress toward it, and how many calls pile up."
+      },
+      {
+        "heading": "Each call gets its own frame",
+        "explanation": "When a function calls itself, the current call pauses and a new frame goes on the call stack, holding its own variables and resume point. A recurrence describes a problem through smaller instances, such as factorial of n equals n times factorial of n minus 1. Tracing recursion means tracking frames, since paused calls wait with different values.",
+        "code": "def factorial(n, depth=0):\n    print('  ' * depth + f'factorial({n})')\n    if n == 0:\n        return 1\n    return n * factorial(n - 1, depth + 1)\n\nprint(factorial(4))",
+        "output": "factorial(4)\n  factorial(3)\n    factorial(2)\n      factorial(1)\n        factorial(0)\n24"
+      },
+      {
+        "heading": "Base case plus progress, both required",
+        "explanation": "A correct recursive function needs a base case answered directly and a step moving strictly closer to it. Missing either piles up calls until RecursionError. The step must shrink the measure the base case tests: counting down by one reaches zero; calling with n unchanged never does. Comment the shrinking measure when it is not obvious.",
+        "code": "def countdown(n):\n    if n == 0:\n        print('done')\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)",
+        "output": "3\n2\n1\ndone"
+      },
+      {
+        "heading": "Repeated work can explode quietly",
+        "explanation": "Naive Fibonacci recomputes values repeatedly: fib(10) makes 177 calls because subproblems overlap. Memoisation, remembering results in a dictionary, computes each distinct value once. Depth also costs stack space, so recursive scanning of 100000 items fails where a loop succeeds. Use recursion when problems branch or nest, not by habit.",
+        "code": "calls = 0\ndef fib(n):\n    global calls\n    calls += 1\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(10), calls)",
+        "output": "55 177",
+        "checkpoint": "Why does memoisation help Fibonacci but not factorial?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Summing fares recursively",
+        "prompt": "Write a recursive sum for a list of transport fares and trace it on 300, 450, 300.",
+        "reasoning": [
+          "The base case is an empty list, whose sum is 0.",
+          "Otherwise the answer is the first fare plus the sum of the rest, which is a smaller list each time.",
+          "Calls pause holding 300, then 450, then 300, until the empty list returns 0 and the additions unwind."
+        ],
+        "solution": "def total(fares):\n    if not fares:\n        return 0\n    return fares[0] + total(fares[1:])\n\nprint(total([300, 450, 300]))",
+        "result": "It prints 1050.",
+        "whyItWorks": "Each call reduces the list by one item, so the base case is reached, and each frame adds exactly its own fare once. Note that slicing copies the rest of the list, a cost the space lesson revisits."
+      },
+      {
+        "title": "Spot and fix: recursion that never lands",
+        "prompt": "A student writes power(base, exp) returning base times power(base, exp - 1), with no base case, and Python raises RecursionError. Fix it.",
+        "reasoning": [
+          "Every call creates another call with a smaller exponent, but nothing ever stops the chain.",
+          "The exponent passes 0 and keeps decreasing, so even a check for exp equals 0 added later must be reached exactly.",
+          "Frames accumulate until the stack limit stops the program, which is a crash, not an answer."
+        ],
+        "solution": "Add the base case first: if exp == 0, return 1. Then the recursive step multiplies by base and reduces exp by one, landing on the base case.",
+        "result": "power(2, 5) now returns 32 after six calls including the base case.",
+        "whyItWorks": "The base case is not decoration; it is the only place a value originates. Without it, the recurrence describes the answer but never produces one."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Write recursive binary search returning an index or -1, with low and high parameters. State the base cases before coding.",
+        "hints": [
+          "Two base cases: low greater than high means absent; middle matching means found.",
+          "The recursive call keeps only the half that could contain the target.",
+          "Each call shrinks the range, so a base case is always reached."
+        ],
+        "solution": "def search(items, target, low, high):\n    if low > high:\n        return -1\n    middle = (low + high) // 2\n    if items[middle] == target:\n        return middle\n    if items[middle] < target:\n        return search(items, target, middle + 1, high)\n    return search(items, target, low, middle - 1)\n\nprint(search([10, 20, 30, 40], 30, 0, 3))\nprint(search([10, 20, 30, 40], 25, 0, 3))",
+        "explanation": "It prints 2 then -1. Depth stays small because the range halves, unlike a recursive linear scan whose depth equals the list length."
+      }
+    ],
+    "misconceptions": [
+      "Recursion is faster than loops. It is a way to structure nested problems; each call adds frame overhead.",
+      "A base case anywhere in the function is enough. Calls must actually reach it, so the step must shrink the right measure.",
+      "Python optimises tail calls away. It does not, so deep recursion still exhausts the stack."
+    ],
+    "transfer": "Find a nested structure you use, such as course prerequisites or folders, and write its recurrence and base case in words.",
+    "recap": [
+      "Each recursive call pauses in its own stack frame.",
+      "A recurrence needs a base case and strict progress toward it.",
+      "Overlapping subproblems, as in Fibonacci, need memoisation.",
+      "Next, time complexity measures how the work in these algorithms grows with input size."
+    ]
+  },
+  "algorithms-7": {
+    "prerequisites": [
+      "Counting comparisons in search and sorting",
+      "Loops and nested loops",
+      "Recurrence and call counts"
+    ],
+    "sections": [
+      {
+        "heading": "Fast on ten names, unusable on ten thousand",
+        "explanation": "A duplicate check comparing every pair of registration names feels instant for ten students and crawls for a faculty list, although the code never changed. Time complexity describes how operation count grows as input size grows, so you can predict the crawl. It concerns growth, not one laptop on one afternoon."
+      },
+      {
+        "heading": "Asymptotic growth and Big O",
+        "explanation": "Asymptotic means behaviour as input grows large, ignoring small sizes and constant factors. Big O gives an upper bound on growth: O(n squared) means operations grow at most in proportion to n squared for large n, up to a constant multiplier. It is not seconds, and larger Big O can win on tiny inputs.",
+        "code": "for n in [5, 10, 100, 1000]:\n    print(n, n * (n - 1) // 2)",
+        "output": "5 10\n10 45\n100 4950\n1000 499500"
+      },
+      {
+        "heading": "Counting operations in loops",
+        "explanation": "Count how often inner work runs. One pass over n items is O(n). A loop inside a loop is O(n squared). Halving a range, as in binary search, is O(log n). Sequential blocks add, so O(n) then O(n) stays O(n); nested blocks multiply. Keep only the fastest growing term, which dominates for large n.",
+        "code": "def pair_count(n):\n    count = 0\n    for i in range(n):\n        for j in range(i + 1, n):\n            count += 1\n    return count\n\nprint(pair_count(5))\nprint(pair_count(10))",
+        "output": "10\n45"
+      },
+      {
+        "heading": "Best, worst and average are different claims",
+        "explanation": "One algorithm can have several complexities. Linear search is O(1) if the target is first, O(n) if last or absent. Insertion sort is O(n) sorted, O(n squared) reversed. State which case you mean: worst case is a guarantee, best case a hope, average case needs an assumption about input distribution.",
+        "checkpoint": "Give the best and worst case for insertion sort with reasons."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Pricing a pairwise duplicate check",
+        "prompt": "A duplicate check compares every pair of names once. How many comparisons for 100 and for 1000 names?",
+        "reasoning": [
+          "Each pair is compared once, and the number of pairs from n items is n times n minus 1, divided by 2.",
+          "For 100 names that is 100 times 99 divided by 2, which is 4950 comparisons.",
+          "For 1000 names it is 1000 times 999 divided by 2, which is 499500, about a hundred times more for ten times the input."
+        ],
+        "solution": "Comparisons grow as n squared over 2, so the algorithm is O(n squared). A set based check would be O(n) on average.",
+        "result": "100 names need 4950 comparisons; 1000 names need 499500.",
+        "whyItWorks": "The formula shows why quadratic algorithms collapse at scale: multiplying input by ten multiplies work by roughly a hundred, whatever the machine."
+      },
+      {
+        "title": "Spot and fix: Big O read as seconds",
+        "prompt": "A student says an O(n) program on 100 items takes 100 seconds, and an O(n squared) one takes 10000 seconds. What is wrong?",
+        "reasoning": [
+          "Big O hides constant factors, so O(n) might mean 3n operations or n over 2, not n seconds.",
+          "Operations are not seconds; a simple comparison and a database query differ enormously in real time.",
+          "The notation only promises an upper bound on growth shape for large n, not an exact count for n equals 100."
+        ],
+        "solution": "Say instead: doubling the input roughly doubles the work for the linear program and roughly quadruples it for the quadratic one. Measure seconds separately on real data.",
+        "result": "The corrected claim predicts growth without inventing a stopwatch reading.",
+        "whyItWorks": "Confusing growth with time leads to bad choices on small inputs, where a simple quadratic method with tiny constants can beat a complex linear one."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Analyse this pattern in words: one pass over n scores, then a binary search in a sorted list of n numbers. Give the overall Big O and justify dropping a term.",
+        "hints": [
+          "Cost each block separately first.",
+          "Sequential blocks add, nested blocks multiply.",
+          "Keep only the fastest growing term."
+        ],
+        "solution": "The pass costs O(n). Binary search halves the range, costing O(log n). Sequential blocks add: O(n + log n), which simplifies to O(n) because n dominates log n for large n.",
+        "explanation": "Dropping log n is not ignoring the search; it is recognising that the linear pass determines growth as n increases."
+      }
+    ],
+    "misconceptions": [
+      "O(n) means n seconds or n operations exactly. It bounds growth up to a constant factor.",
+      "A better Big O is always faster. On small inputs, constants and simplicity can reverse the ranking.",
+      "Average case is the middle of best and worst. It depends on the distribution of real inputs."
+    ],
+    "transfer": "Take a program you wrote with nested loops and predict its operation count at double the current input size, then verify by counting.",
+    "recap": [
+      "Time complexity describes growth of operations with input size.",
+      "Big O is an upper bound on growth, not clock time.",
+      "Nested loops multiply; sequential blocks add.",
+      "Next, space complexity applies the same growth thinking to memory instead of operations."
+    ]
+  },
+  "algorithms-8": {
+    "prerequisites": [
+      "Time complexity and Big O",
+      "Recursion and the call stack",
+      "Lists, sets and dictionaries"
+    ],
+    "sections": [
+      {
+        "heading": "The program that ran out of memory, not time",
+        "explanation": "A data bundle app loads a year of usage records and builds several full copies while sorting and filtering. It is not slow; it dies on a phone with little memory. Space complexity describes how memory grows with input size: does doubling records double extra memory, quadruple it, or leave it unchanged?"
+      },
+      {
+        "heading": "Auxiliary space: the extra you ask for",
+        "explanation": "Auxiliary space is extra working memory beyond the input and the output the algorithm must produce. Reversing in place uses O(1) auxiliary space, a few variables however long the list. Building a reversed copy uses O(n). Counting only the extra keeps comparisons fair, since every algorithm receives the same input.",
+        "code": "def reversed_copy(items):\n    result = []\n    for item in items:\n        result.insert(0, item)\n    return result\n\nnames = ['Ada', 'Bola', 'Chidi']\nprint(reversed_copy(names))\nprint(names)",
+        "output": "['Chidi', 'Bola', 'Ada']\n['Ada', 'Bola', 'Chidi']"
+      },
+      {
+        "heading": "Where hidden memory lives",
+        "explanation": "Extra memory hides. Each recursive call holds a stack frame, so depth n costs O(n) space with no list created. Slicing copies a list, so slicing at every recursion level copies repeatedly. A duplicate checking set grows with distinct items. Audit frames, copies and helper collections, not just named variables.",
+        "code": "def has_duplicate(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return True\n        seen.add(item)\n    return False\n\nprint(has_duplicate(['Ada', 'Bola', 'Ada']))\nprint(has_duplicate(['Ada', 'Bola']))",
+        "output": "True\nFalse"
+      },
+      {
+        "heading": "Time and space trade against each other",
+        "explanation": "Memory often buys speed; saving memory often costs time. A set duplicate check is O(n) average time with O(n) space; pairwise comparison is O(1) auxiliary space but O(n squared) time. Memoised Fibonacci trades a table for avoiding exponential recomputation. State both complexities when presenting an algorithm.",
+        "checkpoint": "When would you accept quadratic time to save memory?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Reversing a registration list in place",
+        "prompt": "Reverse a list using two indexes moving toward the centre. Analyse time and auxiliary space.",
+        "reasoning": [
+          "Swap the items at the left and right indexes, then move both indexes inward.",
+          "Each item moves at most once, so time is O(n).",
+          "Only the two indexes and a temporary value are stored, so auxiliary space is O(1), but the original list is changed."
+        ],
+        "solution": "items = ['Ada', 'Bola', 'Chidi']\nleft, right = 0, len(items) - 1\nwhile left < right:\n    items[left], items[right] = items[right], items[left]\n    left += 1\n    right -= 1\nprint(items)",
+        "result": "It prints ['Chidi', 'Bola', 'Ada'], reversed using constant extra memory.",
+        "whyItWorks": "In place methods save memory but mutate the input. If the office still needs the original order, the copy you avoided was actually required, so the contract decides."
+      },
+      {
+        "title": "Spot and fix: no list, so constant space",
+        "prompt": "A student claims recursive factorial uses O(1) space because it creates no list. Correct the claim.",
+        "reasoning": [
+          "factorial(5) pauses four calls while the deepest call runs, and each paused call holds a frame.",
+          "The number of live frames equals the depth, which grows with n.",
+          "Memory held by the stack is real memory, even though no variable names it."
+        ],
+        "solution": "Recursive factorial uses O(n) auxiliary space for its stack. An iterative loop with one running product uses O(1) auxiliary space and the same O(n) time.",
+        "result": "The corrected claim is O(n) space recursively, O(1) iteratively.",
+        "whyItWorks": "Space analysis must count every structure that grows, including the call stack. This is also why deep recursion crashes where a loop survives."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Compare two duplicate checks on n names: pairwise comparison and a set based scan. Give time and auxiliary space for each and recommend one for 100000 names.",
+        "hints": [
+          "Pairwise compares about n squared over 2 pairs.",
+          "The set stores each distinct name once.",
+          "Compare which resource runs out first at 100000."
+        ],
+        "solution": "Pairwise: O(n squared) time, O(1) auxiliary space. Set scan: O(n) average time, O(n) space for distinct names. For 100000 names choose the set scan unless memory is extremely tight.",
+        "explanation": "Quadratic comparisons at that size are about five billion, while storing 100000 names is modest. The trade favours spending memory."
+      }
+    ],
+    "misconceptions": [
+      "Space complexity counts the input list. Auxiliary space excludes input and required output, which is why in place methods score well.",
+      "No new list means constant space. Stack frames, slices and helper sets all consume growing memory.",
+      "Saving memory is always virtuous. Refusing O(n) space can force O(n squared) time that never finishes."
+    ],
+    "transfer": "Audit a program of yours for hidden copies: slices, sorted calls and helper collections. Estimate its auxiliary space growth.",
+    "recap": [
+      "Auxiliary space is extra memory beyond input and output.",
+      "Stack frames and copies count toward space growth.",
+      "Memory and time often trade against each other.",
+      "Next, algorithm comparison combines correctness, time, space and input shape into one decision."
+    ]
+  },
+  "algorithms-9": {
+    "prerequisites": [
+      "Time and space complexity",
+      "Search and sorting methods",
+      "Stability and equal keys"
+    ],
+    "sections": [
+      {
+        "heading": "The best algorithm depends on the input you actually have",
+        "explanation": "A hostel list arrives nearly sorted because most students keep last semester rooms. A transport app searches one route list thousands of times daily. Big O tables alone ignore such facts. Input characteristics, meaning size, order, duplicates and repetition, often matter more than textbook ranking when choosing between algorithms."
+      },
+      {
+        "heading": "Count the whole job, including preparation",
+        "explanation": "Binary search is cheap per query, but sorting first is not free. One search among 1000 unsorted numbers costs linear search at most 1000 comparisons, while sorting costs roughly n log n comparisons before searching starts. A hundred searches on the same list reverse the verdict. Price preparation plus repeated use together.",
+        "code": "def linear_worst(n, queries):\n    return n * queries\n\nprint('one query', linear_worst(1000, 1))\nprint('hundred queries', linear_worst(1000, 100))",
+        "output": "one query 1000\nhundred queries 100000"
+      },
+      {
+        "heading": "Measure honestly, or do not measure at all",
+        "explanation": "Timing one run on ten items measures noise and luck. Measure realistic sizes, several shapes such as sorted, reversed and random, repeated runs, same machine. Counting operations, such as inversions predicting insertion sort shifts, often beats a stopwatch. Report the input shape beside any timing, or the number means nothing to the next reader.",
+        "code": "def inversions(items):\n    return sum(1 for i in range(len(items))\n               for j in range(i + 1, len(items))\n               if items[i] > items[j])\n\nprint(inversions(list(range(20))))\nprint(inversions(list(range(20, 0, -1))))",
+        "output": "0\n190"
+      },
+      {
+        "heading": "Correctness and constraints come before speed",
+        "explanation": "Filter by correctness first: sorted input for binary search, stability when ties matter, memory limits on the target device. Then compare speed among survivors. A fast method breaking tie order on a results sheet, or exhausting a cheap phone memory, is no contender. Simplicity you can prove correct also counts.",
+        "checkpoint": "Give a case where the fastest method is the wrong choice."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Sorting once for many searches",
+        "prompt": "An unsorted list of 1000 matriculation numbers will be searched 100 times. Compare repeated linear search with sorting once plus binary search.",
+        "reasoning": [
+          "Repeated linear search costs up to 1000 comparisons per query, so 100 queries cost up to 100000 comparisons.",
+          "Sorting 1000 items costs roughly n log n, about 10000 comparisons as an estimate, and each binary search then needs about 10.",
+          "Total for sort plus searches is roughly 11000 comparisons, far below 100000."
+        ],
+        "solution": "Keep the list sorted and use binary search for each query. Insert new numbers at their insertion point to preserve order.",
+        "result": "Estimated comparisons drop from about 100000 to about 11000 or fewer.",
+        "whyItWorks": "The estimate is rough because sorting comparisons vary, but the gap is large enough that the decision is safe. One single query would reverse the advice."
+      },
+      {
+        "title": "Spot and fix: the rigged benchmark",
+        "prompt": "A student times insertion sort once on an already sorted list of 20 scores, sees it beat a general sort, and declares insertion sort fastest. Fix the comparison.",
+        "reasoning": [
+          "Sorted input is insertion sort best case, with zero shifts, so the test favours it unfairly.",
+          "Twenty items is tiny, so timing noise can swamp the real difference.",
+          "One run gives no sense of variation between runs."
+        ],
+        "solution": "Test sorted, reversed and shuffled inputs at realistic sizes, repeat each run, and also count comparisons and shifts. Report the input shape with every result.",
+        "result": "On reversed data of 20 items insertion sort makes 190 shifts, which the original benchmark hid.",
+        "whyItWorks": "A benchmark answers only the question its inputs ask. Choosing flattering inputs is how wrong algorithm decisions get defended with numbers."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Scores arrive mostly in order each week with a few late entries appended. Choose between insertion sort and selection sort for 200 scores and justify with operation counts.",
+        "hints": [
+          "Nearly sorted data means few inversions, which is what insertion sort charges for.",
+          "Selection sort makes the same comparisons regardless of order: 200 times 199 divided by 2.",
+          "Stability also matters if equal scores should keep arrival order."
+        ],
+        "solution": "def selection_comparisons(n):\n    return n * (n - 1) // 2\n\nprint(selection_comparisons(200))",
+        "explanation": "Selection sort always makes 19900 comparisons. Insertion sort on nearly sorted data makes close to 199 comparisons plus a few shifts, and it is stable, so it wins here."
+      }
+    ],
+    "misconceptions": [
+      "The smallest Big O always wins. Constants, input shape and preparation cost can reverse the result.",
+      "One timing run settles a comparison. Noise and flattering inputs make single runs nearly meaningless.",
+      "Speed is the first criterion. Correctness, stability and memory limits filter candidates before speed matters."
+    ],
+    "transfer": "Pick two methods you know for one task and design a fair comparison: input shapes, sizes, repetitions and what you will count.",
+    "recap": [
+      "Input size, order and repetition shape the right choice.",
+      "Price preparation together with repeated use.",
+      "Measure several input shapes, repeatedly, and report them.",
+      "Next, problem solving strategies widen the choice from single algorithms to whole approaches."
+    ]
+  },
+  "algorithms-10": {
+    "prerequisites": [
+      "Recursion and memoisation",
+      "Time and space complexity",
+      "Algorithm comparison"
+    ],
+    "sections": [
+      {
+        "heading": "Four ways to attack a hard problem",
+        "explanation": "A student wants the cheapest bundle combination reaching at least 6 gigabytes. Trying every combination works for three bundle types and collapses for thirty. Strategies are reusable shapes of attack: brute force tries everything, divide and conquer splits, greedy commits to the best looking step, dynamic programming reuses overlapping subproblem answers."
+      },
+      {
+        "heading": "Brute force and divide and conquer",
+        "explanation": "Brute force enumerates all candidates and keeps the best, guaranteeing correctness if enumeration is complete, at often exponential cost. It suits small inputs and baselines for testing smarter methods. Divide and conquer splits into independent parts, solves each and combines, as merge sort does in about n log n work. It fits when subproblems do not overlap.",
+        "code": "def largest(items):\n    if len(items) == 1:\n        return items[0]\n    middle = len(items) // 2\n    return max(largest(items[:middle]),\n               largest(items[middle:]))\n\nprint(largest([64, 25, 12, 22, 11]))",
+        "output": "64"
+      },
+      {
+        "heading": "Greedy: commit now, but prove it",
+        "explanation": "A greedy algorithm makes the locally best choice each step and never revisits it. Greedy is a claim needing proof that local choices give a global optimum, or a counterexample will appear. Scheduling maximum non overlapping lectures by earliest finishing time works because finishing early never hurts future options. Without such an argument, greedy is hope.",
+        "code": "def greedy_coins(amount, coins):\n    used = []\n    for coin in sorted(coins, reverse=True):\n        while amount >= coin:\n            used.append(coin)\n            amount -= coin\n    return used\n\nprint(greedy_coins(6, [1, 3, 4]))",
+        "output": "[4, 1, 1]"
+      },
+      {
+        "heading": "Dynamic programming: reuse overlapping answers",
+        "explanation": "Dynamic programming fits optimal substructure, where an optimal answer builds from optimal subproblem answers, plus overlapping subproblems that recur. Store each answer once in a table. For coins 1, 3 and 4, minimum coins for amounts 0 to 6 are 0, 1, 2, 1, 1, 2, 2, so 6 needs 2 coins.",
+        "code": "def min_coins(amount, coins):\n    table = [0] + [10 ** 9] * amount\n    for value in range(1, amount + 1):\n        for coin in coins:\n            if coin <= value:\n                table[value] = min(table[value], table[value - coin] + 1)\n    return table\n\nprint(min_coins(6, [1, 3, 4]))",
+        "output": "[0, 1, 2, 1, 1, 2, 2]",
+        "checkpoint": "Read the table: what is the minimum coins for amount 5?"
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Greedy that works: scheduling lectures",
+        "prompt": "One hall, lectures with start and finish times. Schedule the maximum number without overlap.",
+        "reasoning": [
+          "Sort lectures by finishing time and repeatedly take the next lecture that starts after the last chosen one ends.",
+          "The earliest finishing lecture leaves the room free soonest, so swapping it into any optimal schedule cannot reduce the count.",
+          "That exchange argument is the proof greedy needs; without it the method would be a guess."
+        ],
+        "solution": "lectures = [(9, 10), (9, 11), (11, 12), (10, 12)]\nchosen = []\nfree_at = 0\nfor start, finish in sorted(lectures, key=lambda x: x[1]):\n    if start >= free_at:\n        chosen.append((start, finish))\n        free_at = finish\nprint(chosen)",
+        "result": "It chooses the 9 to 10 and 11 to 12 lectures, two in total, which is optimal here.",
+        "whyItWorks": "Earliest finish never blocks more future lectures than any alternative first choice. Greedy succeeds when such an argument exists."
+      },
+      {
+        "title": "Spot and fix: greedy coins that overpay",
+        "prompt": "With coins 1, 3 and 4, greedy change for 6 takes 4, then 1, then 1. Show it is wrong and fix it.",
+        "reasoning": [
+          "Greedy uses three coins: 4 plus 1 plus 1 equals 6.",
+          "But 3 plus 3 also equals 6 using only two coins, so greedy is not optimal for these denominations.",
+          "Taking the largest coin first looked locally best and blocked the better pairing."
+        ],
+        "solution": "Use dynamic programming over amounts 0 to 6, storing the minimum coins for each amount and building upward from smaller amounts.",
+        "result": "The table 0, 1, 2, 1, 1, 2, 2 shows amount 6 needs 2 coins.",
+        "whyItWorks": "One counterexample destroys a greedy claim for that coin system. The table checks every last coin, so it cannot miss 3 plus 3."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Bundles have size and value; capacity is 5. Bundles: size 2 value 3, size 3 value 4, size 4 value 5. Find the best value by dynamic programming.",
+        "hints": [
+          "Table best value for capacities 0 to 5.",
+          "For each bundle, skip it or take it plus best for remaining capacity.",
+          "Update capacities downward so a bundle is not reused in its round."
+        ],
+        "solution": "bundles = [(2, 3), (3, 4), (4, 5)]\ncapacity = 5\nbest = [0] * (capacity + 1)\nfor size, value in bundles:\n    for cap in range(capacity, size - 1, -1):\n        best[cap] = max(best[cap], best[cap - size] + value)\nprint(best)\nprint(best[capacity])",
+        "explanation": "Best value at capacity 5 is 7, from sizes 2 and 3. The table checks combinations implicitly; greedy by value density could miss this."
+      }
+    ],
+    "misconceptions": [
+      "Greedy means fast and therefore correct. One counterexample can invalidate it.",
+      "Dynamic programming is recursion with a dictionary. It needs optimal substructure and overlapping subproblems.",
+      "Brute force is always wrong. For small inputs it is correct and a useful testing baseline."
+    ],
+    "transfer": "Classify a weekly decision, such as transport or bundles, as greedy, brute force, divide and conquer or dynamic programming, with one reason.",
+    "recap": [
+      "Brute force guarantees small input answers at high cost.",
+      "Divide and conquer splits into independent subproblems.",
+      "Greedy needs proof; dynamic programming reuses overlapping answers.",
+      "Next, Data Structures shows how storage decides which strategies run fast."
+    ]
+  },
+  "data-structures-1": {
+    "prerequisites": [
+      "Python lists, indexing and loops",
+      "Variables, assignment and print output",
+      "Big O notation for growth rates"
+    ],
+    "sections": [
+      {
+        "heading": "A hostel list that must stay in order",
+        "explanation": "A hostel manager keeps room occupants in bed order and often asks who is in bed 4, or inserts a new student near the front when someone leaves. An array stores items in contiguous memory, meaning side by side in one block, each reached by an index. Python lists behave like dynamic arrays for these operations, although they store references to objects rather than the objects themselves.",
+        "code": "beds = ['Ada', 'Bola', 'Chidi', 'Dara']\nprint(beds[2])\nprint(len(beds))",
+        "output": "Chidi\n4",
+        "checkpoint": "Why does beds[2] give the third person, not the second?"
+      },
+      {
+        "heading": "Why indexed access is fast",
+        "explanation": "Access by index is constant time, written O(1), because the address is calculated directly: start address plus index multiplied by slot size. The computer does not visit earlier beds. Searching by value is different. Without extra organisation, finding Dara means comparing entries from the start, which is O(n) in the worst case for n items. Fast access must not be confused with fast search.",
+        "code": "beds = ['Ada', 'Bola', 'Chidi', 'Dara']\nfor i, name in enumerate(beds):\n    if name == 'Dara':\n        print('found at', i)",
+        "output": "found at 3",
+        "checkpoint": "Which is O(1) here: beds[3], or finding where Dara sits?"
+      },
+      {
+        "heading": "Insertion shifts neighbours",
+        "explanation": "Inserting in the middle preserves order by shifting every later item one slot right. Inserting at position 1 in a four item list moves three items, so middle insertion is O(n). Appending at the end is usually O(1), but occasionally the block is full and Python copies everything into a larger block. Spread over many appends, that copying gives amortised O(1) append, meaning the average cost stays bounded.",
+        "code": "beds = ['Ada', 'Bola', 'Chidi', 'Dara']\nbeds.insert(1, 'Efe')\nprint(beds)\nbeds.append('Funmi')\nprint(beds)",
+        "output": "['Ada', 'Efe', 'Bola', 'Chidi', 'Dara']\n['Ada', 'Efe', 'Bola', 'Chidi', 'Dara', 'Funmi']"
+      },
+      {
+        "heading": "Deletion and choosing an array",
+        "explanation": "Deleting from the middle also shifts later items left to close the gap, so it is O(n), while popping the last item is O(1). Choose an array when order matters, index access is frequent, and most changes happen at the end. Avoid it when insertions near the front dominate a large collection, because repeated shifting becomes the main cost even though each shift is simple."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Counting shifts for a new occupant",
+        "prompt": "A list holds 200 course codes in registration order. A code is inserted at index 5. How many existing items move, and what is the growth rate?",
+        "reasoning": [
+          "Items at indices 5 to 199 must each move one place right.",
+          "That count is 200 minus 5, which equals 195 moves.",
+          "As the list grows, moves grow in proportion to n in the worst case."
+        ],
+        "solution": "195 items shift right. Middle insertion is O(n), even though writing the new code itself is one step.",
+        "result": "195 shifts, O(n) insertion.",
+        "whyItWorks": "Contiguous storage leaves no spare gap in the middle, so order can only be preserved by moving the tail of the list."
+      },
+      {
+        "title": "Spot the mistake: append is not always one step",
+        "prompt": "A student claims append is always O(1) with no copying ever, so a million appends cost exactly a million simple writes. Find the error.",
+        "reasoning": [
+          "Most appends write into spare capacity at the end.",
+          "When capacity runs out, Python allocates a bigger block and copies all existing references.",
+          "Those occasional O(n) copies are spread across many cheap appends."
+        ],
+        "solution": "The claim ignores resizing. Append is amortised O(1), not guaranteed O(1) on every single call.",
+        "result": "Correct claim: amortised O(1) append.",
+        "whyItWorks": "Amortised analysis averages expensive resizes over the many cheap appends that made them necessary, giving a bounded average cost."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Scores are [70, 55, 82, 61]. Insert 90 at index 2, then remove the last score. State the final list and how many items shifted during insertion.",
+        "hints": [
+          "Insertion at index 2 moves items currently at indices 2 and 3.",
+          "Write the list after insertion before removing anything.",
+          "Removing the last item shifts nothing."
+        ],
+        "solution": "After insertion: [70, 55, 90, 82, 61], with 82 and 61 shifted, so 2 shifts. Removing the last item gives [70, 55, 90, 82].",
+        "explanation": "Only items at or after the insertion point move. Deleting the final item needs no shifting because nothing follows it."
+      }
+    ],
+    "misconceptions": [
+      "Index access being O(1) does not make searching by value O(1) in an unsorted array.",
+      "Inserting at the front of a large list is not cheap just because the code is one line.",
+      "Python lists are dynamic arrays of references, not fixed blocks of raw values."
+    ],
+    "transfer": "A shop records daily sales totals in order and mostly reads day 15 or appends today. Explain why an array suits this, and name one change in usage that would weaken that choice.",
+    "recap": [
+      "Arrays store items contiguously and reach any index in O(1) time.",
+      "Searching an unsorted array by value costs O(n) in the worst case.",
+      "Middle insertion and deletion shift items and cost O(n); append is amortised O(1).",
+      "Next, linked lists remove shifting by connecting separate nodes with links."
+    ]
+  },
+  "data-structures-2": {
+    "prerequisites": [
+      "Python classes and object references",
+      "Loops and None as an empty marker",
+      "Array insertion cost from the previous lesson"
+    ],
+    "sections": [
+      {
+        "heading": "A course queue that keeps changing",
+        "explanation": "During course registration, students join and leave a waiting list at many positions, and shifting a long array each time is wasteful. A linked list stores each item in a node, an object holding a value and a next reference to the following node. Nodes can sit anywhere in memory. The list is reached through a head reference to the first node, and the last node points to None.",
+        "code": "class Node:\n    def __init__(self, value):\n        self.value = value\n        self.next = None\nhead = Node('Ada')\nhead.next = Node('Bola')\nprint(head.value, head.next.value, head.next.next)",
+        "output": "Ada Bola None",
+        "checkpoint": "What does the last node store in its next field, and why?"
+      },
+      {
+        "heading": "Traversal follows links one by one",
+        "explanation": "There is no index calculation, so reaching the fifth node means following four links from the head. Traversal, visiting nodes in order, is O(n), and access by position is also O(n). This is the price paid for flexible linking. A common pattern keeps a current reference, processes it, then moves current to current.next until it becomes None.",
+        "code": "class Node:\n    def __init__(self, value, nxt=None):\n        self.value = value\n        self.next = nxt\nhead = Node('Ada', Node('Bola', Node('Chidi')))\ncur = head\nwhile cur:\n    print(cur.value)\n    cur = cur.next",
+        "output": "Ada\nBola\nChidi",
+        "checkpoint": "How many link steps reach Chidi from the head here?"
+      },
+      {
+        "heading": "Insertion rewires links, after you arrive",
+        "explanation": "Inserting after a known node is O(1): point the new node at the old successor, then point the known node at the new node. Order matters, because overwriting the link first would lose the rest of the list. However, finding that known node by value or position still costs O(n) traversal. Insertion cost therefore splits into search cost plus a constant rewiring cost.",
+        "code": "class Node:\n    def __init__(self, value, nxt=None):\n        self.value = value\n        self.next = nxt\nhead = Node('Ada', Node('Chidi'))\nnew = Node('Bola')\nnew.next = head.next\nhead.next = new\nprint(head.value, head.next.value, head.next.next.value)",
+        "output": "Ada Bola Chidi"
+      },
+      {
+        "heading": "Deletion, doubly linked lists and trade offs",
+        "explanation": "Deleting after a known node is also O(1) rewiring: bypass the unwanted node by linking around it. Deleting the head is O(1) too. A doubly linked list adds a previous reference to each node, easing backward movement and deletion when you hold the node itself, at the cost of more memory. Choose linked lists for frequent structural change at known positions, not for indexed access."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Inserting after a named student",
+        "prompt": "A waiting list runs Ada, Chidi, Dara. Insert Bola after Ada. Give the rewiring steps and the total cost if Ada must first be found by name.",
+        "reasoning": [
+          "Traversal finds Ada at the head after one comparison here, but in general search is O(n).",
+          "Set Bola.next to Chidi, preserving the rest of the list.",
+          "Set Ada.next to Bola, completing the insertion."
+        ],
+        "solution": "Order becomes Ada, Bola, Chidi, Dara. Rewiring is O(1); including the search, the whole operation is O(n) worst case.",
+        "result": "Ada, Bola, Chidi, Dara; O(n) including search.",
+        "whyItWorks": "Only two references change, so no other nodes move, but links must be followed to locate the insertion point."
+      },
+      {
+        "title": "Spot the mistake: losing the tail",
+        "prompt": "Code inserts Bola after Ada by first setting Ada.next to Bola, then setting Bola.next to Ada.next. The result loops or loses Chidi. Explain and fix it.",
+        "reasoning": [
+          "After Ada.next becomes Bola, the reference to Chidi is no longer reachable from Ada.",
+          "Bola.next then copies Ada.next, which is Bola itself, creating a self loop.",
+          "The successor must be saved into the new node before the old link is overwritten."
+        ],
+        "solution": "Set Bola.next to Ada.next first, then Ada.next to Bola. That preserves Chidi and the rest of the chain.",
+        "result": "Correct order: link new node forward, then link predecessor to it.",
+        "whyItWorks": "The only path to the tail runs through Ada.next, so it must be copied before being replaced."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Nodes run 10, 20, 30. Insert 25 after the node holding 20, then delete the head. State the final sequence and which steps were O(1).",
+        "hints": [
+          "Point the new node at 30 before changing the link from 20.",
+          "Deleting the head means moving head to the second node.",
+          "Assume you already hold the node holding 20."
+        ],
+        "solution": "After insertion: 10, 20, 25, 30. After deleting the head: 20, 25, 30. Both rewirings are O(1) because the relevant nodes were already known.",
+        "explanation": "No shifting occurs. Cost would rise only if a node first had to be found by traversal."
+      }
+    ],
+    "misconceptions": [
+      "Linked list insertion is O(1) only after the position is known; finding it is usually O(n).",
+      "Nodes are not stored side by side, so there is no direct index calculation.",
+      "A singly linked list cannot step backwards without starting again from the head."
+    ],
+    "transfer": "A music playlist app lets users insert a song after the currently playing track and delete the next track. Explain why a linked structure fits, and what operation would still be slow.",
+    "recap": [
+      "Each node holds a value and a next reference; the last points to None.",
+      "Traversal and positional access cost O(n) because links are followed in sequence.",
+      "Insertion and deletion at a known node rewire references in O(1) time.",
+      "Next, stacks restrict access to one end for last in, first out behaviour."
+    ]
+  },
+  "data-structures-3": {
+    "prerequisites": [
+      "Python lists with append and pop",
+      "Function calls and return values",
+      "Basic linked list or array ideas"
+    ],
+    "sections": [
+      {
+        "heading": "Undo needs the most recent action first",
+        "explanation": "In a text editor, undo must reverse the latest edit before earlier ones. A stack is a collection with last in, first out ordering, shortened to LIFO. Items are added and removed at one end called the top. Push adds an item, pop removes and returns the top item, and peek reads the top without removing it. Restricting access is the point: it enforces correct order.",
+        "code": "stack = []\nstack.append('typed A')\nstack.append('typed B')\nprint(stack.pop())\nprint(stack)",
+        "output": "typed B\n['typed A']",
+        "checkpoint": "After pushing A then B, which item must pop return, and why?"
+      },
+      {
+        "heading": "Stack operations and their costs",
+        "explanation": "Using a Python list, append acts as push and pop() with no index removes from the end. Both are amortised O(1) and O(1) respectively, because no shifting occurs at the end. Peek is stack[-1], also O(1). Always check for emptiness before popping, since popping an empty list raises IndexError. A linked list with head as top gives the same costs without resizing.",
+        "code": "stack = ['home', 'courses', 'CSC201']\nprint(stack[-1])\nprint(len(stack))\nstack.pop()\nprint(stack[-1])",
+        "output": "CSC201\n3\ncourses",
+        "checkpoint": "Why is pop() from the end cheaper than pop(0) on a list?"
+      },
+      {
+        "heading": "Matching brackets with a stack",
+        "explanation": "Compilers check that brackets nest correctly. Scan the text: push each opening bracket, and when a closing bracket arrives it must match the top of the stack, which is then popped. A mismatch, or a closing bracket with an empty stack, means invalid nesting. At the end the stack must be empty, otherwise an opener was never closed. Each character is handled once, so scanning is O(n).",
+        "code": "def balanced(text):\n    pairs = {')': '(', ']': '['}\n    stack = []\n    for ch in text:\n        if ch in '([':\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\nprint(balanced('([a+b])'))\nprint(balanced('([a+b)]'))",
+        "output": "True\nFalse"
+      },
+      {
+        "heading": "Call stacks and depth first thinking",
+        "explanation": "When a function calls another, the system pushes a frame holding local variables and the return address, then pops it when the call finishes. Deep recursion therefore grows memory in proportion to call depth, and excessive depth raises RecursionError. The same LIFO idea later drives depth first traversal: push neighbours, then explore the most recently pushed one first. Stacks suit nested or reversible processes."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Tracing pushes and pops",
+        "prompt": "Start empty. Push 4, push 7, pop, push 9, push 1, pop, pop. What values were popped, in order, and what remains?",
+        "reasoning": [
+          "After pushing 4 and 7, the top is 7, so the first pop returns 7, leaving [4].",
+          "Pushing 9 then 1 gives [4, 9, 1], with 1 on top.",
+          "Two pops return 1 then 9, leaving [4]."
+        ],
+        "solution": "Popped values are 7, 1, 9. The remaining stack is [4].",
+        "result": "Pops: 7, 1, 9. Remaining: [4].",
+        "whyItWorks": "Each pop can only take the most recently pushed item that has not yet been removed."
+      },
+      {
+        "title": "Spot the mistake: counting brackets only",
+        "prompt": "A student checks brackets by counting openers and closers and declares '([)]' valid because counts match. Show why this fails and what a stack catches.",
+        "reasoning": [
+          "Counts match: two openers and two closers.",
+          "But the closing round bracket arrives while the top opener is a square bracket.",
+          "Correct nesting requires the most recent opener to close first."
+        ],
+        "solution": "The string is invalid. A stack pops '[' when ')' arrives, sees the mismatch, and rejects it.",
+        "result": "'([)]' is invalid despite equal counts.",
+        "whyItWorks": "Nesting is an ordering property, not a counting property, and LIFO order captures exactly that constraint."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A browser back stack holds ['home', 'results', 'course']. The user goes back twice, then opens 'timetable'. State the stack and the current page, assuming the top is current.",
+        "hints": [
+          "Going back pops the top page.",
+          "Apply both pops before pushing the new page.",
+          "The current page is the final top."
+        ],
+        "solution": "Two pops remove 'course' and 'results', leaving ['home']. Pushing 'timetable' gives ['home', 'timetable'], so the current page is timetable.",
+        "explanation": "Back navigation reverses the most recent visit first, which is precisely stack behaviour."
+      }
+    ],
+    "misconceptions": [
+      "A stack is defined by restricted access, not by being a list; using indexes everywhere breaks the discipline.",
+      "Peek reads the top without removing it; pop both reads and removes.",
+      "Popping an empty stack is an error to guard against, not a value like None by default."
+    ],
+    "transfer": "A calculator evaluates nested expressions and a warehouse stacks cartons where only the top carton is reachable. Pick one and explain which operations map to push, pop and peek.",
+    "recap": [
+      "Stacks enforce last in, first out ordering at a single top end.",
+      "Push, pop and peek are O(1) at the end of a list, with push amortised.",
+      "Bracket matching and function calls both rely on LIFO nesting.",
+      "Next, queues reverse the rule to first in, first out ordering."
+    ]
+  },
+  "data-structures-4": {
+    "prerequisites": [
+      "Stack ordering from the previous lesson",
+      "Python lists and their shifting cost",
+      "Importing modules with from ... import ..."
+    ],
+    "sections": [
+      {
+        "heading": "A transport queue must be fair",
+        "explanation": "At a campus shuttle stop, the first student to arrive should board first. A queue enforces first in, first out ordering, shortened to FIFO. Items join at the rear through enqueue and leave from the front through dequeue. Unlike a stack, the two ends have different jobs. This fairness makes queues natural for waiting lines, print jobs and requests waiting for a server.",
+        "code": "from collections import deque\nq = deque()\nq.append('Ada')\nq.append('Bola')\nprint(q.popleft())\nprint(list(q))",
+        "output": "Ada\n['Bola']",
+        "checkpoint": "Ada joined before Bola. Who dequeues first, and which rule decides it?"
+      },
+      {
+        "heading": "Why a plain list is a poor queue",
+        "explanation": "Appending to a Python list is cheap, but removing from index 0 shifts every remaining item left, costing O(n) per dequeue. For a long registration queue that repeated shifting dominates. The collections.deque type is built for both ends: append and popleft are each O(1). A linked list with head and tail references achieves the same, since neither operation needs traversal.",
+        "code": "from collections import deque\nq = deque(['Ada', 'Bola', 'Chidi'])\nprint(q[0])\nq.append('Dara')\nprint(q.popleft())\nprint(list(q))",
+        "output": "Ada\nAda\n['Bola', 'Chidi', 'Dara']",
+        "checkpoint": "Which list operation makes list based dequeue O(n)?"
+      },
+      {
+        "heading": "Peeking, emptiness and circular buffers",
+        "explanation": "Peek at the front shows who is next without removing them, and checking emptiness before dequeue prevents errors. A circular buffer is a fixed size array queue where front and rear indices wrap around using modulo arithmetic, reusing freed slots instead of shifting. It suits bounded waiting areas, such as a fixed number of pending print jobs, but enqueue must decide what happens when the buffer is full.",
+        "code": "from collections import deque\nq = deque(['job1', 'job2'])\nwhile q:\n    print('printing', q.popleft())\nprint('queue empty:', len(q) == 0)",
+        "output": "printing job1\nprinting job2\nqueue empty: True"
+      },
+      {
+        "heading": "Queues in systems and traversal",
+        "explanation": "Operating systems schedule waiting tasks, networks buffer packets, and breadth first search uses a queue so nearer nodes are explored before farther ones. A priority queue is a different structure: removal follows priority, not arrival time, and is usually built with a heap. Do not assume every waiting line is FIFO. First identify the removal rule the problem demands, then choose the structure that enforces it."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Tracing a shuttle queue",
+        "prompt": "Enqueue Ada, Bola, Chidi. Dequeue once, enqueue Dara, dequeue twice. Who left, in order, and who remains?",
+        "reasoning": [
+          "Initial queue front to rear is Ada, Bola, Chidi, so the first dequeue removes Ada.",
+          "Enqueuing Dara gives Bola, Chidi, Dara.",
+          "Two dequeues remove Bola then Chidi, leaving Dara."
+        ],
+        "solution": "Students who left are Ada, Bola, Chidi, in that order. Dara remains at the front.",
+        "result": "Left: Ada, Bola, Chidi. Remaining: Dara.",
+        "whyItWorks": "FIFO removal always takes the longest waiting item, regardless of later arrivals."
+      },
+      {
+        "title": "Spot the mistake: pop removes the wrong end",
+        "prompt": "Code builds a queue with append but removes with pop() and still calls it first in, first out. Demonstrate the error with three names.",
+        "reasoning": [
+          "Appending Ada, Bola, Chidi gives a list ending with Chidi.",
+          "pop() removes the last item, Chidi, who arrived most recently.",
+          "That is stack behaviour, the opposite of the queue rule."
+        ],
+        "solution": "Use deque with popleft(), or a linked list head removal, so Ada leaves first. pop() gives LIFO, not FIFO.",
+        "result": "pop() removed Chidi; correct dequeue removes Ada.",
+        "whyItWorks": "The structure is defined by which end removal happens at, not by the variable name chosen."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A print queue holds job1, job2, job3. job1 prints, job4 and job5 join, then two jobs print. State the printing order so far and the remaining queue.",
+        "hints": [
+          "Printing removes from the front.",
+          "New jobs join at the rear in arrival order.",
+          "Apply events strictly in the order given."
+        ],
+        "solution": "job1 prints first, leaving job2, job3, job4, job5. Two more prints remove job2 and job3. Printed order: job1, job2, job3. Remaining: job4, job5.",
+        "explanation": "Each dequeue takes the longest waiting job, and enqueues never jump ahead of earlier jobs."
+      }
+    ],
+    "misconceptions": [
+      "A Python list can act as a queue, but dequeue from index 0 costs O(n) due to shifting.",
+      "Priority queues are not FIFO; highest priority leaves first, not earliest arrival.",
+      "Peeking at the front does not remove anyone from the queue."
+    ],
+    "transfer": "Course registration requests are processed in arrival order, but urgent final year requests jump ahead. Explain which part is a plain queue and which part needs a different rule.",
+    "recap": [
+      "Queues enforce first in, first out ordering with enqueue at the rear.",
+      "deque gives O(1) append and popleft; list pop(0) costs O(n).",
+      "Circular buffers reuse fixed slots by wrapping indices with modulo.",
+      "Next, trees organise data into parent and child relationships."
+    ]
+  },
+  "data-structures-5": {
+    "prerequisites": [
+      "Recursion and base cases",
+      "Python classes and references",
+      "Stacks and queues for traversal order"
+    ],
+    "sections": [
+      {
+        "heading": "Folders inside folders need hierarchy",
+        "explanation": "A student's files sit in folders, which sit in bigger folders, and a flat list cannot show that nesting. A tree is a hierarchy of nodes connected by edges, with one root node at the top and no cycles. Each node except the root has exactly one parent, and nodes below it are its children. A leaf has no children. Depth counts edges from the root; height counts edges down to the deepest leaf.",
+        "code": "tree = {'Campus': ['Courses', 'Hostel'], 'Courses': ['CSC201', 'MTH101'], 'Hostel': []}\nprint(tree['Campus'])\nprint(tree['Courses'])",
+        "output": "['Courses', 'Hostel']\n['CSC201', 'MTH101']",
+        "checkpoint": "In this tree, which nodes are leaves, and who is the root?"
+      },
+      {
+        "heading": "Binary trees and storing children",
+        "explanation": "A binary tree limits each node to at most two children, called left and right. This restriction enables ordered searching and heap layouts later. A general tree allows any number of children, stored as a list. In Python, a small class with value, left and right fields represents a binary node clearly. The same node object must not appear in two places, or the structure stops being a tree.",
+        "code": "class Node:\n    def __init__(self, value, left=None, right=None):\n        self.value = value\n        self.left = left\n        self.right = right\nroot = Node('A', Node('B'), Node('C'))\nprint(root.value, root.left.value, root.right.value)",
+        "output": "A B C",
+        "checkpoint": "How many children may a binary tree node have at most?"
+      },
+      {
+        "heading": "Traversals visit every node once",
+        "explanation": "Traversal means visiting all nodes in a defined order. Preorder visits node, then left subtree, then right subtree, useful for copying a tree. Inorder visits left, node, right, which matters for search trees. Postorder visits children before the node, useful for deleting or totalling folders. Each traversal touches every node once, so all three cost O(n) time, plus recursion depth in stack space.",
+        "code": "class Node:\n    def __init__(self, v, l=None, r=None):\n        self.value, self.left, self.right = v, l, r\nroot = Node('A', Node('B', Node('D'), Node('E')), Node('C'))\ndef preorder(n):\n    if n:\n        print(n.value)\n        preorder(n.left)\n        preorder(n.right)\npreorder(root)",
+        "output": "A\nB\nD\nE\nC"
+      },
+      {
+        "heading": "Size, height and balanced shapes",
+        "explanation": "A tree with n nodes has exactly n minus 1 edges, because every node except the root has one parent edge. Height shapes performance: a balanced binary tree of n nodes has height near log2 n, while a degenerate tree where each node has one child behaves like a linked list with height n minus 1. When later lessons promise logarithmic search, they depend on keeping height small, not on the word tree alone."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Inorder and postorder on one tree",
+        "prompt": "Root A has left child B and right child C. B has left D and right E. Give inorder and postorder sequences.",
+        "reasoning": [
+          "Inorder processes B's subtree as D, B, E, then A, then C.",
+          "Postorder processes B's subtree as D, E, B, then C, then A last.",
+          "The root appears in the middle for inorder and last for postorder."
+        ],
+        "solution": "Inorder: D, B, E, A, C. Postorder: D, E, B, C, A.",
+        "result": "Inorder D B E A C; postorder D E B C A.",
+        "whyItWorks": "Each rule fixes where the node is visited relative to its subtrees, and recursion applies it at every level."
+      },
+      {
+        "title": "Spot the mistake: counting edges as n",
+        "prompt": "A student says a tree of 12 nodes has 12 edges because every node connects to something. Correct the count with reasoning.",
+        "reasoning": [
+          "Every node except the root has exactly one edge to its parent.",
+          "The root has no parent edge.",
+          "So edges equal 12 minus 1, which is 11."
+        ],
+        "solution": "A 12 node tree has 11 edges. The student's count double counts the root's missing parent link.",
+        "result": "Edges equal nodes minus 1: 11.",
+        "whyItWorks": "Parent edges give a one to one match between edges and non root nodes."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A folder tree has root Home with children Docs and Photos. Docs has children CV and Notes. Photos is empty. State the leaves, the depth of CV, and the height of Home in edges.",
+        "hints": [
+          "Leaves have no children.",
+          "Depth counts edges from Home down to CV.",
+          "Height counts the longest downward path in edges."
+        ],
+        "solution": "Leaves are CV, Notes and Photos. CV is at depth 2 through Docs. The longest path from Home has 2 edges, so height is 2.",
+        "explanation": "Depth measures distance from the root to a node, while height measures the longest distance downward from a node."
+      }
+    ],
+    "misconceptions": [
+      "A tree has no cycles; adding an edge that creates a loop makes it a graph, not a tree.",
+      "Height and depth are not interchangeable: depth is measured from the root, height downward.",
+      "Not every tree is binary; general trees allow many children per node."
+    ],
+    "transfer": "A department has units, each unit has teams, and each team has staff. Model this as a tree, name the root and leaves, and say which traversal totals staff per unit.",
+    "recap": [
+      "Trees model hierarchy with a root, parents, children and leaves, and no cycles.",
+      "Binary trees allow at most two children, left and right, per node.",
+      "Preorder, inorder and postorder each visit all n nodes in O(n) time.",
+      "Next, binary search trees add ordering so searching can skip whole subtrees."
+    ]
+  },
+  "data-structures-6": {
+    "prerequisites": [
+      "Binary trees and inorder traversal",
+      "Comparisons and sorted order",
+      "Logarithms as repeated halving"
+    ],
+    "sections": [
+      {
+        "heading": "Finding a student record without scanning all",
+        "explanation": "A department looks up records by matriculation number constantly. A binary search tree, or BST, is a binary tree with an ordering rule: every key in a node's left subtree is smaller than the node, and every key in its right subtree is larger. Assume keys are unique. Balanced, this lets search discard about half the tree per step.",
+        "code": "class Node:\n    def __init__(self, key):\n        self.key, self.left, self.right = key, None, None\nroot = Node(50)\nroot.left, root.right = Node(30), Node(70)\nprint(root.left.key, root.key, root.right.key)",
+        "output": "30 50 70",
+        "checkpoint": "Where would key 60 belong relative to root 50 and node 70?"
+      },
+      {
+        "heading": "Search follows one path down",
+        "explanation": "Compare the target with the current node: equal means found, smaller go left, larger go right, None means absent. Comparisons equal path length, so search costs O(h) for height h. Balanced, h is about log2 n, giving O(log n). Degenerate, h equals n minus 1, giving O(n), no better than a list scan.",
+        "code": "class Node:\n    def __init__(self, key, l=None, r=None):\n        self.key, self.left, self.right = key, l, r\nroot = Node(50, Node(30, Node(20), Node(40)), Node(70))\ndef search(node, target):\n    while node:\n        print('visit', node.key)\n        if target == node.key:\n            return True\n        node = node.left if target < node.key else node.right\n    return False\nprint(search(root, 40))",
+        "output": "visit 50\nvisit 30\nvisit 40\nTrue",
+        "checkpoint": "Which nodes are visited when searching for 65 in this tree?"
+      },
+      {
+        "heading": "Insertion keeps the ordering rule",
+        "explanation": "Insertion searches for the key, then attaches a new leaf where the search falls off the tree. Existing nodes never move, so inserting sorted keys builds a degenerate chain going right. Self balancing trees such as AVL trees rotate nodes to keep height logarithmic, with more complex updates. Plain BSTs promise no such thing.",
+        "code": "class Node:\n    def __init__(self, key):\n        self.key, self.left, self.right = key, None, None\ndef insert(node, key):\n    if node is None:\n        return Node(key)\n    if key < node.key:\n        node.left = insert(node.left, key)\n    elif key > node.key:\n        node.right = insert(node.right, key)\n    return node\nroot = None\nfor k in [50, 30, 70, 40]:\n    root = insert(root, k)\nprint(root.key, root.left.key, root.left.right.key, root.right.key)",
+        "output": "50 30 40 70"
+      },
+      {
+        "heading": "Inorder gives sorted keys, deletion is fiddly",
+        "explanation": "Inorder traversal visits BST keys in ascending order, a reliable correctness check. Deletion has three cases: remove a leaf; replace a one child node by that child; replace a two child node by its inorder successor, the smallest key in its right subtree, then delete that successor. Ordering must survive every case."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Tracing a search and an insertion",
+        "prompt": "A BST holds 50 with left subtree 30 (children 20, 40) and right child 70. Search for 20, then insert 60. State both paths.",
+        "reasoning": [
+          "Searching 20 compares 50, goes left to 30, then left to 20 and finds it.",
+          "Inserting 60 compares 50, goes right to 70, then left falls off the tree.",
+          "60 becomes the left child of 70, preserving ordering since 50 is below 60 and 70 above it."
+        ],
+        "solution": "Search path: 50, 30, 20. Insertion path: 50, 70, then 60 attached as left child of 70.",
+        "result": "Found 20 in 3 comparisons; 60 inserted under 70.",
+        "whyItWorks": "Each comparison eliminates one subtree, so only one root to leaf path is followed."
+      },
+      {
+        "title": "Spot the mistake: sorted insertion stays fast",
+        "prompt": "A student inserts 10, 20, 30, 40, 50 into an empty BST and claims search is O(log n) because it is a tree. Show the real shape and cost.",
+        "reasoning": [
+          "Each new key is larger than all existing keys, so it always goes right.",
+          "The result is a chain 10, 20, 30, 40, 50 with height 4.",
+          "Searching for 50 visits all five nodes, which is O(n) behaviour."
+        ],
+        "solution": "Wrong for a plain BST: sorted insertion degenerates into a chain. Balancing is needed for guaranteed O(log n).",
+        "result": "Height 4, worst search 5 comparisons, O(n).",
+        "whyItWorks": "BST speed depends on height, and insertion order alone decides height when nothing rebalances the tree."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Insert keys 40, 20, 60, 10, 30 into an empty BST in that order. Draw the shape in words and give the inorder sequence.",
+        "hints": [
+          "40 becomes the root; smaller keys go left, larger go right.",
+          "10 and 30 both pass through 20, on opposite sides.",
+          "Inorder traversal of a correct BST is sorted."
+        ],
+        "solution": "Root 40, left child 20 with children 10 and 30, right child 60. Inorder sequence is 10, 20, 30, 40, 60.",
+        "explanation": "Each key settles where its search falls off the tree, and inorder confirms the ordering rule holds."
+      }
+    ],
+    "misconceptions": [
+      "BST search is O(log n) only when height stays logarithmic; worst case is O(n).",
+      "The ordering rule covers whole subtrees, not just immediate children.",
+      "Inserting sorted data into a plain BST is the worst pattern, not the best."
+    ],
+    "transfer": "Phone contacts are searched by name and displayed alphabetically. Explain why a balanced BST fits both needs, and what a hash table would do better or worse.",
+    "recap": [
+      "In a BST, left subtree keys are smaller and right subtree keys are larger.",
+      "Search and insertion follow one path, costing O(h) for height h.",
+      "Balanced height gives O(log n); degenerate height gives O(n).",
+      "Next, heaps keep only the extreme value ready instead of full order."
+    ]
+  },
+  "data-structures-7": {
+    "prerequisites": [
+      "Binary trees, height and completeness",
+      "Arrays and index arithmetic",
+      "Queues versus priority based removal"
+    ],
+    "sections": [
+      {
+        "heading": "The next urgent job, not the oldest job",
+        "explanation": "A clinic must repeatedly call the most urgent patient, not the earliest arrival. A heap is a complete binary tree, filled level by level from the left, with a heap property: in a min heap every parent is no larger than its children, so the minimum sits at the root. A max heap reverses this. Nothing else stays sorted.",
+        "code": "import heapq\nheap = [5, 2, 8, 1]\nheapq.heapify(heap)\nprint(heap)\nprint(heap[0])",
+        "output": "[1, 2, 8, 5]\n1",
+        "checkpoint": "In a min heap, where is the smallest value guaranteed to be?"
+      },
+      {
+        "heading": "A heap lives neatly inside an array",
+        "explanation": "Completeness lets a heap be stored in an array with no gaps and no node objects. With zero based indexing, the children of index i sit at 2i plus 1 and 2i plus 2, and the parent of index i sits at (i minus 1) divided by 2, rounded down. The array order is not sorted order. Only the parent before children guarantee holds, which is exactly enough to keep the extreme at index 0.",
+        "code": "heap = [1, 2, 8, 5, 9]\ni = 1\nprint('value', heap[i])\nprint('children', heap[2*i+1], heap[2*i+2])\nprint('parent of index 3:', heap[(3-1)//2])",
+        "output": "value 2\nchildren 5 9\nparent of index 3: 2",
+        "checkpoint": "Which indices hold the children of index 0?"
+      },
+      {
+        "heading": "Push and pop sift along one path",
+        "explanation": "Push appends the new value at the end, then sifts it up, swapping with its parent while it is smaller in a min heap. Pop removes the root, moves the last value to the root, then sifts it down, swapping with the smaller child until the property holds again. Each sift follows one root to leaf path in a complete tree, so both operations cost O(log n). Reading the root alone is O(1).",
+        "code": "import heapq\nheap = []\nfor x in [5, 2, 8, 1]:\n    heapq.heappush(heap, x)\n    print(heap)\nprint('popped', heapq.heappop(heap))\nprint(heap)",
+        "output": "[5]\n[2, 5]\n[2, 5, 8]\n[1, 2, 8, 5]\npopped 1\n[2, 5, 8]"
+      },
+      {
+        "heading": "Priority queues and heap sort",
+        "explanation": "A priority queue is usually implemented with a heap, storing pairs of priority and item so the smallest priority leaves first in Python. Repeatedly popping gives items in sorted order; building the heap then popping all n items is heap sort, costing O(n log n). Searching a heap for an arbitrary value is still O(n), because no ordering guides the search. Choose a heap when only the extreme matters repeatedly."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Sifting a new minimum up",
+        "prompt": "A min heap array is [2, 5, 8, 9]. Push 1 and show each swap until the heap property holds.",
+        "reasoning": [
+          "Appending gives [2, 5, 8, 9, 1], with 1 at index 4 and parent 5 at index 1.",
+          "1 is smaller than 5, so they swap, giving [2, 1, 8, 9, 5].",
+          "Now the parent is 2 at index 0, and 1 is smaller, so they swap again."
+        ],
+        "solution": "Final heap is [1, 2, 8, 9, 5]. Two swaps moved 1 to the root along one path.",
+        "result": "[1, 2, 8, 9, 5] after two sift up swaps.",
+        "whyItWorks": "Only ancestors of the new leaf can violate the property, so checking that single path repairs the whole heap."
+      },
+      {
+        "title": "Spot the mistake: a heap is not sorted",
+        "prompt": "A student reads heap [1, 2, 8, 5] and claims the second smallest is at index 1 and the array is nearly sorted, so binary search applies. Correct both claims.",
+        "reasoning": [
+          "Index 1 holds 2 here by luck, but in heap [1, 5, 2] the second smallest is at index 2.",
+          "The property only compares parents with children, not siblings or cousins.",
+          "Without full sorted order, binary search has no valid half to discard."
+        ],
+        "solution": "Only the root is guaranteed extreme. Finding the second smallest means comparing the root's children, and searching arbitrary values is O(n).",
+        "result": "Heap order is partial, not sorted; no binary search.",
+        "whyItWorks": "Partial order is cheaper to maintain than full order, and the saving is the point of the structure."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Using heapq, push priorities 3, 1, 4, 2 for tasks A, B, C, D as (priority, name) pairs. State the pop order of all four tasks.",
+        "hints": [
+          "Python heapq pops the smallest tuple first.",
+          "Priorities decide order; names only break ties.",
+          "Pop repeatedly until empty."
+        ],
+        "solution": "Pop order is B (1), D (2), A (3), C (4). Each pop restores the heap property by sifting down.",
+        "explanation": "The heap always exposes the smallest remaining priority at the root, so repeated pops yield sorted order."
+      }
+    ],
+    "misconceptions": [
+      "A heap array is not sorted, even though the root is the extreme value.",
+      "Python heapq is a min heap; max behaviour needs negated keys or careful tuples.",
+      "Heap push and pop are O(log n), not O(1); only peeking at the root is O(1)."
+    ],
+    "transfer": "A shop wants the five best selling items from a long sales list without sorting everything. Explain how a small heap helps and what size it needs.",
+    "recap": [
+      "A heap is a complete binary tree with parent before children ordering.",
+      "Array indices give children at 2i plus 1 and 2i plus 2, with no gaps.",
+      "Push sifts up and pop sifts down, each O(log n); peek is O(1).",
+      "Next, hash tables trade ordering for near direct lookup by key."
+    ]
+  },
+  "data-structures-8": {
+    "prerequisites": [
+      "Arrays and index access",
+      "Modulo arithmetic for remainders",
+      "Python dictionaries as key value stores"
+    ],
+    "sections": [
+      {
+        "heading": "Finding a contact without scanning names",
+        "explanation": "A phone with thousands of contacts must find one name instantly, not scan alphabetically. A hash table stores key value pairs in an array of buckets. A hash function converts a key, such as a name, into a number, and modulo the table size turns that into a bucket index. Lookup recomputes the same index and goes straight there, instead of comparing against every stored key.",
+        "code": "table = [None] * 5\nkey = 'Ada'\nindex = sum(ord(c) for c in key) % 5\ntable[index] = '0803-example'\nprint(key, 'stored at bucket', index)\nprint(table)",
+        "output": "Ada stored at bucket 2\n[None, None, '0803-example', None, None]",
+        "checkpoint": "Why must lookup use exactly the same hash calculation as insertion?"
+      },
+      {
+        "heading": "Collisions are normal, not failures",
+        "explanation": "Different keys can land in the same bucket; that event is a collision, and with more keys than buckets it is unavoidable. Chaining handles it by storing a small list in each bucket and searching that list for the exact key. Open addressing instead probes nearby buckets for a free slot. Either way, equality of the full key decides a match, never the hash value alone.",
+        "code": "buckets = [[] for _ in range(5)]\nfor name in ['Ada', 'Bola', 'Chidi', 'Dara']:\n    buckets[sum(ord(c) for c in name) % 5].append(name)\nfor i, bucket in enumerate(buckets):\n    print(i, bucket)",
+        "output": "0 []\n1 ['Chidi', 'Dara']\n2 ['Ada', 'Bola']\n3 []\n4 []",
+        "checkpoint": "Ada and Bola share bucket 2. How does lookup tell them apart?"
+      },
+      {
+        "heading": "Load factor, resizing and expected cost",
+        "explanation": "The load factor is stored items divided by bucket count. As it grows, buckets hold longer chains and lookup slows. Tables therefore resize, typically doubling buckets and rehashing every key into the new size. With a good hash function spreading keys evenly and load kept bounded, insert, lookup and delete are expected O(1). Expected means average over hash outcomes, not a guarantee for every key set.",
+        "code": "contacts = {}\ncontacts['Ada'] = '0803-example'\ncontacts['Bola'] = '0805-example'\nprint(contacts.get('Ada'))\nprint(contacts.get('Chidi', 'not found'))\nprint(len(contacts))",
+        "output": "0803-example\nnot found\n2"
+      },
+      {
+        "heading": "Worst cases and what hashing cannot do",
+        "explanation": "If many keys collide into one bucket, operations degrade toward O(n), and attackers who craft colliding keys can force this, which is why real implementations randomise hashing. Hash tables also give no sorted order and no nearest key queries: finding the smallest key, or all keys in a range, needs a scan or a tree. Keys must be hashable and must not change while stored, or lookup will compute the wrong bucket."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Placing keys into buckets by hand",
+        "prompt": "Table size is 5 and the hash of a name is the sum of its letter codes. Place Ada, Bola and Chidi, showing each index calculation.",
+        "reasoning": [
+          "Ada sums to 262, and 262 mod 5 is 2, so Ada goes to bucket 2.",
+          "Bola sums to 382, and 382 mod 5 is 2, so Bola collides with Ada.",
+          "Chidi sums to 481, and 481 mod 5 is 1, so Chidi goes to bucket 1."
+        ],
+        "solution": "Bucket 2 holds Ada and Bola as a chain, and bucket 1 holds Chidi. Lookup checks the exact name inside the bucket.",
+        "result": "Bucket 1: Chidi. Bucket 2: Ada, Bola.",
+        "whyItWorks": "The same deterministic calculation sends each key to its bucket for both storage and later lookup."
+      },
+      {
+        "title": "Spot the mistake: hash equality means key equality",
+        "prompt": "Code stores one value per bucket and, on lookup, returns the bucket content without comparing keys. Show how this returns wrong data.",
+        "reasoning": [
+          "Ada and Bola hash to the same bucket in the earlier example.",
+          "Storing Bola overwrites Ada, or lookup for Ada returns Bola's value.",
+          "The bucket only narrows the search; the full key must still be compared."
+        ],
+        "solution": "Store key value pairs, chain collisions, and compare the requested key with each stored key before returning a value.",
+        "result": "Hash match narrows candidates; key equality confirms the answer.",
+        "whyItWorks": "Many keys share few buckets, so collisions are guaranteed by counting, and only key comparison resolves them."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A table has 10 buckets and 8 stored items. State the load factor, and explain what the table should do before it fills much further and why.",
+        "hints": [
+          "Load factor is items divided by buckets.",
+          "Longer chains mean slower lookups.",
+          "Resizing means rehashing every key into a larger table."
+        ],
+        "solution": "Load factor is 8 divided by 10, which is 0.8. The table should resize to more buckets and rehash all keys, keeping chains short so expected O(1) behaviour holds.",
+        "explanation": "Expected constant time depends on bounded load and even spreading; resizing restores both as data grows."
+      }
+    ],
+    "misconceptions": [
+      "Expected O(1) is not guaranteed O(1); heavy collisions can degrade operations to O(n).",
+      "Equal hash values do not mean equal keys; full key comparison is still required.",
+      "Hash tables do not keep keys sorted, so range and nearest queries are not supported efficiently."
+    ],
+    "transfer": "A shop checks stock by product code many times a day but also prints codes in sorted order weekly. Explain which structure serves each job and why one structure may not serve both.",
+    "recap": [
+      "Hashing converts a key to a bucket index for direct access.",
+      "Collisions are unavoidable and handled by chaining or probing.",
+      "Bounded load factor plus good spreading gives expected O(1) operations.",
+      "Next, graphs model connections where items link to many others."
+    ]
+  },
+  "data-structures-9": {
+    "prerequisites": [
+      "Dictionaries and lists in Python",
+      "Trees as a restricted hierarchy",
+      "Sets for membership testing"
+    ],
+    "sections": [
+      {
+        "heading": "Roads between towns are not a hierarchy",
+        "explanation": "Towns connect to several neighbours, routes form cycles, and no town is the parent of another. A graph models this with vertices, the entities, and edges, the connections between pairs of vertices. Edges may be directed, with a direction like a one way street, or undirected, usable both ways. Edges may also carry weights, such as distance or travel time, when cost matters.",
+        "code": "roads = {'Akure': ['Ondo', 'Ikare'], 'Ondo': ['Akure'], 'Ikare': ['Akure']}\nprint(roads['Akure'])\nprint(len(roads))",
+        "output": "['Ondo', 'Ikare']\n3",
+        "checkpoint": "Why can a tree not model roads with a cycle between three towns?"
+      },
+      {
+        "heading": "Adjacency lists store neighbours per vertex",
+        "explanation": "An adjacency list maps each vertex to the list of its neighbours, as in the roads example. It uses memory proportional to vertices plus edges, written O(V + E), and suits sparse graphs where each vertex has few neighbours, which is typical for road and friendship networks. Checking whether one specific edge exists means scanning a neighbour list, unless sets are used for neighbours instead.",
+        "code": "graph = {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A'], 'D': ['B']}\nfor vertex in sorted(graph):\n    print(vertex, 'connects to', graph[vertex])",
+        "output": "A connects to ['B', 'C']\nB connects to ['A', 'D']\nC connects to ['A']\nD connects to ['B']",
+        "checkpoint": "How many edges does this undirected graph have? Count each pair once."
+      },
+      {
+        "heading": "Adjacency matrices trade memory for edge checks",
+        "explanation": "An adjacency matrix is a grid where entry row i, column j marks whether an edge exists, or holds its weight. Edge checking becomes O(1), but memory is O(V squared), wasteful when edges are sparse: a million vertices would need a trillion entries. Matrices suit dense graphs or small vertex counts. Choosing between list and matrix is a memory versus edge query trade off.",
+        "code": "vertices = ['A', 'B', 'C']\nmatrix = [[0, 1, 1], [1, 0, 0], [1, 0, 0]]\nprint('A-B edge:', matrix[0][1])\nprint('B-C edge:', matrix[1][2])",
+        "output": "A-B edge: 1\nB-C edge: 0"
+      },
+      {
+        "heading": "Paths, degrees and connectedness",
+        "explanation": "A path is a sequence of vertices joined by edges, and its length is the number of edges, or total weight when weighted. The degree of a vertex counts its incident edges. A graph is connected when every vertex can reach every other by some path, in the undirected sense. Real networks often have disconnected parts, so algorithms must not assume one starting vertex reaches everything."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Counting edges from adjacency lists",
+        "prompt": "An undirected graph has adjacency lists A: B, C; B: A, D; C: A; D: B. Count the edges and give each vertex degree.",
+        "reasoning": [
+          "Neighbour list lengths are 2, 2, 1 and 1, summing to 6.",
+          "Each undirected edge appears in two lists, once at each endpoint.",
+          "Edges therefore equal 6 divided by 2, which is 3: A-B, A-C and B-D."
+        ],
+        "solution": "Degrees are A 2, B 2, C 1, D 1. The graph has 3 edges.",
+        "result": "3 edges; degrees 2, 2, 1, 1.",
+        "whyItWorks": "Summing degrees counts every undirected edge twice, so halving gives the edge count."
+      },
+      {
+        "title": "Spot the mistake: forgetting the reverse edge",
+        "prompt": "Code adds an undirected road by appending Ondo to Akure's list only, then reports Ondo has no roads. Explain and fix it.",
+        "reasoning": [
+          "Undirected means travel is allowed both ways, so both adjacency lists must record the edge.",
+          "Only Akure's list was updated, making the data look directed.",
+          "Queries starting from Ondo then wrongly find no neighbours."
+        ],
+        "solution": "Append each town to the other's list when adding an undirected edge, or use a helper function that always does both updates together.",
+        "result": "Both adjacency lists must contain the edge.",
+        "whyItWorks": "The representation must match the model: one undirected edge, two adjacency entries."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Model friendships among Ada, Bola and Chidi where Ada knows both others and Bola and Chidi do not know each other. Write the adjacency lists and state whether the graph is connected.",
+        "hints": [
+          "Friendship here is undirected, so entries come in pairs.",
+          "Ada appears in both other lists.",
+          "Connected means a path exists between every pair."
+        ],
+        "solution": "Ada: Bola, Chidi. Bola: Ada. Chidi: Ada. The graph is connected because Bola reaches Chidi through Ada, even without a direct edge.",
+        "explanation": "Connectedness is about paths, not direct edges between every pair."
+      }
+    ],
+    "misconceptions": [
+      "Graphs may contain cycles and multiple parents; trees are the restricted special case.",
+      "An adjacency matrix costs O(V squared) memory even when edges are very few.",
+      "Directed edges must not be mirrored automatically; direction carries meaning."
+    ],
+    "transfer": "Course prerequisites form edges from a course to courses it unlocks. Explain why these edges are directed, what a cycle would mean, and which representation you would store.",
+    "recap": [
+      "Graphs model entities as vertices and relationships as edges, directed or not.",
+      "Adjacency lists use O(V + E) memory and suit sparse graphs.",
+      "Adjacency matrices give O(1) edge checks at O(V squared) memory.",
+      "Next, traversal algorithms explore graphs and trees systematically."
+    ]
+  },
+  "data-structures-10": {
+    "prerequisites": [
+      "Graphs and adjacency lists",
+      "Queues for FIFO order",
+      "Stacks and recursion for LIFO order"
+    ],
+    "sections": [
+      {
+        "heading": "Exploring a campus map step by step",
+        "explanation": "Given buildings joined by paths, you may need every reachable building, or the fewest paths to a target. Traversal visits reachable vertices without revisiting them. Breadth first search, or BFS, explores level by level using a queue. Depth first search, or DFS, follows one path deeply before backtracking, using a stack or recursion.",
+        "code": "graph = {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'D'], 'D': ['B', 'C']}\nprint(graph['A'])",
+        "output": "['B', 'C']",
+        "checkpoint": "From A, which vertices are one edge away in this graph?"
+      },
+      {
+        "heading": "Breadth first search uses a queue",
+        "explanation": "BFS marks the start visited and enqueues it. Repeatedly dequeue a vertex, then enqueue each unvisited neighbour, marking it visited at enqueue time so it is never queued twice. Because the queue is FIFO, vertices are processed in increasing distance from the start. BFS therefore finds shortest paths measured in edges in unweighted graphs. It does not guarantee shortest travel time when edges have different weights.",
+        "code": "from collections import deque\ngraph = {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'D'], 'D': ['B', 'C']}\ndef bfs(start):\n    seen = {start}\n    q = deque([start])\n    order = []\n    while q:\n        v = q.popleft()\n        order.append(v)\n        for nb in graph[v]:\n            if nb not in seen:\n                seen.add(nb)\n                q.append(nb)\n    return order\nprint(bfs('A'))",
+        "output": "['A', 'B', 'C', 'D']",
+        "checkpoint": "Why mark neighbours visited when enqueuing rather than when dequeuing?"
+      },
+      {
+        "heading": "Depth first search uses a stack",
+        "explanation": "DFS dives along one neighbour path as far as possible, then backtracks to try alternatives. Recursion implements this naturally, with the call stack remembering where to resume. An explicit stack also works, though neighbour push order affects visit order. DFS suits reachability, cycle detection and exploring all possibilities, such as maze routes. It does not promise shortest paths, because the first route found may wander.",
+        "code": "graph = {'A': ['B', 'C'], 'B': ['A', 'D'], 'C': ['A', 'D'], 'D': ['B', 'C']}\ndef dfs(start):\n    seen = set()\n    order = []\n    def visit(v):\n        seen.add(v)\n        order.append(v)\n        for nb in graph[v]:\n            if nb not in seen:\n                visit(nb)\n    visit(start)\n    return order\nprint(dfs('A'))",
+        "output": "['A', 'B', 'D', 'C']"
+      },
+      {
+        "heading": "Costs, memory and disconnected graphs",
+        "explanation": "Both visit each reachable vertex once and examine each edge from its endpoints: O(V + E) with adjacency lists. BFS memory grows with the widest level; DFS memory grows with path depth, reaching O(V) on a long chain and risking recursion overflow. Restart from each unvisited vertex to cover disconnected components."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "BFS distances from the start",
+        "prompt": "Graph: A connects B, C; B connects A, D; C connects A, D; D connects B, C, E; E connects D. Give BFS order from A and distance to E.",
+        "reasoning": [
+          "Level 0 is A. Its neighbours B and C form level 1 and enter the queue in that order.",
+          "Processing B discovers D at level 2; processing C finds D already seen.",
+          "Processing D discovers E at level 3, giving order A, B, C, D, E."
+        ],
+        "solution": "BFS order is A, B, C, D, E. E is 3 edges from A, and BFS guarantees no shorter unweighted path exists.",
+        "result": "Order A B C D E; distance to E is 3 edges.",
+        "whyItWorks": "FIFO processing expands vertices in distance order, so first discovery is via a shortest edge count path."
+      },
+      {
+        "title": "Spot the mistake: BFS on weighted roads",
+        "prompt": "A student uses BFS to find the fastest road route where edges have travel times, claiming first found means fastest. Give a counterexample.",
+        "reasoning": [
+          "Suppose A to B takes 50 minutes directly, one edge.",
+          "Suppose A to C takes 5 minutes and C to B takes 5 minutes, two edges.",
+          "BFS prefers the one edge route, totalling 50 minutes, over the 10 minute two edge route."
+        ],
+        "solution": "BFS minimises edge count only. Weighted shortest paths need an algorithm such as Dijkstra's, which uses a priority queue.",
+        "result": "BFS route 50 minutes; true fastest route 10 minutes.",
+        "whyItWorks": "Edge count and total weight are different measures, and BFS only tracks the first."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Graph: A connects B, C; B connects A, D; C connects A; D connects B. Give DFS order from A using recursion and neighbours in listed order, and BFS order.",
+        "hints": [
+          "DFS follows B first, then dives to D before returning to C.",
+          "BFS queues B and C before processing D.",
+          "Mark vertices visited so cycles do not loop."
+        ],
+        "solution": "DFS order is A, B, D, C. BFS order is A, B, C, D. Both visit all four vertices exactly once.",
+        "explanation": "The queue spreads level by level while recursion commits to one path, producing different orders on the same graph."
+      }
+    ],
+    "misconceptions": [
+      "BFS shortest paths hold for unweighted edges, not for travel time or distance weights.",
+      "Forgetting the visited set causes infinite loops on graphs with cycles.",
+      "DFS order depends on neighbour order; there is no single correct DFS sequence."
+    ],
+    "transfer": "A social app suggests friends of friends, and a file search explores nested folders. Say which traversal fits each and justify the choice by distance or depth.",
+    "recap": [
+      "BFS uses a queue and explores vertices level by level from the start.",
+      "DFS uses a stack or recursion and dives deep before backtracking.",
+      "Both cost O(V + E) with adjacency lists and need a visited set.",
+      "Next, data structure selection matches structures to real workloads."
+    ]
+  },
+  "data-structures-11": {
+    "prerequisites": [
+      "Costs of arrays, lists, trees, heaps and hash tables",
+      "Graphs, BFS and DFS basics",
+      "Reading a problem for its dominant operations"
+    ],
+    "sections": [
+      {
+        "heading": "Start from operations, not favourite structures",
+        "explanation": "A hostel app, a shop stock system and a shuttle queue all store collections, yet each needs different behaviour. Selection begins by listing operations and their frequency: lookup by key, insert in order, remove the extreme, traverse relationships, or read by position. The dominant operation, the one done most or on the largest data, should drive the choice. A structure excellent at a rare operation and poor at the frequent one is a bad fit.",
+        "code": "operations = {'lookup by code': 900, 'sorted print': 1, 'insert': 50}\nprint(max(operations, key=operations.get))",
+        "output": "lookup by code",
+        "checkpoint": "Why should the most frequent operation weigh heaviest in selection?"
+      },
+      {
+        "heading": "Matching common workloads to structures",
+        "explanation": "Frequent key lookup with no ordering need points to a hash table, expected O(1). Ordered keys with range queries point to a balanced search tree, O(log n) with sorted traversal. Repeated removal of the smallest or largest points to a heap. Fair waiting points to a queue, undo history to a stack, position based access to an array, and many to many relationships to a graph with adjacency lists.",
+        "code": "choice = {'by key': 'hash table', 'sorted range': 'balanced BST', 'next urgent': 'heap'}\nfor need, structure in choice.items():\n    print(need, ':', structure)",
+        "output": "by key : hash table\nsorted range : balanced BST\nnext urgent : heap",
+        "checkpoint": "Which structure fits repeatedly taking the highest priority task?"
+      },
+      {
+        "heading": "Constraints can overrule raw speed",
+        "explanation": "Memory limits may rule out adjacency matrices or duplicated indexes. Worst case guarantees may matter more than expected speed, favouring balanced trees over hash tables when hostile inputs are possible. Simplicity matters too: for fifty items, a plain list scan is clear, correct and fast enough, and clever structures add bug risk. Existing libraries, team familiarity and data size growth all belong in the decision, stated explicitly."
+      },
+      {
+        "heading": "Combining structures is normal",
+        "explanation": "Real systems often combine structures: a hash table maps product codes to records while a heap tracks soonest expiring stock, or a graph stores routes while a priority queue drives shortest path search. Each structure serves one operation well, kept consistent on updates. The cost is extra memory and update complexity, since every insert may touch several structures. Combine only when distinct operations genuinely demand it."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Choosing for a shop stock system",
+        "prompt": "A shop looks up stock by product code thousands of times daily, adds new products occasionally, and prints a sorted code list weekly. Choose structures and justify.",
+        "reasoning": [
+          "Lookup by exact code dominates, so a hash table gives expected O(1) access.",
+          "Sorted printing is rare, so sorting the codes weekly at O(n log n) is acceptable.",
+          "A balanced tree would also work but makes the dominant lookup O(log n) instead."
+        ],
+        "solution": "Use a dictionary keyed by product code for daily work, and sort its keys for the weekly printout.",
+        "result": "Hash table for lookup; occasional sort for ordered output.",
+        "whyItWorks": "The frequent operation gets the fastest structure, while the rare operation pays a periodic sorting cost."
+      },
+      {
+        "title": "Spot the mistake: hash table for range queries",
+        "prompt": "A student stores exam scores in a hash table keyed by score, then must repeatedly list all students scoring between 60 and 70. Explain the poor fit.",
+        "reasoning": [
+          "Hash buckets scatter scores with no ordering between buckets.",
+          "Finding a range requires scanning every entry and filtering, O(n) per query.",
+          "Repeated range queries repeat that full scan every time."
+        ],
+        "solution": "Use a balanced BST or sorted list keyed by score, so a range query visits only matching keys plus O(log n) search.",
+        "result": "Range queries need ordered structure, not hashing.",
+        "whyItWorks": "Hashing deliberately destroys order to gain direct access, which is exactly what range queries need preserved."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "A clinic system must call the most urgent patient next, register arrivals all day, and occasionally find a patient by card number. Propose structures for the two main needs.",
+        "hints": [
+          "Most urgent next is an extreme value problem.",
+          "Find by card number is exact key lookup.",
+          "Arrival order alone does not decide calling order here."
+        ],
+        "solution": "Use a heap keyed by urgency for calling patients, giving O(log n) insert and removal of the most urgent. Use a hash table keyed by card number for occasional exact lookup, expected O(1).",
+        "explanation": "Two different dominant operations justify two structures, each matched to its removal or lookup rule."
+      }
+    ],
+    "misconceptions": [
+      "The fastest structure in theory can be wrong when data is tiny or code clarity matters more.",
+      "Expected O(1) hashing is not a worst case guarantee; some settings need guaranteed bounds.",
+      "One structure need not serve every operation; combinations are common and legitimate."
+    ],
+    "transfer": "Pick an app you use daily, list its three most frequent collection operations, and defend a structure choice for each against one plausible alternative.",
+    "recap": [
+      "Selection starts from dominant operations, frequencies and data size.",
+      "Hashing suits key lookup, trees suit order, heaps suit extremes, graphs suit relationships.",
+      "Memory, worst case needs and simplicity can overrule average speed.",
+      "Next, performance analysis measures whether choices actually deliver."
+    ]
+  },
+  "data-structures-12": {
+    "prerequisites": [
+      "Big O notation and growth rates",
+      "Costs of the structures in this course",
+      "Python timing with time or timeit basics"
+    ],
+    "sections": [
+      {
+        "heading": "A slow registration page needs evidence",
+        "explanation": "Students report that course lookup feels slow, but feelings do not locate the cause. Performance analysis combines reasoning about growth, using Big O bounds, with measurement on realistic data. A bound describes how cost scales as input grows; an observation describes what happened on one machine, one dataset and one run. Confusing the two leads to fixing the wrong thing with great confidence.",
+        "code": "import time\ncodes = [f'CSC{i}' for i in range(10000)]\nstart = time.perf_counter()\nfound = 'CSC9999' in codes\nelapsed = time.perf_counter() - start\nprint(found)\nprint('seconds under one:', elapsed < 1)",
+        "output": "True\nseconds under one: True",
+        "checkpoint": "Why is one timing run weak evidence about scaling behaviour?"
+      },
+      {
+        "heading": "Bounds: worst, average and amortised",
+        "explanation": "Worst case bounds guarantee cost never exceeds a growth rate, as with balanced tree search at O(log n). Average or expected bounds describe typical behaviour under stated assumptions, as with hash lookup expected O(1). Amortised bounds average over a sequence, as with list append. Constants hide inside Big O: an O(n) scan with tiny constant work can beat an O(log n) method on small inputs, so bounds guide scaling, not every small case.",
+        "code": "for n in [10, 100, 1000]:\n    print(n, 'scan steps worst case:', n)",
+        "output": "10 scan steps worst case: 10\n100 scan steps worst case: 100\n1000 scan steps worst case: 1000",
+        "checkpoint": "Which bound type describes hash table lookup, and what assumption supports it?"
+      },
+      {
+        "heading": "Measuring fairly with growing inputs",
+        "explanation": "Measure the same operation at several input sizes, such as doubling n each time, and watch how time multiplies. Linear work roughly doubles, quadratic work roughly quadruples, and logarithmic work grows slowly. Repeat runs, warm up first, use realistic data distributions, and keep other work out of the timed region. Sorted input can flatter or ruin some algorithms, so test the patterns real usage produces, including awkward ones."
+      },
+      {
+        "heading": "Space, trade offs and honest reporting",
+        "explanation": "Time is not the only cost. Extra memory for indexes, visited sets or adjacency matrices may be worthwhile or may break limits on small devices. Report results with input size, data pattern, machine context and number of repetitions, and separate measured facts from complexity claims. A claim like fast is incomplete; a claim like lookup stayed near constant from one thousand to one hundred thousand records is checkable."
+      }
+    ],
+    "workedExamples": [
+      {
+        "title": "Reading growth from doubled inputs",
+        "prompt": "An operation takes about 2 ms at n equals 1000, 8 ms at 2000, and 32 ms at 4000. Infer the growth pattern and predict n equals 8000.",
+        "reasoning": [
+          "Doubling n multiplies time by about four each step, from 2 to 8 to 32.",
+          "Quadrupling on doubling matches quadratic growth, O(n squared).",
+          "Another doubling predicts about 128 ms at n equals 8000, if conditions stay similar."
+        ],
+        "solution": "Growth looks quadratic. Predicted time at 8000 is roughly 128 ms, to be confirmed by measurement.",
+        "result": "Approximately O(n squared); about 128 ms predicted.",
+        "whyItWorks": "Ratios across doublings reveal the exponent: times two for linear, times four for quadratic, near flat for logarithmic."
+      },
+      {
+        "title": "Spot the mistake: one small test proves speed",
+        "prompt": "A student times a list scan with 20 items, finds it instant, and declares it faster than hash lookup for a million records. Identify the errors.",
+        "reasoning": [
+          "At n equals 20, constant overheads dominate and growth differences are invisible.",
+          "Scan cost grows linearly, so a million items means up to a million comparisons.",
+          "Hash lookup stays expected constant, so the ranking reverses at scale."
+        ],
+        "solution": "Test across growing sizes with realistic data before ranking methods. Small input timing cannot support a scaling claim.",
+        "result": "Instant at 20 items proves nothing about a million.",
+        "whyItWorks": "Big O describes scaling, and only measurements across sizes can show scaling behaviour."
+      }
+    ],
+    "guided": [
+      {
+        "prompt": "Lookup times at n equals 1000, 2000, 4000 are about 3 ms, 3.2 ms and 3.4 ms. What growth does this suggest, which structure might produce it, and what caveat applies?",
+        "hints": [
+          "Compare time ratios as n doubles.",
+          "Near constant time suggests expected O(1) or slow logarithmic growth.",
+          "Measurements alone do not prove a bound for all inputs."
+        ],
+        "solution": "Near constant growth suggests expected O(1) hash lookup, or possibly O(log n) with small constants. The caveat is that three measurements on one dataset do not prove worst case behaviour.",
+        "explanation": "Observations support a hypothesis about bounds; they never replace reasoning about worst cases and assumptions."
+      }
+    ],
+    "misconceptions": [
+      "Big O hides constants, so the better bound is not always faster on small inputs.",
+      "A single timing run is an observation, not a performance guarantee.",
+      "Average case claims depend on input assumptions that must be stated and checked."
+    ],
+    "transfer": "Choose one operation from a system you know, design a fair measurement across four input sizes, and state what result would make you change its data structure.",
+    "recap": [
+      "Bounds describe scaling; measurements describe specific observed runs.",
+      "Worst, expected and amortised bounds answer different questions.",
+      "Doubling input sizes and watching time ratios reveals growth patterns.",
+      "Next, DBMS study shows how databases index and query stored data at scale."
+    ]
+  }
 };
