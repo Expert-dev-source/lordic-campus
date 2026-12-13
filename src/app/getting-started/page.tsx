@@ -14,8 +14,9 @@ const STEPS = [
   ["05", "Save data on your first Python run", "The first run downloads about 13 MB of Python runtime files, then your browser caches them. On metered data, use Wi-Fi for that first run if you can. Reading and writing code before pressing Run uses far less.", "/coding-lab", "Open Coding Laboratory"],
   ["06", "Build your first website", "Use the counter starter in Campus Code and test the phone, tablet and desktop views. The symbol toolbar helps with quotes and brackets on a phone keyboard.", "/ide", "Open Campus Code"],
   ["07", "Leave the browser when ready", "After Programming I, install Python on a real computer, learn the terminal, run .py files, use VS Code, and make your first Git commit.", "/courses/leave-browser", "Open the bridge module"],
-  ["08", "Back up your work", "Your workspace saves on this device. Export important work and create a cloud backup on the account page to continue across devices. On a shared device, sign out and do not leave downloads or saved passwords behind.", "/account", "Student account"],
-  ["09", "Connect with classmates", "Ask focused questions, share projects and request feedback in the student community.", "/community", "Open community"],
+  ["08", "Set up my semester", "Add your real course codes, credit units and exam dates. Campus then shows syllabus coverage per course, recommends what to study today, and builds your planner around exam dates.", "/semester", "Set up my semester"],
+  ["09", "Back up your work", "Your workspace saves on this device. Export important work and create a cloud backup on the account page to continue across devices. On a shared device, sign out and do not leave downloads or saved passwords behind.", "/account", "Student account"],
+  ["10", "Connect with classmates", "Ask focused questions, share projects and request feedback in the student community.", "/community", "Open community"],
 ];
 
 export default function GettingStarted() {

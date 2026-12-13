@@ -6,6 +6,7 @@ import { COURSES, LEVELS } from "@/data/courses";
 import { PageHeader, ProgressBar, Badge, Empty } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { courseProgress } from "@/lib/mastery";
+import { mappedCourse, semesterBadge } from "@/lib/semester";
 
 export default function CourseLibrary() {
   const { state, update, ownerId } = useStore();
@@ -17,7 +18,7 @@ export default function CourseLibrary() {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return (level === "all" || String(c.level) === level)
       && (filter === "all" || (filter === "available" && available) || (filter === "saved" && state.enrolled[c.id]))
-      && words.every((w) => (c.title + " " + c.purpose + " " + c.modules.join(" ")).toLowerCase().includes(w));
+      && words.every((w) => (c.title + " " + c.purpose + " " + c.modules.join(" ") + " " + (mappedCourse(state, c.id)?.code ?? "") + " " + (mappedCourse(state, c.id)?.title ?? "")).toLowerCase().includes(w));
   });
   const heading = filter === "all"
     ? `${COURSES.length} catalogue entries, ${availableCount} with lessons`
@@ -38,7 +39,7 @@ export default function CourseLibrary() {
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_160px]">
           <div>
             <label className="label" htmlFor="course-search">Search subjects and topics</label>
-            <input id="course-search" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. web, testing, recursion" />
+            <input id="course-search" className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. web, testing, recursion, or your course code" />
           </div>
           <div>
             <label className="label" htmlFor="course-level">Academic level</label>
@@ -78,7 +79,7 @@ export default function CourseLibrary() {
                 <Badge tone={c.hasContent ? "green" : guided.length ? "blue" : "neutral"}>
                   {c.hasContent ? "Full course" : guided.length ? "Guided lessons" : c.status === "confirm" ? "University-specific outline" : "Outline"}
                 </Badge>
-                <Badge>Free</Badge>
+                <Badge>Free</Badge>{semesterBadge(state, c.id) && <Badge tone="green">{semesterBadge(state, c.id)}</Badge>}
               </div>
               <div className="flex-1">
                 <Link href={"/courses/" + c.id} className="font-serif text-xl font-semibold hover:underline">{c.title}</Link>

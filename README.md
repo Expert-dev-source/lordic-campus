@@ -18,6 +18,10 @@ Development: `npm run dev`. Tests: `npm test` (needs `python3` on PATH for the c
 
 The catalogue, course syllabuses, sample lesson, about, pricing, privacy, terms and help pages are public. Lordic Campus is currently free to use; studying needs a free account. Copy `.env.example` to `.env.local` for account features. Accounts and cloud backups use the Campus Postgres database directly. The Python runtime is bundled in `public/pyodide`, so coding exercises work offline.
 
+## My semester
+
+Open `/semester` to map your real university courses to Campus subjects: level, semester, optional university, your own course codes, credit units, lecturers and exam dates, plus custom courses Campus does not teach yet. A typical 100 level first semester preset is included as an editable starting point, not an official list for any university. The dashboard shows syllabus coverage, exam practice scores, weak topics, exam countdowns and a study-today recommendation weighted by credit units, coverage and exam proximity. The study planner can generate weekly sessions plus revision blocks and timed mocks before each exam date, keeping existing sessions. Semester data lives in the existing private workspace, so local storage, export/import and cloud backup cover it with no extra migration. It is never shared.
+
 ## Engineering Journey
 
 Open `/engineering` from the dashboard or navigation for a supplementary 12-unit path from problem solving and Python through Git, algorithms, web, SQL, APIs, testing, security, architecture, deployment and portfolio work. Each unit includes a concise lesson, worked example, three formative questions with explanations, a hands-on brief and self-review criteria. Progress and practice evidence are included in the existing local workspace export. The path is not a replacement for full university courses; some practical tasks require external development tools, and practice is self-reviewed rather than independently graded.

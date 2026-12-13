@@ -10,7 +10,26 @@ export type ExamAttempt = {
   results: { id: string; correct: boolean; marksAwarded: number; marks: number; topic: string; lessonId: string; prompt: string; code?: string; submitted: string; correctAnswer: string; explanation: string }[];
 };
 export type Mistake = { id: string; kind: "check" | "exam" | "classwork" | "exercise"; question: string; code?: string; submitted: string; correct?: string; explanation?: string; lessonId?: string; at: number; resolved: boolean };
-export type PlanItem = { id: string; title: string; subject: string; minutes: number; date: string; done: boolean; missed?: boolean; link?: string };
+export type PlanItem = { id: string; title: string; subject: string; minutes: number; date: string; done: boolean; missed?: boolean; link?: string; source?: "semester"; courseRef?: string; kind?: "study" | "revision" | "mock" };
+export type SemesterCourse = { id: string; campusId: string | null; code: string; title: string; credits: number; lecturer: string; examDate: string };
+export type Semester = { level: number | null; term: 1 | 2 | null; university: string; courses: SemesterCourse[] };
+export const EMPTY_SEMESTER: Semester = { level: null, term: null, university: "", courses: [] };
+const cleanText = (v: unknown, max: number) => typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "";
+export function sanitizeSemester(raw: unknown): Semester {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return EMPTY_SEMESTER;
+  const r = raw as Partial<Semester>;
+  const seen = new Set<string>();
+  const courses = Array.isArray(r.courses) ? r.courses.slice(0, 30).flatMap((x) => {
+    if (!x || typeof x !== "object") return [];
+    const c = x as Partial<SemesterCourse>;
+    const id = cleanText(c.id, 80), title = cleanText(c.title, 160);
+    if (!id || !title || seen.has(id)) return [];
+    seen.add(id);
+    const examDate = typeof c.examDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.examDate) && Number.isFinite(Date.parse(c.examDate + "T12:00:00Z")) ? c.examDate : "";
+    return [{ id, campusId: cleanText(c.campusId, 80) || null, code: cleanText(c.code, 24).toUpperCase(), title, credits: Math.min(12, Math.max(0, Number.isFinite(c.credits) ? Math.round((c.credits as number) * 2) / 2 : 0)), lecturer: cleanText(c.lecturer, 120), examDate }];
+  }) : [];
+  return { level: [100,200,300,400,500].includes(r.level as number) ? r.level as number : null, term: r.term === 1 || r.term === 2 ? r.term : null, university: cleanText(r.university, 160), courses };
+}
 export type Report = { id: string; at: number; where: string; text: string };
 
 export type EngineeringProgress = { passed: boolean; best: number; evidence: string; reviewed: boolean; at: number };
@@ -44,6 +63,7 @@ export type State = {
   projects: Record<string, Record<string, boolean>>;
   reports: Report[];
   enrolled: Record<string, boolean>;
+  semester: Semester;
 };
 
 export const DEFAULT_STATE: State = {
@@ -56,7 +76,7 @@ export const DEFAULT_STATE: State = {
   frontend: {},
   workshop: {},
   profile: { name: "", dailyMinutes: 60, institution: "" },
-  opened: {}, done: {}, checks: {}, notes: [], bookmarks: [], exercises: {}, classwork: {}, assignments: {}, exams: [], mistakes: [], cards: {}, plan: [], projects: {}, reports: [], enrolled: { prog1: true },
+  opened: {}, done: {}, checks: {}, notes: [], bookmarks: [], exercises: {}, classwork: {}, assignments: {}, exams: [], mistakes: [], cards: {}, plan: [], projects: {}, reports: [], enrolled: { prog1: true }, semester: EMPTY_SEMESTER,
 };
 
 export function uid(prefix = "id") {
@@ -66,7 +86,7 @@ export function uid(prefix = "id") {
 export function merge(raw: unknown): State {
   if (!raw || typeof raw !== "object") return DEFAULT_STATE;
   const r = raw as Partial<State>;
-  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, sql: r.sql && typeof r.sql === "object" && !Array.isArray(r.sql) ? r.sql : {}, frontend: r.frontend && typeof r.frontend === "object" && !Array.isArray(r.frontend) ? r.frontend : {}, workshop: r.workshop && typeof r.workshop === "object" && !Array.isArray(r.workshop) ? r.workshop : {}, ide: r.ide && typeof r.ide === "object" && !Array.isArray(r.ide) ? r.ide : {}, version: 1 };
+  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, sql: r.sql && typeof r.sql === "object" && !Array.isArray(r.sql) ? r.sql : {}, frontend: r.frontend && typeof r.frontend === "object" && !Array.isArray(r.frontend) ? r.frontend : {}, workshop: r.workshop && typeof r.workshop === "object" && !Array.isArray(r.workshop) ? r.workshop : {}, ide: r.ide && typeof r.ide === "object" && !Array.isArray(r.ide) ? r.ide : {}, semester: sanitizeSemester(r.semester), version: 1 };
 }
 
 // ---------- action helpers (pure state transformers) ----------
