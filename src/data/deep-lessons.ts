@@ -1,6 +1,9 @@
 import { ELEMENTARY_MATHS_DEEP } from "./maths-elementary";
 import { CALCULUS_DEEP } from "./maths-calculus";
 import { STATISTICS_DEEP } from "./maths-statistics";
+import { HTML_DEEP } from "./web-html";
+import { CSS_DEEP } from "./web-css";
+import { JAVASCRIPT_DEEP } from "./web-javascript";
 export type TeachingSection = { heading: string; explanation: string; code?: string; output?: string; checkpoint?: string };
 export type WorkedExample = { title: string; prompt: string; reasoning: string[]; solution: string; result: string; whyItWorks: string };
 export type GuidedExercise = { prompt: string; hints: string[]; solution: string; explanation: string };
@@ -9345,4 +9348,4 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
     ]
   }
 };
-Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP);
+Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP, HTML_DEEP, CSS_DEEP, JAVASCRIPT_DEEP);

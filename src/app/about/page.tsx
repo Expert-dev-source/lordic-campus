@@ -27,7 +27,7 @@ export default function About() {
           heading: "What is available now",
           body: (
             <>
-              <p>Seventeen subjects have teaching content today: one full Computer Programming I course and sixteen guided subjects, including the 100-level mathematics core of Elementary Mathematics, Calculus, and Statistics and Probability, with lessons, worked examples, practice tasks and knowledge checks. The wider catalogue shows the full 39-entry programme outline, and every entry is labelled honestly as a full course, guided lessons or an outline that is not written yet.</p>
+              <p>Twenty subjects have teaching content today: one full Computer Programming I course and nineteen guided subjects, including the 100-level mathematics core and standalone HTML, CSS and JavaScript subjects, with lessons, worked examples, practice tasks and knowledge checks. The wider catalogue shows the full 42-entry programme outline, and every entry is labelled honestly as a full course, guided lessons or an outline that is not written yet.</p>
               <p>Inside a student account you also get Campus Code, a browser IDE for web projects, Python, JavaScript, SQL and TypeScript labs, classwork, assignments, timed examination practice, a study planner and progress records. You can read every course syllabus in the <Link href="/courses" className="underline">course library</Link> before creating an account.</p>
             </>
           ),

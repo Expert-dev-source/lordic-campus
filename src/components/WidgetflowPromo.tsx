@@ -5,6 +5,11 @@ const REVIEWS: [string, string][] = [
   ["Software Advice", "https://www.softwareadvice.com/product/817328-Widgetflow/"],
 ];
 
+const LISTINGS: [string, string][] = [
+  ["Indie Hackers", "https://www.indiehackers.com/product/widgetflow"],
+  ["F6S", "https://www.f6s.com/widgetflow"],
+];
+
 export default function WidgetflowPromo({ compact = false }: { compact?: boolean }) {
   return (
     <section aria-label="Widgetflow, lead capture widgets for websites" className={compact ? "mt-3 rounded-xl bg-ink-950 p-4 text-white" : "rounded-2xl bg-ink-950 p-5 text-white sm:p-6"}>
@@ -26,6 +31,18 @@ export default function WidgetflowPromo({ compact = false }: { compact?: boolean
           <li key={name}>
             <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-lg border border-ink-700 px-3 py-2 text-sm font-medium text-white underline-offset-2 hover:bg-ink-800 hover:underline">
               Review on {name}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm leading-6 text-ink-100">
+        Follow the build and see Widgetflow, lead capture widgets for websites, listed alongside other startups:
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Also listed on">
+        {LISTINGS.map(([name, href]) => (
+          <li key={name}>
+            <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-lg border border-ink-700 px-3 py-2 text-sm font-medium text-white underline-offset-2 hover:bg-ink-800 hover:underline">
+              Also listed on {name}
             </a>
           </li>
         ))}

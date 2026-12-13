@@ -6,6 +6,9 @@ import { DEEP_LESSONS } from "./deep-lessons";
 import { ELEMENTARY_MATHS_LESSONS } from "./maths-elementary";
 import { CALCULUS_LESSONS } from "./maths-calculus";
 import { STATISTICS_LESSONS } from "./maths-statistics";
+import { HTML_LESSONS } from "./web-html";
+import { CSS_LESSONS } from "./web-css";
+import { JAVASCRIPT_LESSONS } from "./web-javascript";
 export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[]; deep?: DeepLesson };
 export const ACADEMIC_LESSONS: AcademicLesson[] = [
   {
@@ -2065,6 +2068,7 @@ ACADEMIC_LESSONS.push(...[
   }
 ]);
 ACADEMIC_LESSONS.push(...ELEMENTARY_MATHS_LESSONS, ...CALCULUS_LESSONS, ...STATISTICS_LESSONS);
+ACADEMIC_LESSONS.push(...HTML_LESSONS, ...CSS_LESSONS, ...JAVASCRIPT_LESSONS);
 ACADEMIC_LESSONS.push(...CORE_EXPANSION);
 ACADEMIC_LESSONS.push(...PROFESSIONAL_EXPANSION);
 for (const lesson of ACADEMIC_LESSONS) lesson.deep = DEEP_LESSONS[lesson.id];
