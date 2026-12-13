@@ -29,10 +29,16 @@ describe("expanded beginner teaching content", () => {
     expect(lesson.transfer).toContain("Python interpreter");
   });
 
-  it("covers every Problem Solving and Intro Computing lesson in depth", () => {
-    for (const courseId of ["problem-solving", "intro-computing"]) {
+  it("covers every Problem Solving, Intro Computing, Intro SE and Programming II lesson in depth", () => {
+    const expectedCounts: Record<string, number> = {
+      "problem-solving": 12,
+      "intro-computing": 12,
+      "intro-se": 10,
+      prog2: 10,
+    };
+    for (const [courseId, count] of Object.entries(expectedCounts)) {
       const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
-      expect(lessons.length, courseId).toBe(12);
+      expect(lessons.length, courseId).toBe(count);
       for (const lesson of lessons) {
         expect(lesson.deep, lesson.id).toBeDefined();
         expect(lesson.questions.length, lesson.id).toBeLessThanOrEqual(3);
@@ -49,6 +55,7 @@ describe("expanded beginner teaching content", () => {
 
   it("labels content status accurately on the attached lesson records", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "intro-se-1")?.deep).toBe(DEEP_LESSONS["intro-se-1"]);
-    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "intro-se-6")?.deep).toBeUndefined();
+    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "intro-se-6")?.deep).toBe(DEEP_LESSONS["intro-se-6"]);
+    expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "data-structures-1")?.deep).toBeUndefined();
   });
 });
