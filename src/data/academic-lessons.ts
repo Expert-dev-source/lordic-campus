@@ -17,6 +17,8 @@ import { BACKEND_LESSONS } from "./real-backend";
 import { REACT_LESSONS } from "./real-react";
 import { AI_LESSONS } from "./real-ai";
 import { BEGINNER_PATH_LESSONS } from "./beginner-path";
+import { PHYSICS_LESSONS } from "./physics";
+import { COMMUNICATION_GST_LESSONS } from "./communication-gst";
 export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[]; deep?: DeepLesson };
 export const ACADEMIC_LESSONS: AcademicLesson[] = [
   {
@@ -2079,6 +2081,7 @@ ACADEMIC_LESSONS.push(...ELEMENTARY_MATHS_LESSONS, ...CALCULUS_LESSONS, ...STATI
 ACADEMIC_LESSONS.push(...HTML_LESSONS, ...CSS_LESSONS, ...JAVASCRIPT_LESSONS);
 ACADEMIC_LESSONS.push(...WEBSITE_LESSONS, ...GAMES_LESSONS, ...CYBER_ADVANCED_LESSONS, ...GIT_LESSONS, ...BACKEND_LESSONS, ...REACT_LESSONS, ...AI_LESSONS);
 ACADEMIC_LESSONS.push(...BEGINNER_PATH_LESSONS);
+ACADEMIC_LESSONS.push(...PHYSICS_LESSONS, ...COMMUNICATION_GST_LESSONS);
 ACADEMIC_LESSONS.push(...CORE_EXPANSION);
 ACADEMIC_LESSONS.push(...PROFESSIONAL_EXPANSION);
 for (const lesson of ACADEMIC_LESSONS) lesson.deep = DEEP_LESSONS[lesson.id];

@@ -12,7 +12,7 @@ const TEACHING = [...CORE_EXAM_COURSES,
 
 describe("exam practice banks", () => {
   it("covers every teaching subject with the promised counts", () => {
-    expect(TEACHING).toHaveLength(27);
+    expect(TEACHING).toHaveLength(29);
     for (const courseId of TEACHING) {
       const items = examItemsFor(courseId);
       const core = (CORE_EXAM_COURSES as readonly string[]).includes(courseId);
@@ -22,7 +22,7 @@ describe("exam practice banks", () => {
       expect(items.filter((i) => i.kind === "worked").length, courseId).toBe(core ? 7 : 3);
       expect(COURSE_BY_ID[courseId], courseId).toBeTruthy();
     }
-    expect(EXAM_PRACTICE_ITEMS).toHaveLength(14 * 30 + 13 * 15);
+    expect(EXAM_PRACTICE_ITEMS).toHaveLength(16 * 30 + 13 * 15);
   });
 
   it("has unique ids and complete answers with marking points", () => {
