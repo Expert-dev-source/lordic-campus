@@ -51,7 +51,7 @@ export type Lesson = {
   terms: { term: string; def: string }[];
 };
 
-export type PyTest = { setup?: string; expr: string; expected: string; hidden?: boolean };
+export type PyTest = { setup?: string; expr: string; expected: string; hidden?: boolean; stdin?: string; stdout?: string };
 
 export type Exercise = {
   id: string;
@@ -64,6 +64,7 @@ export type Exercise = {
   hints: string[]; // 4 progressive hints; the 5th level reveals the solution
   solution: string;
   explanation: string;
+  pack?: string;
 };
 
 export type ClassworkTask =

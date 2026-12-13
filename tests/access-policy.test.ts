@@ -3,7 +3,7 @@ import { knownPage, protectedPage, publicPage, safeReturn } from "@/lib/access-p
 
 describe("campus access", () => {
   it("keeps public pages explicit, including syllabuses and legal pages", () => {
-    for (const p of ["/", "/courses", "/courses/dbms", "/preview", "/account", "/account/reset", "/help", "/getting-started", "/upcoming-courses", "/privacy", "/terms", "/pricing", "/about"]) {
+    for (const p of ["/", "/courses", "/courses/dbms", "/preview", "/runner/python", "/account", "/account/reset", "/help", "/getting-started", "/upcoming-courses", "/privacy", "/terms", "/pricing", "/about"]) {
       expect(publicPage(p)).toBe(true);
     }
     for (const p of ["/ide", "/community", "/dashboard", "/lessons/x", "/academic/x", "/admin", "/exams", "/this-page-does-not-exist"]) {

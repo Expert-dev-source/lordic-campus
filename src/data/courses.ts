@@ -40,6 +40,9 @@ export const LEVELS: { level: L; name: string }[] = [
 
 export const COURSES: Course[] = [
   // ---------- LEVEL 100
+  c(100, "beginner-onramp", "Beginner On-Ramp: Before Programming I", "Phone and shared-laptop safety, typing code symbols, files and folders, and reading error messages. Start here if you have never coded.",
+    "Using Campus on a phone or shared laptop|Typing code symbols|Files folders paths and extensions|Reading error messages",
+    "supplementary", { prerequisites: ["None. This is the starting point for complete beginners."], practical: "Type code with the symbol toolbar, organise and export your work, and fix broken programs by reading errors.", assessment: "Three knowledge checks per lesson plus guided practice; formative, not independently graded." }),
   c(100, "intro-computing", "Introduction to Computing Sciences", "Understand what computers are, how they operate and how computing is used.",
     "History of computing|Computer generations and development|Computer hardware|Computer software|Input, processing, output and storage|Operating systems and application software|Data representation|Binary and hexadecimal numbers|Internet fundamentals|Computing disciplines and careers|Computing ethics and professional responsibility|Introductory computer laboratory work",
     "provisional", { practical: "Explore the operating system, organise files and folders, use a command-line terminal, inspect basic system information.", assessment: "Multiple-choice questions, short answers, number conversions and explanations of computer components." }),
@@ -84,10 +87,13 @@ export const COURSES: Course[] = [
     "How Programs Work|Variables and Data Types|Operators|Conditions|Loops|Functions|Strings and Collections|Files and Errors|Algorithms|Object-Oriented Programming|Testing and Debugging|Final Programming Project",
     "provisional", {
       hasContent: true,
-      prerequisites: ["None. Basic reading and arithmetic are enough."],
-      practical: "17 coding exercises run in a sandboxed Python runtime, plus projects: calculator, grading system, guessing game, student records, contact book, library system.",
+      prerequisites: ["Beginner On-Ramp if you have never coded. Basic reading and arithmetic are enough."],
+      practical: "Coding exercises and repetition packs run in a sandboxed Python runtime, plus projects: calculator, grading system, guessing game, student records, contact book, library system.",
       assessment: "Lesson quizzes, coding exercises, debugging challenges, classwork, three assignments, mock examinations (mid-course and final), and a final project.",
     }),
+  c(200, "leave-browser", "Leave the Browser: Python on a Real Computer", "Install Python, use a terminal, run .py files, edit in VS Code, and make your first Git commit.",
+    "Install Python Safely|Terminal Basics|Run a .py File|VS Code Basics|Git Init and Commit",
+    "supplementary", { prerequisites: ["Computer Programming I, or equivalent Python basics."], practical: "Create, run and commit a real Python file on your own computer.", assessment: "Three knowledge checks per lesson plus guided practice; formative, not independently graded." }),
   c(200, "prog2", "Computer Programming II", "Advanced functions, recursion, modular design and larger programs.",
     "Advanced functions|Recursion|Modular programming|More complex data structures|Object-oriented programming (per course sequence)|File processing|Exception handling|Algorithm implementation|Code organisation|Larger programming assignments", "provisional", { prerequisites: ["Computer Programming I"], practical: "Build a command-line library management system." }),
   c(200, "discrete", "Discrete Structures and Logic", "Logic, sets, relations, counting, proof and graph theory.",

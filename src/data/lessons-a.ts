@@ -43,7 +43,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "Change the message", code: 'name = input("What is your name? ")\nprint("Welcome to Lordic Campus,", name)', stdin: "Ada", instruction: "Change the stdin value in the Input box, press Run and watch how the output changes. Then change the greeting text." },
     guided: { q: "A program asks for two numbers and prints their sum. Name its input, its processing and its output.", hints: ["Input is what goes into the program from outside.", "Processing is the work the program does with the input.", "Output is what the program shows afterwards."], answer: "Input: the two numbers. Processing: adding them. Output: the sum displayed on screen." },
-    independent: { q: "Write a function greet(name) that returns the text Hello, followed by a comma, a space, the name and an exclamation mark.", exerciseId: "ex-greet" },
+    independent: { q: "Write a script that reads a name and prints Hello, followed by a comma, a space, the name and an exclamation mark.", exerciseId: "ex-greet" },
     check: [
       { q: "What does the Python interpreter do?", options: ["Translates English into code", "Reads source code and carries out its instructions", "Repairs mistakes automatically", "Stores programs on the internet"], answer: 1, explain: "The interpreter reads your source code and executes it instruction by instruction." },
       { q: "What is printed by print(\"4 * 5\")?", options: ["20", "4 * 5", "45", "An error"], answer: 1, explain: "It is inside quotation marks, so it is text and printed as written." },
@@ -107,7 +107,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "Predict, then run", code: "a = 6\nb = 7\nprint(a * b)\nprint(a + b)", instruction: "Before you press Run, write down what you expect to see. Then run it and compare. Change a and b and repeat." },
     guided: { q: "Classify each problem: (a) a program crashes with ZeroDivisionError, (b) a program that should add two prices multiplies them instead and prints a wrong total, (c) a missing closing bracket.", hints: ["Does the program even start?", "If it runs and gives an answer, is the answer right?"], answer: "(a) Runtime error. (b) Logic error: it runs but the answer is wrong. (c) Syntax error." },
-    independent: { q: "Write a function rectangle_area(width, height) that returns the area.", exerciseId: "ex-area" },
+    independent: { q: "Write a script that reads a width and a height and prints the rectangle area.", exerciseId: "ex-area" },
     check: [
       { q: "Which part of a program produces results the user sees?", options: ["Input", "Processing", "Output", "Comments"], answer: 2, explain: "Output is what the program shows or returns to the user." },
       { q: "What does a comment do?", options: ["Runs faster", "Is ignored by Python and read by humans", "Prints text", "Causes an error"], answer: 1, explain: "Python ignores everything after #." },
@@ -235,7 +235,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "The input trap", code: 'a = input("First number: ")\nb = input("Second number: ")\nprint("Joined:", a + b)\nprint("Added:", int(a) + int(b))', stdin: "12\n8", instruction: "Run it, and notice joined versus added. Try typing 3.5 as an input and see the error message." },
     guided: { q: "What is printed by print(int(7.9) + int(\"2\"))?", hints: ["int(7.9) cuts off the decimals.", "int(\"2\") is 2."], answer: "9, because int(7.9) is 7 (truncation, not rounding) and int(\"2\") is 2." },
-    independent: { q: "Write format_score(name, score) that returns text like Ada: 85.5% (score shown with one decimal place).", exerciseId: "ex-format" },
+    independent: { q: "Write a script that reads a name and score and prints text like Ada: 85.5% (score shown with one decimal place).", exerciseId: "ex-format" },
     check: [
       { q: "What does int(3.9) give?", options: ["4", "3", "3.9", "An error"], answer: 1, explain: "int() truncates toward zero." },
       { q: "What is \"5\" + \"5\"?", options: ["10", "55", "An error", "5 5"], answer: 1, explain: "+ joins strings." },
@@ -299,7 +299,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "Precedence explorer", code: "x = 2 + 3 * 4\ny = (2 + 3) * 4\nprint(x, y)\nprint(17 % 5, 17 // 5)", instruction: "Predict all four values, run, and then add your own expressions." },
     guided: { q: "What is the value of not (5 > 3 and 2 > 4)?", hints: ["Evaluate 5 > 3 first.", "Evaluate 2 > 4.", "True and False is False. Then not flips it."], answer: "True. (5 > 3) is True, (2 > 4) is False, True and False is False, and not False is True." },
-    independent: { q: "Write average(a, b, c) that returns the mean of three numbers, and is_even(n) that returns True for even integers.", exerciseId: "ex-average" },
+    independent: { q: "Write scripts that read numbers and print their mean, and print True for an even integer.", exerciseId: "ex-average" },
     check: [
       { q: "What is 17 % 5?", options: ["3", "2", "3.4", "12"], answer: 1, explain: "17 = 3 * 5 + 2, so the remainder is 2." },
       { q: "What is 10 // 3?", options: ["3.33", "3", "4", "1"], answer: 1, explain: "// divides and drops the fractional part." },
@@ -362,7 +362,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "Branch explorer", code: 'score = int(input("Score: "))\nif score >= 70:\n    print("A")\nelif score >= 60:\n    print("B")\nelse:\n    print("Below B")', stdin: "65", instruction: "Try 70, 69, 60 and 59 in the Input box and confirm the boundaries." },
     guided: { q: "Why does this print only 'Pass'?\n\nscore = 80\nif score >= 50:\n    print('Pass')\nelif score >= 70:\n    print('Distinction')", hints: ["Python runs only the first matching branch.", "Is 80 >= 50?"], answer: "80 >= 50 is True, so the first branch runs and the elif is skipped. Put the highest threshold first." },
-    independent: { q: "Implement grade(score) using the course grading policy.", exerciseId: "ex-grade" },
+    independent: { q: "Write a script that reads a score and prints its grade using the course grading policy.", exerciseId: "ex-grade" },
     check: [
       { q: "In an if / elif / else chain, how many blocks can run?", options: ["All matching", "Exactly one at most", "Always two", "None"], answer: 1, explain: "Only the first block whose condition is True runs." },
       { q: "Which symbol ends the if line?", options: [";", ":", ")", "{"], answer: 1, explain: "Python requires a colon after the condition." },
@@ -427,7 +427,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "Multiplication table", code: "n = int(input(\"Table of: \"))\nfor i in range(1, 11):\n    print(n, \"x\", i, \"=\", n * i)", stdin: "7", instruction: "Change the table number, then modify the range so the table goes to 12." },
     guided: { q: "How many times does the print run?\n\nfor a in range(3):\n    for b in range(4):\n        print(a, b)", hints: ["The outer loop runs 3 times.", "The inner loop runs fully each time."], answer: "12 times (3 x 4)." },
-    independent: { q: "Implement sum_to(n) and times_table(n) (the first ten multiples as a list).", exerciseId: "ex-sumto" },
+    independent: { q: "Write a script that reads n, prints the sum 1 to n, then prints the first ten multiples, one per line.", exerciseId: "ex-sumto" },
     check: [
       { q: "What does list(range(2, 6)) give?", options: ["[2, 3, 4, 5, 6]", "[2, 3, 4, 5]", "[3, 4, 5, 6]", "[2, 6]"], answer: 1, explain: "The stop value (6) is excluded." },
       { q: "What is total after: total = 0, for i in range(4): total += i ?", options: ["4", "6", "10", "0"], answer: 1, explain: "0 + 1 + 2 + 3 = 6." },
@@ -492,7 +492,7 @@ export const LESSONS_A: Lesson[] = [
     ],
     demo: { title: "Countdown", code: "n = int(input(\"Start from: \"))\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"Done\")", stdin: "5", instruction: "Remove the line n -= 1 only in your head and explain what would happen. Do not run that version." },
     guided: { q: "Why does this loop never stop?\n\nx = 1\nwhile x < 5:\n    print(x)", hints: ["What changes x?", "Will x < 5 ever become False?"], answer: "x never changes, so x < 5 is always True. Add x = x + 1 inside the loop." },
-    independent: { q: "Implement count_digits(n).", exerciseId: "ex-digits" },
+    independent: { q: "Write a script that reads a whole number and prints how many digits it has.", exerciseId: "ex-digits" },
     check: [
       { q: "When is a while loop the better choice than for?", options: ["When the number of repetitions is unknown in advance", "Never", "Only for printing", "When using range()"], answer: 0, explain: "while repeats until a condition changes." },
       { q: "What makes a loop infinite?", options: ["Using break", "A condition that never becomes False", "Using range()", "Indentation"], answer: 1, explain: "If nothing moves the condition toward False, it repeats forever." },
