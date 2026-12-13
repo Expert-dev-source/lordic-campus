@@ -75,7 +75,7 @@ One full Computer Programming I course, 13 additional guided subjects, and the 3
 | Area | Status |
 |---|---|
 | Curriculum Explorer: 5 levels, **39 curriculum entries**, every module listed, verification status on each | Done (15 provisional outlines, 4 supplementary outlines, 6 institution-dependent entries, 13 guided subjects, 1 full course) |
-| Lessons | **152 guided lessons** across 13 subjects, plus **16 Programming I lessons** covering all 12 modules. Guided lessons include explanations, worked examples, tasks and 194 formative knowledge-check questions; this content is not independently graded or institutionally validated. |
+| Lessons | **152 guided lessons** across 13 subjects, plus **16 Programming I lessons** covering all 12 modules. 29 lessons carry expanded beginner teaching (all 12 Problem Solving, all 12 Introduction to Computing Sciences, and 5 Introduction to Software Engineering); the rest remain guided summaries pending depth expansion. Guided lessons include explanations, worked examples, tasks and formative knowledge-check questions; this content is not independently graded or institutionally validated. |
 | Coding Laboratory | **17 exercises** run in a sandboxed Python (Pyodide in a Web Worker, 10 s limit, never on the server), automated and hidden edge-case tests, 4 progressive hints then solution, attempt history, playground |
 | Classwork Centre | 8 sets (~100 marks): multiple choice, tracing, short answer and programming tasks, auto-marked, mistakes collected |
 | Assignment Centre | 3 assignments with full briefs and rubrics. Code assignments are auto-marked by tests for the criteria that can be; the other criteria are **self-assessed** and labelled as such |

@@ -29,6 +29,24 @@ describe("expanded beginner teaching content", () => {
     expect(lesson.transfer).toContain("Python interpreter");
   });
 
+  it("covers every Problem Solving and Intro Computing lesson in depth", () => {
+    for (const courseId of ["problem-solving", "intro-computing"]) {
+      const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
+      expect(lessons.length, courseId).toBe(12);
+      for (const lesson of lessons) {
+        expect(lesson.deep, lesson.id).toBeDefined();
+        expect(lesson.questions.length, lesson.id).toBeLessThanOrEqual(3);
+        const countWords = (value: unknown): number =>
+          typeof value === "string" ? value.split(/\s+/).filter(Boolean).length
+            : Array.isArray(value) ? value.reduce((total, item) => total + countWords(item), 0)
+              : value && typeof value === "object" ? Object.values(value).reduce((total, item) => total + countWords(item), 0)
+                : 0;
+        const words = countWords(lesson.deep);
+        expect(words, `${lesson.id}: teaching depth`).toBeGreaterThanOrEqual(600);
+      }
+    }
+  });
+
   it("labels content status accurately on the attached lesson records", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "intro-se-1")?.deep).toBe(DEEP_LESSONS["intro-se-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "intro-se-6")?.deep).toBeUndefined();
