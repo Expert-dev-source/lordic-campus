@@ -16,6 +16,8 @@ export function suggestPlan(s:State,date:string):PlanItem[]{
   const minutes=Math.min(desired,remaining);
   items.push({id:uid("p"),title,subject,minutes,date,done:false,link});used+=minutes;
  };
+ const mine=[...s.semester.courses].sort((a,b)=>b.credits-a.credits||(a.examDate||"9999").localeCompare(b.examDate||"9999"));
+ for(const c of mine){if(!c.campusId)continue;const l=ACADEMIC_LESSONS.find(x=>x.courseId===c.campusId&&(s.academic[x.id]?.best??0)<x.questions.length);if(l){add((c.code?c.code+" ":"")+l.title,c.code||c.title,Math.max(20,l.minutes),"/academic/"+l.id);break;}if(c.campusId==="prog1"){const l=LESSONS.find(x=>!s.done[x.id]);if(l){add((c.code?c.code+" ":"")+l.title,c.code||c.title,Math.max(20,l.minutes),"/lessons/"+l.id);break;}}}
  const weak=ACADEMIC_LESSONS.find(l=>(s.academic[l.id]?.attempts??0)>0&&(s.academic[l.id]?.best??0)<l.questions.length);
  if(s.mistakes.some(m=>!m.resolved))add("Correct mistakes from your notebook","Revision",15,"/revision");
  if(weak)add("Review: "+weak.title,"Academic revision",25,"/academic/"+weak.id);

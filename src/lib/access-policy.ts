@@ -4,7 +4,7 @@ const KNOWN = [
   "/dashboard", "/engineering", "/curriculum", "/lessons", "/tutor", "/notes", "/resources",
   "/ide", "/coding-lab", "/math-lab", "/projects", "/peer-review", "/community",
   "/assessments", "/classwork", "/assignments", "/exams", "/exams/foundation", "/revision",
-  "/progress", "/grades", "/schedule", "/career", "/settings", "/admin",
+  "/progress", "/grades", "/schedule", "/semester", "/career", "/settings", "/admin",
 ];
 const KNOWN_PATTERNS = [
   /^\/courses\/[^/]+$/, /^\/academic\/[^/]+$/, /^\/lessons\/[^/]+$/,
@@ -16,7 +16,7 @@ export const PROTECTED_PREFIXES = [
   "/dashboard", "/engineering", "/curriculum", "/academic", "/lessons", "/coding-lab",
   "/ide", "/math-lab", "/projects", "/peer-review", "/community", "/assessments",
   "/classwork", "/assignments", "/exams", "/revision", "/progress", "/grades",
-  "/schedule", "/notes", "/resources", "/career", "/settings", "/tutor", "/admin",
+  "/schedule", "/semester", "/notes", "/resources", "/career", "/settings", "/tutor", "/admin",
 ];
 const clean = (path: string) => path.replace(/\/$/, "") || "/";
 export function publicPage(path: string) {

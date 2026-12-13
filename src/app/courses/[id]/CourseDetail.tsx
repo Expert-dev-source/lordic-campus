@@ -14,6 +14,7 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { useStore } from "@/lib/store";
 import { courseProgress, lessonMastery, MASTERY_LABEL } from "@/lib/mastery";
 import { PROG1_MODULES } from "@/data/lessons";
+import { mappedCourse } from "@/lib/semester";
 
 export default function CoursePage() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +29,7 @@ export default function CoursePage() {
   const outcomes = guided.length?guided.map(l=>l.outcome):course.modules.map(m=>`Study: ${m.toLowerCase()}`);
   const available = course.hasContent || guided.length > 0;
   const minutes = guided.reduce((sum, l) => sum + l.minutes, 0) + lessons.reduce((sum, l) => sum + l.minutes, 0);
+  const mine = mappedCourse(state, course.id);
   const studyHref = course.hasContent ? `/courses/${course.id}` : guided.length ? `/academic/${guided[0].id}` : `/courses/${course.id}`;
 
   return (
@@ -47,9 +49,9 @@ export default function CoursePage() {
         </section>
       )}
       <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="card-tight"><p className="label">Official course code</p><p className="text-sm">{course.code ?? "Not verified: confirm with your university"}</p></div>
+        <div className="card-tight"><p className="label">My course code</p><p className="text-sm">{mine?.code || course.code || "Not set: add it in My semester"}{mine ? ` · ${mine.credits} credit units${mine.examDate ? " · exam " + mine.examDate : ""}` : ""}</p>{ownerId && <Link className="mt-1 inline-block text-sm underline" href="/semester">{mine ? "Edit in My semester" : "Add to my semester"}</Link>}</div>
         <div className="card-tight"><p className="label">Academic level</p><p className="text-sm">{course.level}</p></div>
-        <div className="card-tight"><p className="label">Semester</p><p className="text-sm">{course.semester ?? "To be confirmed"}</p></div>
+        <div className="card-tight"><p className="label">Semester</p><p className="text-sm">{mine && state.semester.term ? "My semester " + state.semester.term + (state.semester.level ? ", " + state.semester.level + " level" : "") : course.semester ?? "To be confirmed"}</p></div>
         <div className="card-tight"><p className="label">Verification</p><VerificationBadge v={course.status} /></div>
         <div className="card-tight"><p className="label">Price</p><p className="text-sm">Free</p></div>
         <div className="card-tight"><p className="label">Study load</p><p className="text-sm">{course.modules.length} modules{lessons.length ? ` · ${lessons.length} lessons` : ""}{guided.length ? ` · ${guided.length} guided lessons` : ""}{minutes ? ` · about ${minutes} minutes of lesson reading` : ""}</p></div>
