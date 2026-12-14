@@ -93,8 +93,8 @@ describe("expanded beginner teaching content", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "elementary-maths-1")?.deep).toBe(DEEP_LESSONS["elementary-maths-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "calculus-1")?.deep).toBe(DEEP_LESSONS["calculus-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "stats-probability-1")?.deep).toBe(DEEP_LESSONS["stats-probability-1"]);
-    expect(ACADEMIC_LESSONS.length).toBe(413);
-    expect(Object.keys(DEEP_LESSONS).length).toBe(413);
+    expect(ACADEMIC_LESSONS.length).toBe(497);
+    expect(Object.keys(DEEP_LESSONS).length).toBe(497);
     for (const lesson of ACADEMIC_LESSONS) expect(lesson.deep, lesson.id).toBeDefined();
   });
   it("teaches the 100-level maths core calculation-first with practice sets", () => {

@@ -21,6 +21,12 @@ import { NODE_EXPERT_DEEP } from "./expert-node";
 import { TAILWIND_DEEP } from "./expert-tailwind";
 import { REACT_EXPERT_DEEP } from "./expert-react";
 import { PROBLEM_EXPERT_DEEP } from "./expert-problem";
+import { SAAS_DEEP } from "./hero-saas";
+import { MCP_DEEP } from "./hero-mcp";
+import { DEVOPS_DEEP } from "./hero-devops";
+import { DATABASES_DEEP } from "./hero-databases";
+import { SYSTEM_DESIGN_DEEP } from "./hero-system-design";
+import { MOBILE_DEEP } from "./hero-mobile";
 export type TeachingSection = { heading: string; explanation: string; code?: string; output?: string; checkpoint?: string };
 export type WorkedExample = { title: string; prompt: string; reasoning: string[]; solution: string; result: string; whyItWorks: string };
 export type GuidedExercise = { prompt: string; hints: string[]; solution: string; explanation: string };
@@ -9365,4 +9371,4 @@ export const DEEP_LESSONS: Record<string, DeepLesson> = {
     ]
   }
 };
-Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP, HTML_DEEP, CSS_DEEP, JAVASCRIPT_DEEP, WEBSITE_DEEP, GAMES_DEEP, CYBER_ADVANCED_DEEP, GIT_DEEP, BACKEND_DEEP, REACT_DEEP, AI_DEEP, BEGINNER_PATH_DEEP, PHYSICS_DEEP, COMMUNICATION_GST_DEEP, HTML_EXPERT_DEEP, CSS_EXPERT_DEEP, JAVASCRIPT_EXPERT_DEEP, TYPESCRIPT_DEEP, NODE_EXPERT_DEEP, TAILWIND_DEEP, REACT_EXPERT_DEEP, PROBLEM_EXPERT_DEEP);
+Object.assign(DEEP_LESSONS, ELEMENTARY_MATHS_DEEP, CALCULUS_DEEP, STATISTICS_DEEP, HTML_DEEP, CSS_DEEP, JAVASCRIPT_DEEP, WEBSITE_DEEP, GAMES_DEEP, CYBER_ADVANCED_DEEP, GIT_DEEP, BACKEND_DEEP, REACT_DEEP, AI_DEEP, BEGINNER_PATH_DEEP, PHYSICS_DEEP, COMMUNICATION_GST_DEEP, HTML_EXPERT_DEEP, CSS_EXPERT_DEEP, JAVASCRIPT_EXPERT_DEEP, TYPESCRIPT_DEEP, NODE_EXPERT_DEEP, TAILWIND_DEEP, REACT_EXPERT_DEEP, PROBLEM_EXPERT_DEEP, SAAS_DEEP, MCP_DEEP, DEVOPS_DEEP, DATABASES_DEEP, SYSTEM_DESIGN_DEEP, MOBILE_DEEP);

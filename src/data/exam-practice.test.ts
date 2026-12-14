@@ -22,7 +22,7 @@ describe("exam practice banks", () => {
       expect(items.filter((i) => i.kind === "worked").length, courseId).toBe(courseId === "problem-solving" ? 12 : core ? 7 : 3);
       expect(COURSE_BY_ID[courseId], courseId).toBeTruthy();
     }
-    expect(EXAM_PRACTICE_ITEMS).toHaveLength(750);
+    expect(EXAM_PRACTICE_ITEMS).toHaveLength(840);
   });
 
   it("has unique ids and complete answers with marking points", () => {
