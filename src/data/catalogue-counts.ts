@@ -3,10 +3,10 @@
 // whenever subjects, lessons, exercises or projects change.
 export const CATALOGUE_COUNTS = {
   catalogueEntries: 59,
-  teachingSubjects: 39,
-  guidedSubjects: 38,
-  outlineOnly: 20,
-  guidedLessons: 497,
+  teachingSubjects: 46,
+  guidedSubjects: 45,
+  outlineOnly: 13,
+  guidedLessons: 581,
   programmingLessons: 16,
   pythonExercises: 75,
   javascriptLabs: 22,
@@ -21,6 +21,6 @@ export const CATALOGUE_COUNTS = {
   mcpLabs: 8,
   devopsLabs: 8,
   projects: 20,
-  examPracticeItems: 840,
-  examPracticeSubjects: 37,
+  examPracticeItems: 1395,
+  examPracticeSubjects: 46,
 } as const;

@@ -61,6 +61,13 @@ describe("expanded beginner teaching content", () => {
       typescript: 18,
       tailwind: 14,
       "problem-solving": 18,
+      discrete: 12,
+      "digital-logic": 12,
+      hci: 12,
+      sad: 12,
+      architecture: 12,
+      ooad: 12,
+      ai: 12,
     };
     for (const [courseId, count] of Object.entries(expectedCounts)) {
       const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
@@ -93,8 +100,8 @@ describe("expanded beginner teaching content", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "elementary-maths-1")?.deep).toBe(DEEP_LESSONS["elementary-maths-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "calculus-1")?.deep).toBe(DEEP_LESSONS["calculus-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "stats-probability-1")?.deep).toBe(DEEP_LESSONS["stats-probability-1"]);
-    expect(ACADEMIC_LESSONS.length).toBe(497);
-    expect(Object.keys(DEEP_LESSONS).length).toBe(497);
+    expect(ACADEMIC_LESSONS.length).toBe(581);
+    expect(Object.keys(DEEP_LESSONS).length).toBe(581);
     for (const lesson of ACADEMIC_LESSONS) expect(lesson.deep, lesson.id).toBeDefined();
   });
   it("teaches the 100-level maths core calculation-first with practice sets", () => {

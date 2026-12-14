@@ -32,6 +32,7 @@ import { DEVOPS_LESSONS } from "./hero-devops";
 import { DATABASES_LESSONS } from "./hero-databases";
 import { SYSTEM_DESIGN_LESSONS } from "./hero-system-design";
 import { MOBILE_LESSONS } from "./hero-mobile";
+import { CORE_SUBJECT_LESSONS } from "./core-subjects";
 export type AcademicLesson = { id: string; courseId: string; module: number; title: string; outcome: string; minutes: number; lesson: string; example: string; task: string; questions: Question[]; terms: string[]; deep?: DeepLesson };
 export const ACADEMIC_LESSONS: AcademicLesson[] = [
   {
@@ -2097,7 +2098,7 @@ ACADEMIC_LESSONS.push(...BEGINNER_PATH_LESSONS);
 ACADEMIC_LESSONS.push(...PHYSICS_LESSONS, ...COMMUNICATION_GST_LESSONS);
 ACADEMIC_LESSONS.push(...CORE_EXPANSION);
 ACADEMIC_LESSONS.push(...PROFESSIONAL_EXPANSION);
-ACADEMIC_LESSONS.push(...HTML_EXPERT_LESSONS, ...CSS_EXPERT_LESSONS, ...JAVASCRIPT_EXPERT_LESSONS, ...TYPESCRIPT_LESSONS, ...NODE_EXPERT_LESSONS, ...TAILWIND_LESSONS, ...REACT_EXPERT_LESSONS, ...PROBLEM_EXPERT_LESSONS, ...SAAS_LESSONS, ...MCP_LESSONS, ...DEVOPS_LESSONS, ...DATABASES_LESSONS, ...SYSTEM_DESIGN_LESSONS, ...MOBILE_LESSONS);
+ACADEMIC_LESSONS.push(...HTML_EXPERT_LESSONS, ...CSS_EXPERT_LESSONS, ...JAVASCRIPT_EXPERT_LESSONS, ...TYPESCRIPT_LESSONS, ...NODE_EXPERT_LESSONS, ...TAILWIND_LESSONS, ...REACT_EXPERT_LESSONS, ...PROBLEM_EXPERT_LESSONS, ...SAAS_LESSONS, ...MCP_LESSONS, ...DEVOPS_LESSONS, ...DATABASES_LESSONS, ...SYSTEM_DESIGN_LESSONS, ...MOBILE_LESSONS, ...CORE_SUBJECT_LESSONS);
 for (const lesson of ACADEMIC_LESSONS) lesson.deep = DEEP_LESSONS[lesson.id];
 export function academicLessons(courseId:string) { return ACADEMIC_LESSONS.filter(l=>l.courseId===courseId); }
 export function academicScore(lesson:AcademicLesson, answers:Record<number,number>) { return lesson.questions.filter((q,i)=>answers[i]===q.answer).length; }

@@ -9,6 +9,8 @@ import { PHYSICS_EXAM_ITEMS } from "./exam-banks/physics";
 import { COMMUNICATION_GST_EXAM_ITEMS } from "./exam-banks/communication-gst";
 import { EXPERT_EXAM_ITEMS } from "./exam-banks/expert";
 import { HERO_EXAM_ITEMS } from "./exam-banks/hero";
+import { BEGINNER_BRIDGE_EXAM_ITEMS } from "./exam-banks/beginner-bridge";
+import { CORE_SUBJECT_EXAM_ITEMS } from "./exam-banks/core-subjects";
 
 export type { ExamItem, ExamKind } from "./exam-practice-types";
 
@@ -23,13 +25,25 @@ export const EXAM_PRACTICE_ITEMS: ExamItem[] = [
   ...COMMUNICATION_GST_EXAM_ITEMS,
   ...EXPERT_EXAM_ITEMS,
   ...HERO_EXAM_ITEMS,
+  ...BEGINNER_BRIDGE_EXAM_ITEMS,
+  ...CORE_SUBJECT_EXAM_ITEMS,
 ];
 
+// Every exam subject now carries a core-size bank: 30 items
+// (15 MCQ, 8 written, 7 worked), except problem-solving with 45.
 export const CORE_EXAM_COURSES = [
+  "beginner-onramp", "leave-browser",
   "intro-computing", "problem-solving", "elementary-maths", "calculus",
   "stats-probability", "html", "css", "javascript", "prog1", "prog2",
   "data-structures", "algorithms", "dbms", "web-db",
   "general-physics", "communication-gs", "backend-apis", "react",
+  "website-building", "game-development", "git-github", "intro-se",
+  "operating-systems", "construction", "cybersecurity",
+  "testing-qa", "sw-architecture", "cybersecurity-advanced", "ai-ml",
+  "typescript", "tailwind",
+  "saas-building", "mcp-server", "company-server-devops",
+  "databases-expert", "system-design", "mobile-apps",
+  "discrete", "digital-logic", "hci", "sad", "architecture", "ooad", "ai",
 ] as const;
 
 export function examItemsFor(courseId: string): ExamItem[] {

@@ -4,25 +4,24 @@ import { COURSE_BY_ID } from "./courses";
 import { CORE_EXAM_COURSES, EXAM_PRACTICE_ITEMS, examItemsFor, mockFor } from "./exam-practice";
 import { LESSONS } from "./lessons";
 
-const TEACHING = [...CORE_EXAM_COURSES,
-  "website-building", "game-development", "git-github", "intro-se",
-  "operating-systems", "construction", "cybersecurity",
-  "cybersecurity-advanced", "testing-qa",
-  "sw-architecture", "ai-ml", "typescript", "tailwind"];
+// Every exam subject is core-size now: 30 items (15 MCQ, 8 written,
+// 7 worked), except problem-solving with 45. This includes the former
+// 15-item starter sets and the beginner-onramp and leave-browser banks.
+const TEACHING = [...CORE_EXAM_COURSES];
 
 describe("exam practice banks", () => {
   it("covers every teaching subject with the promised counts", () => {
-    expect(TEACHING).toHaveLength(31);
+    expect(TEACHING).toHaveLength(46);
+    expect(new Set(EXAM_PRACTICE_ITEMS.map((i) => i.courseId))).toEqual(new Set(TEACHING));
     for (const courseId of TEACHING) {
       const items = examItemsFor(courseId);
-      const core = (CORE_EXAM_COURSES as readonly string[]).includes(courseId);
-      expect(items.length, courseId).toBe(courseId === "problem-solving" ? 45 : core ? 30 : 15);
-      expect(items.filter((i) => i.kind === "mcq").length, courseId).toBe(courseId === "problem-solving" ? 21 : core ? 15 : 8);
-      expect(items.filter((i) => i.kind === "written").length, courseId).toBe(courseId === "problem-solving" ? 12 : core ? 8 : 4);
-      expect(items.filter((i) => i.kind === "worked").length, courseId).toBe(courseId === "problem-solving" ? 12 : core ? 7 : 3);
+      expect(items.length, courseId).toBe(courseId === "problem-solving" ? 45 : 30);
+      expect(items.filter((i) => i.kind === "mcq").length, courseId).toBe(courseId === "problem-solving" ? 21 : 15);
+      expect(items.filter((i) => i.kind === "written").length, courseId).toBe(courseId === "problem-solving" ? 12 : 8);
+      expect(items.filter((i) => i.kind === "worked").length, courseId).toBe(courseId === "problem-solving" ? 12 : 7);
       expect(COURSE_BY_ID[courseId], courseId).toBeTruthy();
     }
-    expect(EXAM_PRACTICE_ITEMS).toHaveLength(840);
+    expect(EXAM_PRACTICE_ITEMS).toHaveLength(1395);
   });
 
   it("has unique ids and complete answers with marking points", () => {
@@ -49,9 +48,8 @@ describe("exam practice banks", () => {
   it("assembles a timed mock per subject from the bank", () => {
     for (const courseId of TEACHING) {
       const mock = mockFor(courseId);
-      const core = (CORE_EXAM_COURSES as readonly string[]).includes(courseId);
-      expect(mock.items.length, courseId).toBe(core ? 18 : 15);
-      expect(mock.durationMin, courseId).toBe(core ? 60 : 45);
+      expect(mock.items.length, courseId).toBe(18);
+      expect(mock.durationMin, courseId).toBe(60);
       expect(mock.totalMarks).toBe(mock.items.reduce((s, i) => s + i.marks, 0));
       expect(new Set(mock.items.map((i) => i.id)).size).toBe(mock.items.length);
       expect(mock.items.every((i) => i.courseId === courseId)).toBe(true);
