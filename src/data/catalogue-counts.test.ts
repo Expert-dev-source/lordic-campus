@@ -10,6 +10,7 @@ import { LESSONS } from "./lessons";
 import { PROJECTS } from "./projects";
 import { SQL_LABS } from "./sql-labs";
 import { EXAM_PRACTICE_ITEMS } from "./exam-practice";
+import { EXPERT_LABS, labsForTrack } from "./expert-labs";
 
 describe("catalogue counts in copy", () => {
   it("matches the source data", () => {
@@ -26,6 +27,11 @@ describe("catalogue counts in copy", () => {
       javascriptLabs: JS_LABS.length,
       sqlLabs: SQL_LABS.length,
       frontendLabs: FRONTEND_LABS.length,
+      expertLabs: EXPERT_LABS.length,
+      reactLabs: labsForTrack("react").length,
+      nodeLabs: labsForTrack("node").length,
+      typescriptLabs: labsForTrack("typescript").length,
+      tailwindLabs: labsForTrack("tailwind").length,
       projects: PROJECTS.length,
       examPracticeItems: EXAM_PRACTICE_ITEMS.length,
       examPracticeSubjects: new Set(EXAM_PRACTICE_ITEMS.map((i) => i.courseId)).size,
@@ -46,5 +52,6 @@ describe("catalogue counts in copy", () => {
     expect(readme).toContain(`${CATALOGUE_COUNTS.guidedLessons} guided lessons`);
     expect(readme).toContain(`${CATALOGUE_COUNTS.pythonExercises} exercises`);
     expect(readme).toContain(`${CATALOGUE_COUNTS.projects} projects`);
+    expect(readme).toContain(`${CATALOGUE_COUNTS.expertLabs} expert coding labs`);
   });
 });
