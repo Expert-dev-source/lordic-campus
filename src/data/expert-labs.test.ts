@@ -7,7 +7,10 @@ describe("expert coding labs", () => {
     expect(labsForTrack("node")).toHaveLength(15);
     expect(labsForTrack("typescript")).toHaveLength(12);
     expect(labsForTrack("tailwind")).toHaveLength(12);
-    expect(EXPERT_LABS).toHaveLength(54);
+    expect(labsForTrack("saas")).toHaveLength(8);
+    expect(labsForTrack("mcp")).toHaveLength(8);
+    expect(labsForTrack("devops")).toHaveLength(8);
+    expect(EXPERT_LABS).toHaveLength(78);
   });
 
   it("every lab is complete and testable", () => {

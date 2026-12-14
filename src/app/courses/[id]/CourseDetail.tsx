@@ -35,6 +35,9 @@ export default function CoursePage() {
     "backend-apis": ["/coding-lab/node", "Node.js laboratory", "15 graded API challenges with mock requests, middleware, auth and CRUD."],
     typescript: ["/coding-lab/typescript", "TypeScript laboratory", "12 graded challenges checked by the strict TypeScript compiler plus runtime tests."],
     tailwind: ["/coding-lab/tailwind", "Tailwind laboratory", "12 graded layout challenges with computed-style feedback at phone and desktop widths."],
+    "saas-building": ["/coding-lab/saas", "SaaS laboratory", "8 graded SaaS logic challenges: tenancy, roles, billing webhooks, limits and metering."],
+    "mcp-server": ["/coding-lab/mcp", "MCP laboratory", "8 graded MCP logic challenges: validation, scopes, redaction, JSON-RPC and rate limits."],
+    "company-server-devops": ["/coding-lab/devops", "DevOps laboratory", "8 graded server logic challenges: env, health, retries, redaction, cache and alerts."],
   };
   const lab = labLink[course.id];
   const studyHref = course.hasContent ? `/courses/${course.id}` : guided.length ? `/academic/${guided[0].id}` : `/courses/${course.id}`;

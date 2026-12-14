@@ -1,4 +1,4 @@
-export type ExpertTrack = "react" | "node" | "typescript" | "tailwind";
+export type ExpertTrack = "react" | "node" | "typescript" | "tailwind" | "saas" | "mcp" | "devops";
 export type ExpertTest = { name: string; hidden: boolean; script: string; width?: number; dark?: boolean };
 export type ExpertLab = {
   id: string;

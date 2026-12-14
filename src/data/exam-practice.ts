@@ -8,6 +8,7 @@ import { STARTER_B_EXAM_ITEMS } from "./exam-banks/starter-b";
 import { PHYSICS_EXAM_ITEMS } from "./exam-banks/physics";
 import { COMMUNICATION_GST_EXAM_ITEMS } from "./exam-banks/communication-gst";
 import { EXPERT_EXAM_ITEMS } from "./exam-banks/expert";
+import { HERO_EXAM_ITEMS } from "./exam-banks/hero";
 
 export type { ExamItem, ExamKind } from "./exam-practice-types";
 
@@ -21,6 +22,7 @@ export const EXAM_PRACTICE_ITEMS: ExamItem[] = [
   ...PHYSICS_EXAM_ITEMS,
   ...COMMUNICATION_GST_EXAM_ITEMS,
   ...EXPERT_EXAM_ITEMS,
+  ...HERO_EXAM_ITEMS,
 ];
 
 export const CORE_EXAM_COURSES = [
