@@ -43,6 +43,7 @@ export type State = {
   workshop: Record<string, WorkshopProgress>;
   frontend: Record<string, FrontendProgress>;
   javascript: Record<string, JsProgress>;
+  expert: Record<string, JsProgress>;
   sql: Record<string, JsProgress>;
   engineering: Record<string, EngineeringProgress>;
   academic: Record<string, { best: number; attempts: number; evidence: string }>;
@@ -72,6 +73,7 @@ export const DEFAULT_STATE: State = {
   engineering: {},
   academic: {},
   javascript: {},
+  expert: {},
   sql: {},
   frontend: {},
   workshop: {},
@@ -86,7 +88,7 @@ export function uid(prefix = "id") {
 export function merge(raw: unknown): State {
   if (!raw || typeof raw !== "object") return DEFAULT_STATE;
   const r = raw as Partial<State>;
-  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, sql: r.sql && typeof r.sql === "object" && !Array.isArray(r.sql) ? r.sql : {}, frontend: r.frontend && typeof r.frontend === "object" && !Array.isArray(r.frontend) ? r.frontend : {}, workshop: r.workshop && typeof r.workshop === "object" && !Array.isArray(r.workshop) ? r.workshop : {}, ide: r.ide && typeof r.ide === "object" && !Array.isArray(r.ide) ? r.ide : {}, semester: sanitizeSemester(r.semester), version: 1 };
+  return { ...DEFAULT_STATE, ...r, profile: { ...DEFAULT_STATE.profile, ...(r.profile ?? {}) }, engineering: r.engineering && typeof r.engineering === "object" && !Array.isArray(r.engineering) ? r.engineering : {}, javascript: r.javascript && typeof r.javascript === "object" && !Array.isArray(r.javascript) ? r.javascript : {}, expert: r.expert && typeof r.expert === "object" && !Array.isArray(r.expert) ? r.expert : {}, academic: r.academic && typeof r.academic === "object" && !Array.isArray(r.academic) ? r.academic : {}, sql: r.sql && typeof r.sql === "object" && !Array.isArray(r.sql) ? r.sql : {}, frontend: r.frontend && typeof r.frontend === "object" && !Array.isArray(r.frontend) ? r.frontend : {}, workshop: r.workshop && typeof r.workshop === "object" && !Array.isArray(r.workshop) ? r.workshop : {}, ide: r.ide && typeof r.ide === "object" && !Array.isArray(r.ide) ? r.ide : {}, semester: sanitizeSemester(r.semester), version: 1 };
 }
 
 // ---------- action helpers (pure state transformers) ----------

@@ -3,7 +3,7 @@ const STATIC_CACHE = `${CACHE_PREFIX}static-v10`;
 const PAGE_CACHE = `${CACHE_PREFIX}pages-v10`;
 const OFFLINE_URL = "/offline.html";
 const MAX_CACHED_PAGES = 40;
-const publicNavigation=path=>["/","/courses","/preview","/javascript-sandbox.html","/ide-sandbox.html","/runner/python"].includes(path);
+const publicNavigation=path=>["/","/courses","/preview","/javascript-sandbox.html","/ide-sandbox.html","/expert-sandbox.html","/runner/python"].includes(path);
 
 // Bump these cache versions when the cache format or offline shell changes.
 const PRECACHE = [
@@ -11,6 +11,7 @@ const PRECACHE = [
   { url: OFFLINE_URL, cacheName: STATIC_CACHE },
   { url: "/javascript-sandbox.html", cacheName: PAGE_CACHE },
   { url: "/ide-sandbox.html", cacheName: PAGE_CACHE },
+  { url: "/expert-sandbox.html", cacheName: PAGE_CACHE },
   { url: "/runner/python", cacheName: PAGE_CACHE },
   { url: "/manifest.webmanifest", cacheName: STATIC_CACHE },
   { url: "/favicon.svg", cacheName: STATIC_CACHE },

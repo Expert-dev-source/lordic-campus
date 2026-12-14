@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Lordic expert practice sandbox</title>
+<style>html,body{margin:0;padding:0}body{font-family:system-ui,sans-serif}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+"use strict";
+const rootEl=document.getElementById("root");
+const tick=(ms=0)=>new Promise(r=>setTimeout(r,ms));
+function fmt(v){try{const s=JSON.stringify(v);return (s===undefined?String(v):s).slice(0,300)}catch{return String(v).slice(0,300)}}
+function deepEq(a,b){
+  if(Object.is(a,b))return true;
+  if(typeof a!==typeof b||a===null||b===null)return false;
+  if(Array.isArray(a)!==Array.isArray(b))return false;
+  if(typeof a==="object"){const ka=Object.keys(a).sort(),kb=Object.keys(b).sort();return ka.length===kb.length&&ka.every((k,i)=>k===kb[i]&&deepEq(a[k],b[k]))}
+  return false;
+}
+function assert(cond,msg){if(!cond)throw new Error(msg||"Assertion failed")}
+function equal(actual,expected){if(!Object.is(actual,expected))throw new Error("Expected "+fmt(expected)+", received "+fmt(actual))}
+function deepEqual(actual,expected){if(!deepEq(actual,expected))throw new Error("Expected "+fmt(expected)+", received "+fmt(actual))}
+
+/* ---------- Tailwind utility CSS generator (bundled, no CDN) ---------- */
+const COLORS={white:"#ffffff",black:"#000000",transparent:"transparent",
+slate:{50:"#f8fafc",100:"#f1f5f9",200:"#e2e8f0",300:"#cbd5e1",400:"#94a3b8",500:"#64748b",600:"#475569",700:"#334155",800:"#1e293b",900:"#0f172a",950:"#020617"},
+gray:{50:"#f9fafb",100:"#f3f4f6",200:"#e5e7eb",300:"#d1d5db",400:"#9ca3af",500:"#6b7280",600:"#4b5563",700:"#374151",800:"#1f2937",900:"#111827"},
+zinc:{100:"#f4f4f5",500:"#71717a",900:"#18181b"},neutral:{100:"#f5f5f5",500:"#737373",900:"#171717"},stone:{100:"#f5f5f4",500:"#78716c",900:"#1c1917"},
+red:{50:"#fef2f2",100:"#fee2e2",500:"#ef4444",600:"#dc2626",700:"#b91c1c"},
+orange:{100:"#ffedd5",500:"#f97316",600:"#ea580c"},amber:{100:"#fef3c7",300:"#fcd34d",400:"#fbbf24",500:"#f59e0b",600:"#d97706"},
+yellow:{100:"#fef9c3",300:"#fde047",400:"#facc15",500:"#eab308"},
+lime:{500:"#84cc16",600:"#65a30d"},green:{50:"#f0fdf4",100:"#dcfce7",500:"#22c55e",600:"#16a34a",700:"#15803d"},
+emerald:{50:"#ecfdf5",100:"#d1fae5",500:"#10b981",600:"#059669",700:"#047857"},
+teal:{500:"#14b8a6",600:"#0d9488"},cyan:{500:"#06b6d4",600:"#0891b2"},
+sky:{100:"#e0f2fe",500:"#0ea5e9",600:"#0284c7"},
+blue:{50:"#eff6ff",100:"#dbeafe",500:"#3b82f6",600:"#2563eb",700:"#1d4ed8"},
+indigo:{50:"#eef2ff",100:"#e0e7ff",300:"#a5b4fc",500:"#6366f1",600:"#4f46e5",700:"#4338ca"},
+violet:{500:"#8b5cf6",600:"#7c3aed"},purple:{500:"#a855f7",600:"#9333ea"},
+fuchsia:{500:"#d946ef",600:"#c026d3"},pink:{100:"#fce7f3",500:"#ec4899",600:"#db2777"},
+rose:{50:"#fff1f2",100:"#ffe4e6",500:"#f43f5e",600:"#e11d48",700:"#be123c"}};
+function colorVal(s){
+  if(COLORS[s]&&typeof COLORS[s]==="string")return COLORS[s];
+  const m=s.match(/^([a-z]+)-(\d+)$/);if(m&&COLORS[m[1]]&&COLORS[m[1]][m[2]])return COLORS[m[1]][m[2]];
+  return null;
+}
+function spacing(s){
+  if(s==="px")return "1px";if(s==="0")return "0px";if(s==="auto")return "auto";if(s==="full")return "100%";if(s==="screen")return "100vw";
+  const arb=s.match(/^\[(.+)\]$/);if(arb)return arb[1].replace(/_/g," ");
+  const frac=s.match(/^(\d+)\/(\d+)$/);if(frac)return (100*frac[1]/frac[2])+"%";
+  const n=parseFloat(s);if(Number.isFinite(n)&&/^[\d.]+$/.test(s))return (n*4)+"px";
+  return null;
+}
+const TEXTSIZES={xs:["12px","16px"],sm:["14px","20px"],base:["16px","24px"],lg:["18px","28px"],xl:["20px","28px"],"2xl":["24px","32px"],"3xl":["30px","36px"],"4xl":["36px","40px"],"5xl":["48px","1"]};
+const RADII={none:"0px",sm:"2px","":"4px",md:"6px",lg:"8px",xl:"12px","2xl":"16px","3xl":"24px",full:"9999px"};
+const SHADOWS={sm:"0 1px 2px 0 rgb(0 0 0/0.05)","":"0 1px 3px 0 rgb(0 0 0/0.1),0 1px 2px -1px rgb(0 0 0/0.1)",md:"0 4px 6px -1px rgb(0 0 0/0.1),0 2px 4px -2px rgb(0 0 0/0.1)",lg:"0 10px 15px -3px rgb(0 0 0/0.1),0 4px 6px -4px rgb(0 0 0/0.1)",xl:"0 20px 25px -5px rgb(0 0 0/0.1),0 8px 10px -6px rgb(0 0 0/0.1)",none:"none"};
+function declarations(u){
+  const neg=u.startsWith("-");const base=neg?u.slice(1):u;const sign=neg?"-":"";
+  const simple={block:"display:block",inline:"display:inline","inline-block":"display:inline-block",flex:"display:flex","inline-flex":"display:inline-flex",grid:"display:grid","inline-grid":"display:inline-grid",hidden:"display:none",
+  "flex-row":"flex-direction:row","flex-col":"flex-direction:column","flex-row-reverse":"flex-direction:row-reverse","flex-col-reverse":"flex-direction:column-reverse",
+  "flex-wrap":"flex-wrap:wrap","flex-nowrap":"flex-wrap:nowrap","flex-1":"flex:1 1 0%","flex-auto":"flex:1 1 auto","flex-none":"flex:none","shrink-0":"flex-shrink:0","grow":"flex-grow:1",
+  "items-start":"align-items:flex-start","items-center":"align-items:center","items-end":"align-items:flex-end","items-stretch":"align-items:stretch","items-baseline":"align-items:baseline",
+  "justify-start":"justify-content:flex-start","justify-center":"justify-content:center","justify-end":"justify-content:flex-end","justify-between":"justify-content:space-between","justify-around":"justify-content:space-around","justify-evenly":"justify-content:space-evenly",
+  "content-center":"align-content:center","content-between":"align-content:space-between","self-center":"align-self:center","self-start":"align-self:flex-start","self-end":"align-self:flex-end",
+  relative:"position:relative",absolute:"position:absolute",fixed:"position:fixed",sticky:"position:sticky",static:"position:static",
+  "overflow-hidden":"overflow:hidden","overflow-auto":"overflow:auto","overflow-x-auto":"overflow-x:auto","overflow-y-auto":"overflow-y:auto","overflow-visible":"overflow:visible",
+  truncate:"overflow:hidden;text-overflow:ellipsis;white-space:nowrap","whitespace-nowrap":"white-space:nowrap","whitespace-normal":"white-space:normal","break-words":"overflow-wrap:break-word",
+  "text-left":"text-align:left","text-center":"text-align:center","text-right":"text-align:right","text-justify":"text-align:justify",
+  "font-thin":"font-weight:100","font-light":"font-weight:300","font-normal":"font-weight:400","font-medium":"font-weight:500","font-semibold":"font-weight:600","font-bold":"font-weight:700","font-extrabold":"font-weight:800",
+  italic:"font-style:italic","not-italic":"font-style:normal",underline:"text-decoration-line:underline","line-through":"text-decoration-line:line-through","no-underline":"text-decoration-line:none",
+  uppercase:"text-transform:uppercase",lowercase:"text-transform:lowercase",capitalize:"text-transform:capitalize",
+  "leading-none":"line-height:1","leading-tight":"line-height:1.25","leading-snug":"line-height:1.375","leading-normal":"line-height:1.5","leading-relaxed":"line-height:1.625","leading-loose":"line-height:2",
+  "tracking-tight":"letter-spacing:-0.025em","tracking-normal":"letter-spacing:0em","tracking-wide":"letter-spacing:0.025em","tracking-widest":"letter-spacing:0.1em",
+  "list-none":"list-style-type:none","list-disc":"list-style-type:disc","list-decimal":"list-style-type:decimal",
+  "object-cover":"object-fit:cover","object-contain":"object-fit:contain",
+  "cursor-pointer":"cursor:pointer","cursor-not-allowed":"cursor:not-allowed","select-none":"user-select:none","pointer-events-none":"pointer-events:none","pointer-events-auto":"pointer-events:auto",
+  "outline-none":"outline:2px solid transparent;outline-offset:2px","sr-only":"position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)",
+  "mx-auto":"margin-left:auto;margin-right:auto","my-auto":"margin-top:auto;margin-bottom:auto","m-auto":"margin:auto",
+  "w-full":"width:100%","h-full":"height:100%","w-screen":"width:100vw","h-screen":"height:100vh","min-h-screen":"min-height:100vh","max-w-full":"max-width:100%",
+  "inset-0":"top:0px;right:0px;bottom:0px;left:0px","top-0":"top:0px","bottom-0":"bottom:0px","left-0":"left:0px","right-0":"right:0px",
+  "border":"border-width:1px","border-0":"border-width:0px","border-2":"border-width:2px","border-4":"border-width:4px","border-solid":"border-style:solid","border-dashed":"border-style:dashed","border-none":"border-style:none",
+  "transition":"transition-property:all;transition-duration:150ms","transition-colors":"transition-property:color,background-color,border-color;transition-duration:150ms","transition-transform":"transition-property:transform;transition-duration:150ms","duration-150":"transition-duration:150ms","duration-300":"transition-duration:300ms","duration-500":"transition-duration:500ms",
+  "scale-95":"transform:scale(0.95)","scale-100":"transform:scale(1)","scale-105":"transform:scale(1.05)","rotate-45":"transform:rotate(45deg)","rotate-90":"transform:rotate(90deg)",
+  "bg-cover":"background-size:cover","bg-center":"background-position:center","bg-no-repeat":"background-repeat:no-repeat",
+  "align-middle":"vertical-align:middle","align-top":"vertical-align:top","align-baseline":"vertical-align:baseline"};
+  if(simple[base])return simple[base];
+  let m;
+  if(m=base.match(/^(p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(.+)$/)){
+    const v=spacing(m[2]);if(v===null)return null;const val=(neg&&v!=="auto"&&v!=="0px")?"-"+v:v;
+    const props={p:["padding"],px:["padding-left","padding-right"],py:["padding-top","padding-bottom"],pt:["padding-top"],pr:["padding-right"],pb:["padding-bottom"],pl:["padding-left"],
+    m:["margin"],mx:["margin-left","margin-right"],my:["margin-top","margin-bottom"],mt:["margin-top"],mr:["margin-right"],mb:["margin-bottom"],ml:["margin-left"],
+    gap:["gap"],"gap-x":["column-gap"],"gap-y":["row-gap"]};
+    if(m[1]==="space-x")return null; // handled as child selector below
+    if(m[1]==="space-y")return null;
+    return props[m[1]].map(p=>p+":"+val).join(";");
+  }
+  if(m=base.match(/^(w|h|min-w|max-w|min-h|max-h)-(.+)$/)){
+    const sizes={xs:"320px",sm:"384px",md:"448px",lg:"512px",xl:"576px","2xl":"672px","3xl":"768px","4xl":"896px","5xl":"1024px","6xl":"1152px","7xl":"1280px",none:"none",prose:"65ch"};
+    const prop={"w":"width","h":"height","min-w":"min-width","max-w":"max-width","min-h":"min-height","max-h":"max-height"}[m[1]];
+    const v=sizes[m[2]]||spacing(m[2]);return v?prop+":"+v:null;
+  }
+  if(m=base.match(/^grid-cols-(\d+)$/))return "grid-template-columns:repeat("+m[1]+",minmax(0,1fr))";
+  if(m=base.match(/^grid-rows-(\d+)$/))return "grid-template-rows:repeat("+m[1]+",minmax(0,1fr))";
+  if(m=base.match(/^col-span-(\d+)$/))return "grid-column:span "+m[1]+" / span "+m[1];
+  if(m=base.match(/^row-span-(\d+)$/))return "grid-row:span "+m[1]+" / span "+m[1];
+  if(base==="col-span-full")return "grid-column:1 / -1";
+  if(m=base.match(/^order-(\d+)$/))return "order:"+m[1];
+  if(m=base.match(/^z-(\d+)$/))return "z-index:"+m[1];
+  if(m=base.match(/^opacity-(\d+)$/))return "opacity:"+(Number(m[1])/100);
+  if(m=base.match(/^(top|right|bottom|left|inset)-(.+)$/)){const v=spacing(m[2]);if(v===null)return null;const val=neg?"-"+v:v;return m[1]==="inset"?("top:"+val+";right:"+val+";bottom:"+val+";left:"+val):(m[1]+":"+val)}
+  if(m=base.match(/^text-(.+)$/)){
+    if(TEXTSIZES[m[1]])return "font-size:"+TEXTSIZES[m[1]][0]+";line-height:"+TEXTSIZES[m[1]][1];
+    const c=colorVal(m[1]);if(c)return "color:"+c;
+    const arb=m[1].match(/^\[(.+)\]$/);if(arb)return "font-size:"+arb[1];
+    return null;
+  }
+  if(m=base.match(/^bg-(.+)$/)){const c=colorVal(m[1]);if(c)return "background-color:"+c;const arb=m[1].match(/^\[(.+)\]$/);return arb?"background-color:"+arb[1]:null}
+  if(m=base.match(/^border-(.+)$/)){
+    if(/^\d+$/.test(m[1]))return "border-width:"+m[1]+"px";
+    const side=m[1].match(/^([trbl])(?:-(\d+))?$/);if(side)return "border-"+({t:"top",r:"right",b:"bottom",l:"left"}[side[1]])+"-width:"+(side[2]||1)+"px";
+    const c=colorVal(m[1]);return c?"border-color:"+c:null;
+  }
+  if(m=base.match(/^ring(?:-(\d+))?$/))return "box-shadow:0 0 0 "+(m[1]||3)+"px rgb(59 130 246/0.5)";
+  if(m=base.match(/^ring-(.+)$/)){const c=colorVal(m[1]);return c?"box-shadow:0 0 0 3px "+c:null}
+  if(m=base.match(/^rounded(?:-(.+))?$/)){const v=RADII[m[1]||""];return v!==undefined?"border-radius:"+v:null}
+  if(m=base.match(/^shadow(?:-(.+))?$/)){const v=SHADOWS[m[1]||""];return v!==undefined?"box-shadow:"+v:null}
+  if(m=base.match(/^leading-(\d+)$/))return "line-height:"+(Number(m[1])*4)+"px";
+  if(m=base.match(/^basis-(.+)$/)){const v=spacing(m[1]);return v?"flex-basis:"+v:null}
+  return null;
+}
+function escapeClass(c){return c.replace(/[^a-zA-Z0-9_-]/g,ch=>"\\"+ch)}
+function generateTailwind(html){
+  const tokens=new Set();
+  const re=/class\s*=\s*"([^"]*)"|class\s*=\s*'([^']*)'/g;let mm;
+  while((mm=re.exec(html))){(mm[1]||mm[2]||"").split(/\s+/).filter(Boolean).forEach(t=>tokens.add(t))}
+  const groups={base:[],sm:[],md:[],lg:[],xl:[],dark:[],state:[]};
+  for(const token of tokens){
+    const parts=token.split(":");const util=parts.pop();const variants=parts;
+    let decl=declarations(util);
+    let childSuffix="";
+    const spaceM=util.match(/^space-(x|y)-(.+)$/);
+    if(spaceM){const v=spacing(spaceM[2]);if(v===null)continue;decl=spaceM[1]==="x"?("margin-left:"+v):("margin-top:"+v);childSuffix=">:not([hidden])~:not([hidden])"}
+    if(!decl)continue;
+    let selector="."+escapeClass(token)+childSuffix;
+    let group="base";
+    for(const v of variants){
+      if(v==="dark"){selector=".dark "+selector;group="dark"}
+      else if(["sm","md","lg","xl"].includes(v))group=v;
+      else if(["hover","focus","active","disabled","checked"].includes(v)){selector+=":"+v;if(group==="base")group="state"}
+      else if(v==="first")selector+=":first-child";
+      else if(v==="last")selector+=":last-child";
+      else if(v==="odd")selector+=":nth-child(odd)";
+      else if(v==="even")selector+=":nth-child(even)";
+      else if(v==="placeholder")selector+="::placeholder";
+      else if(v==="focus-within")selector+=":focus-within";
+    }
+    groups[group].push(selector+"{"+decl+"}");
+  }
+  let css="*,*::before,*::after{box-sizing:border-box;border:0 solid}body{margin:0;font-family:system-ui,sans-serif}button,input,select,textarea{font:inherit}img{max-width:100%;display:block}h1,h2,h3,p{margin:0}ul,ol{margin:0;padding:0;list-style:none}a{color:inherit;text-decoration:none}";
+  css+=groups.base.join("\n");
+  const widths={sm:640,md:768,lg:1024,xl:1280};
+  for(const k of ["sm","md","lg","xl"])if(groups[k].length)css+="\n@media (min-width:"+widths[k]+"px){"+groups[k].join("\n")+"}";
+  css+="\n"+groups.dark.join("\n")+"\n"+groups.state.join("\n");
+  return css;
+}
+
+/* ---------- Node mocks ---------- */
+function mockReq(o={}){return {method:o.method||"GET",url:o.url||"/",path:o.path||(o.url||"/").split("?")[0],query:o.query||{},params:o.params||{},body:o.body,headers:o.headers||{},user:o.user,ip:o.ip||"127.0.0.1"}}
+function mockRes(){const r={statusCode:200,body:undefined,headers:{},sent:false,
+  status(c){r.statusCode=c;return r},json(v){r.body=v;r.headers["content-type"]="application/json";r.sent=true;return r},
+  send(v){r.body=v;r.sent=true;return r},set(k,v){r.headers[String(k).toLowerCase()]=v;return r},
+  setHeader(k,v){return r.set(k,v)},end(v){if(v!==undefined)r.body=v;r.sent=true;return r}};return r}
+function nextSpy(){const f=(err)=>{f.calls.push(err||null)};f.calls=[];return f}
+
+/* ---------- React helpers ---------- */
+let reactRoot=null;
+async function mountApp(App,props){
+  const {React,ReactDOMClient}=window.__campusReact;
+  if(reactRoot){reactRoot.unmount();reactRoot=null}
+  rootEl.innerHTML="";
+  reactRoot=ReactDOMClient.createRoot(rootEl);
+  reactRoot.render(React.createElement(App,props||{}));
+  await tick(30);
+  return rootEl;
+}
+const $=sel=>rootEl.querySelector(sel);
+const $$=sel=>Array.from(rootEl.querySelectorAll(sel));
+function text(sel){const el=sel?$(sel):rootEl;return el?el.textContent.trim():""}
+async function click(target){const el=typeof target==="string"?$(target):target;assert(el,"click target not found: "+target);el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));await tick(30)}
+async function type(sel,value){const el=$(sel);assert(el,"input not found: "+sel);
+  const proto=el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+  const setter=Object.getOwnPropertyDescriptor(proto,"value").set;setter.call(el,value);
+  el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));await tick(30)}
+
+function sanitizeHtml(html){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  doc.querySelectorAll("script,iframe,object,embed,link,meta,base,style,title").forEach(n=>n.remove());
+  doc.querySelectorAll("*").forEach(el=>{
+    for(const attr of Array.from(el.attributes)){
+      const name=attr.name.toLowerCase();
+      if(name.startsWith("on")||name==="style")el.removeAttribute(attr.name);
+      if((name==="href"||name==="src"||name==="action")&&/^\s*(javascript:|data:text\/html|https?:|\/\/)/i.test(attr.value))el.removeAttribute(attr.name);
+    }
+  });
+  return doc.body.innerHTML;
+}
+
+function loadReact(bundle){
+  if(window.__campusReact)return;
+  if(typeof bundle!=="string"||bundle.length>900000)throw new Error("React runtime unavailable");
+  (0,eval)(bundle);
+  if(!window.__campusReact)throw new Error("React runtime unavailable");
+}
+
+window.addEventListener("message",async event=>{
+  const data=event.data;
+  if(!data||data.kind!=="lordic-expert-run")return;
+  const {id,track,code,tests}=data;
+  const rows=[];
+  try{
+    if(typeof code!=="string"||code.length>30000)throw new Error("Code is too long.");
+    if(track==="react")loadReact(data.reactBundle);
+    if(data.preview){
+      document.documentElement.classList.toggle("dark",!!data.dark);
+      if(track==="tailwind"){const clean=sanitizeHtml(code);rootEl.innerHTML="<style>"+generateTailwind(clean).replace(/<\/style/gi,"<\\/style")+"</style>"+clean;}
+      else if(track==="react"){const factory=new Function("React","__mount",'"use strict";\n'+code+'\nreturn __mount(App,{});');await factory(window.__campusReact.React,mountApp);}
+      parent.postMessage({kind:"lordic-expert-result",id,rows:[]},"*");return;
+    }
+    for(const test of tests){
+      try{
+        document.documentElement.classList.toggle("dark",!!test.dark);
+        if(track==="tailwind"){
+          const clean=sanitizeHtml(code);
+          const css=generateTailwind(clean);
+          rootEl.innerHTML="<style>"+css.replace(/<\/style/gi,"<\\/style")+"</style>"+clean;
+          await tick(20);
+          const style=(sel,prop)=>{const el=$(sel);assert(el,"element not found: "+sel);return getComputedStyle(el)[prop]};
+          const rect=sel=>{const el=$(sel);assert(el,"element not found: "+sel);const r=el.getBoundingClientRect();return {width:r.width,height:r.height,x:r.x,y:r.y,top:r.top,left:r.left,right:r.right,bottom:r.bottom}};
+          const hasClass=(sel,cls)=>{const el=$(sel);return !!el&&el.classList.contains(cls)};
+          const cssText=()=>css;
+          const fn=new Function("root","$","$$","text","style","rect","hasClass","cssText","assert","equal","deepEqual","tick",
+            '"use strict";return (async()=>{'+test.script+'})();');
+          await fn(rootEl,$,$$,text,style,rect,hasClass,cssText,assert,equal,deepEqual,tick);
+        }else{
+          const React=track==="react"?window.__campusReact.React:undefined;
+          const helpers={React,assert,equal,deepEqual,tick,$,$$,text,click,type,req:mockReq,res:mockRes,nextSpy,delay:tick,root:rootEl};
+          const names=Object.keys(helpers);
+          const mountDecl=track==="react"?"const mount=(props)=>__mount(App,props);":"";
+          const factory=new Function(...names,"__mount",
+            '"use strict";\n'+code+'\n'+mountDecl+'\nreturn (async()=>{'+test.script+'})();');
+          await factory(...names.map(n=>helpers[n]),mountApp);
+          await tick(10);
+        }
+        rows.push({passed:true,error:""});
+      }catch(e){
+        rows.push({passed:false,error:String(e&&e.message?e.message:e).slice(0,500)});
+      }finally{
+        if(reactRoot){try{reactRoot.unmount()}catch{}reactRoot=null}
+        rootEl.innerHTML="";
+        document.documentElement.classList.remove("dark");
+      }
+    }
+    parent.postMessage({kind:"lordic-expert-result",id,rows},"*");
+  }catch(e){
+    parent.postMessage({kind:"lordic-expert-result",id,error:String(e&&e.message?e.message:e).slice(0,500)},"*");
+  }
+});
+</script>
+</body>
+</html>

@@ -30,6 +30,13 @@ export default function CoursePage() {
   const available = course.hasContent || guided.length > 0;
   const minutes = guided.reduce((sum, l) => sum + l.minutes, 0) + lessons.reduce((sum, l) => sum + l.minutes, 0);
   const mine = mappedCourse(state, course.id);
+  const labLink: Record<string, [string, string, string]> = {
+    react: ["/coding-lab/react", "React laboratory", "15 graded component challenges rendered with real React in an isolated sandbox, DOM-tested with hidden cases."],
+    "backend-apis": ["/coding-lab/node", "Node.js laboratory", "15 graded API challenges with mock requests, middleware, auth and CRUD."],
+    typescript: ["/coding-lab/typescript", "TypeScript laboratory", "12 graded challenges checked by the strict TypeScript compiler plus runtime tests."],
+    tailwind: ["/coding-lab/tailwind", "Tailwind laboratory", "12 graded layout challenges with computed-style feedback at phone and desktop widths."],
+  };
+  const lab = labLink[course.id];
   const studyHref = course.hasContent ? `/courses/${course.id}` : guided.length ? `/academic/${guided[0].id}` : `/courses/${course.id}`;
 
   return (
@@ -102,6 +109,7 @@ export default function CoursePage() {
               <section className="card"><h2 className="h3">Completion criteria</h2><ul className="mt-2 list-disc space-y-1 pl-5 text-sm"><li>Complete every lesson</li><li>Pass every coding exercise</li><li>Submit all assignments</li><li>Score at least 50% on the Full Mock Examination</li></ul></section>
             </>
           )}
+          {lab&&<section className="card"><h2 className="h3">Coding practice</h2><p className="muted mt-2">{lab[2]}</p>{ownerId ? <Link href={lab[0]} className="btn btn-gold mt-3">Open {lab[1]}</Link> : <Link href={"/account?next=" + encodeURIComponent(lab[0])} className="btn btn-gold mt-3">Sign in to practise</Link>}</section>}
           {["dbms","web-db","adv-db"].includes(course.id)&&<section className="card"><h2 className="h3">Database practice</h2><p className="muted mt-2">Write real SQL queries against two sample datasets, with automated feedback.</p>{ownerId ? <Link href="/coding-lab/sql" className="btn btn-gold mt-3">Open SQL laboratory</Link> : <Link href={"/account?next=" + encodeURIComponent("/coding-lab/sql")} className="btn btn-gold mt-3">Sign in to practise SQL</Link>}</section>}
           {guided.length>0 && <section className="card"><h2 className="h3">Guided foundation lessons</h2>{ownerId && <><p className="mt-2 text-2xl font-semibold">{checksPassed}/{guided.length}</p><ProgressBar value={checksPassed/guided.length*100} label="Knowledge checks passed" /></>}<p className="muted mt-2">Expanded beginner teaching: {expandedLessons}/{guided.length} modules, every module taught in depth with worked examples and guided practice. Practical work is self-reviewed; full graded assessments are not yet available.</p>{ownerId ? <Link className="btn btn-gold mt-4" href={`/academic/${(guided.find(l=>state.academic[l.id]?.best!==l.questions.length)??guided[0]).id}`}>Continue learning</Link> : <Link className="btn btn-gold mt-4" href={"/account?next=" + encodeURIComponent(`/academic/${guided[0].id}`)}>Sign in to study {course.title}</Link>}</section>}
           {!course.hasContent && !guided.length && <section className="card border-dashed"><h2 className="h3">Status</h2><p className="mt-2 text-sm">This course is outlined but its lessons, classwork and assessments have not been written yet. Outline pages are shown so the whole programme is visible; a course is only counted as complete when it has real teaching content.</p></section>}
