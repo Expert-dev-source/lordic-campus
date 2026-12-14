@@ -30,6 +30,7 @@ export const WATCH_FURTHER: Record<string, WatchFurther[]> = {
     mosh("Python Full Course for Beginners", "https://www.youtube.com/watch?v=K5KVEU3aaeQ", "Python foundations for data work."),
   ],
   dbms: [mosh("SQL Course for Beginners [Full Course]", "https://www.youtube.com/watch?v=7S_tz1z_5bA", "SQL queries, joins and database design practice.")],
+  typescript: [mosh("TypeScript Tutorial for Beginners", "https://www.youtube.com/watch?v=d56mG7DezGs", "Types, interfaces, generics and classes with Mosh.")],
   prog2: [mosh("Python Full Course for Beginners", "https://www.youtube.com/watch?v=K5KVEU3aaeQ", "A second explanation of Python foundations and projects.")],
 };
 

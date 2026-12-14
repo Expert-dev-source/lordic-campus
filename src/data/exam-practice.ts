@@ -7,6 +7,7 @@ import { STARTER_A_EXAM_ITEMS } from "./exam-banks/starter-a";
 import { STARTER_B_EXAM_ITEMS } from "./exam-banks/starter-b";
 import { PHYSICS_EXAM_ITEMS } from "./exam-banks/physics";
 import { COMMUNICATION_GST_EXAM_ITEMS } from "./exam-banks/communication-gst";
+import { EXPERT_EXAM_ITEMS } from "./exam-banks/expert";
 
 export type { ExamItem, ExamKind } from "./exam-practice-types";
 
@@ -19,13 +20,14 @@ export const EXAM_PRACTICE_ITEMS: ExamItem[] = [
   ...STARTER_B_EXAM_ITEMS,
   ...PHYSICS_EXAM_ITEMS,
   ...COMMUNICATION_GST_EXAM_ITEMS,
+  ...EXPERT_EXAM_ITEMS,
 ];
 
 export const CORE_EXAM_COURSES = [
   "intro-computing", "problem-solving", "elementary-maths", "calculus",
   "stats-probability", "html", "css", "javascript", "prog1", "prog2",
   "data-structures", "algorithms", "dbms", "web-db",
-  "general-physics", "communication-gs",
+  "general-physics", "communication-gs", "backend-apis", "react",
 ] as const;
 
 export function examItemsFor(courseId: string): ExamItem[] {

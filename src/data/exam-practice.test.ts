@@ -7,22 +7,22 @@ import { LESSONS } from "./lessons";
 const TEACHING = [...CORE_EXAM_COURSES,
   "website-building", "game-development", "git-github", "intro-se",
   "operating-systems", "construction", "cybersecurity",
-  "cybersecurity-advanced", "backend-apis", "react", "testing-qa",
-  "sw-architecture", "ai-ml"];
+  "cybersecurity-advanced", "testing-qa",
+  "sw-architecture", "ai-ml", "typescript", "tailwind"];
 
 describe("exam practice banks", () => {
   it("covers every teaching subject with the promised counts", () => {
-    expect(TEACHING).toHaveLength(29);
+    expect(TEACHING).toHaveLength(31);
     for (const courseId of TEACHING) {
       const items = examItemsFor(courseId);
       const core = (CORE_EXAM_COURSES as readonly string[]).includes(courseId);
-      expect(items.length, courseId).toBe(core ? 30 : 15);
-      expect(items.filter((i) => i.kind === "mcq").length, courseId).toBe(core ? 15 : 8);
-      expect(items.filter((i) => i.kind === "written").length, courseId).toBe(core ? 8 : 4);
-      expect(items.filter((i) => i.kind === "worked").length, courseId).toBe(core ? 7 : 3);
+      expect(items.length, courseId).toBe(courseId === "problem-solving" ? 45 : core ? 30 : 15);
+      expect(items.filter((i) => i.kind === "mcq").length, courseId).toBe(courseId === "problem-solving" ? 21 : core ? 15 : 8);
+      expect(items.filter((i) => i.kind === "written").length, courseId).toBe(courseId === "problem-solving" ? 12 : core ? 8 : 4);
+      expect(items.filter((i) => i.kind === "worked").length, courseId).toBe(courseId === "problem-solving" ? 12 : core ? 7 : 3);
       expect(COURSE_BY_ID[courseId], courseId).toBeTruthy();
     }
-    expect(EXAM_PRACTICE_ITEMS).toHaveLength(16 * 30 + 13 * 15);
+    expect(EXAM_PRACTICE_ITEMS).toHaveLength(750);
   });
 
   it("has unique ids and complete answers with marking points", () => {
