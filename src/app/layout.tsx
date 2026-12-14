@@ -12,16 +12,17 @@ export const metadata: Metadata = {
   title: { default: "Lordic Campus · Software engineering learning platform", template: "%s · Lordic Campus" },
   description: DESCRIPTION,
   applicationName: "Lordic Campus",
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "Lordic Campus",
     title: "Lordic Campus · Learn engineering by building real software",
     description: DESCRIPTION,
     url: "https://lordic-campus.vercel.app",
+    images: [{ url: "/favicon.svg", alt: "Lordic Campus logo" }],
   },
   twitter: {
     card: "summary",
+    images: ["/favicon.svg"],
     title: "Lordic Campus · Learn engineering by building real software",
     description: DESCRIPTION,
   },
