@@ -31,7 +31,6 @@ describe("expanded beginner teaching content", () => {
 
   it("covers every guided lesson in depth, with no shallow guided lessons remaining", () => {
     const expectedCounts: Record<string, number> = {
-      "problem-solving": 12,
       "intro-computing": 12,
       "intro-se": 10,
       prog2: 10,
@@ -47,18 +46,21 @@ describe("expanded beginner teaching content", () => {
       "elementary-maths": 12,
       calculus: 12,
       "stats-probability": 12,
-      html: 12,
-      css: 12,
-      javascript: 12,
+      html: 18,
+      css: 20,
+      javascript: 24,
       "website-building": 12,
       "game-development": 12,
       "cybersecurity-advanced": 10,
       "git-github": 10,
-      "backend-apis": 10,
-      react: 10,
+      "backend-apis": 18,
+      react: 20,
       "ai-ml": 10,
       "general-physics": 12,
       "communication-gs": 12,
+      typescript: 18,
+      tailwind: 14,
+      "problem-solving": 18,
     };
     for (const [courseId, count] of Object.entries(expectedCounts)) {
       const lessons = ACADEMIC_LESSONS.filter((lesson) => lesson.courseId === courseId);
@@ -91,8 +93,8 @@ describe("expanded beginner teaching content", () => {
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "elementary-maths-1")?.deep).toBe(DEEP_LESSONS["elementary-maths-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "calculus-1")?.deep).toBe(DEEP_LESSONS["calculus-1"]);
     expect(ACADEMIC_LESSONS.find((lesson) => lesson.id === "stats-probability-1")?.deep).toBe(DEEP_LESSONS["stats-probability-1"]);
-    expect(ACADEMIC_LESSONS.length).toBe(331);
-    expect(Object.keys(DEEP_LESSONS).length).toBe(331);
+    expect(ACADEMIC_LESSONS.length).toBe(413);
+    expect(Object.keys(DEEP_LESSONS).length).toBe(413);
     for (const lesson of ACADEMIC_LESSONS) expect(lesson.deep, lesson.id).toBeDefined();
   });
   it("teaches the 100-level maths core calculation-first with practice sets", () => {
